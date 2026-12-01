@@ -18,6 +18,7 @@ import { IndexTemplate } from './templates/Index'
 import { JournalTemplate } from './templates/Journal'
 import { NewspaperTemplate } from './templates/Newspaper'
 import { TerminalTemplate } from './templates/Terminal'
+import { TierTemplate } from './templates/Tier'
 import { Y2KTemplate } from './templates/Y2K'
 
 type PosterProps = {
@@ -42,13 +43,15 @@ function buildCategories(doc: PosterDoc): CategoryView[] {
 export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ doc }, ref) {
   const props: TemplateProps = { doc, categories: buildCategories(doc), fit: computeFit(doc) }
   const canvas = getCanvas(doc.ratio)
+  // 榜单是一类内容，有自己的版式；其余内容仍按风格模板渲染
+  const isTier = doc.kind === 'tier'
 
   return (
     <div
       ref={ref}
-      className={`poster tpl-${doc.templateId} shape-${doc.iconShape} ${ratioClass(doc.ratio)}`}
+      className={`poster ${isTier ? 'tpl-tier' : `tpl-${doc.templateId}`} shape-${doc.iconShape} ${ratioClass(doc.ratio)}`}
       style={{ width: canvas.width, height: canvas.height }}
-      data-template={doc.templateId}
+      data-template={isTier ? 'tier' : doc.templateId}
       data-ratio={doc.ratio}
     >
       <PosterBackground doc={doc} />
@@ -58,7 +61,7 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
       />
 
       <ErrorBoundary
-        key={`${doc.templateId}-${doc.ratio}`}
+        key={`${doc.kind}-${doc.templateId}-${doc.ratio}`}
         fallback={(error, reset) => (
           <div className="poster-crash">
             <b>该模板在当前数据下渲染失败</b>
@@ -70,19 +73,25 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
           </div>
         )}
       >
-        {doc.templateId === 'elegant' && <ElegantTemplate {...props} />}
-        {doc.templateId === 'index' && <IndexTemplate {...props} />}
-        {doc.templateId === 'pixel' && <PixelTemplate {...props} />}
-        {doc.templateId === 'cute' && <CuteTemplate {...props} />}
-        {doc.templateId === 'magazine' && <MagazineTemplate {...props} />}
-        {doc.templateId === 'minimal' && <MinimalTemplate {...props} />}
-        {doc.templateId === 'cyber' && <CyberTemplate {...props} />}
-        {doc.templateId === 'journal' && <JournalTemplate {...props} />}
-        {doc.templateId === 'brutalist' && <BrutalistTemplate {...props} />}
-        {doc.templateId === 'terminal' && <TerminalTemplate {...props} />}
-        {doc.templateId === 'y2k' && <Y2KTemplate {...props} />}
-        {doc.templateId === 'film' && <FilmTemplate {...props} />}
-        {doc.templateId === 'newspaper' && <NewspaperTemplate {...props} />}
+        {isTier ? (
+          <TierTemplate {...props} />
+        ) : (
+          <>
+            {doc.templateId === 'elegant' && <ElegantTemplate {...props} />}
+            {doc.templateId === 'index' && <IndexTemplate {...props} />}
+            {doc.templateId === 'pixel' && <PixelTemplate {...props} />}
+            {doc.templateId === 'cute' && <CuteTemplate {...props} />}
+            {doc.templateId === 'magazine' && <MagazineTemplate {...props} />}
+            {doc.templateId === 'minimal' && <MinimalTemplate {...props} />}
+            {doc.templateId === 'cyber' && <CyberTemplate {...props} />}
+            {doc.templateId === 'journal' && <JournalTemplate {...props} />}
+            {doc.templateId === 'brutalist' && <BrutalistTemplate {...props} />}
+            {doc.templateId === 'terminal' && <TerminalTemplate {...props} />}
+            {doc.templateId === 'y2k' && <Y2KTemplate {...props} />}
+            {doc.templateId === 'film' && <FilmTemplate {...props} />}
+            {doc.templateId === 'newspaper' && <NewspaperTemplate {...props} />}
+          </>
+        )}
       </ErrorBoundary>
     </div>
   )

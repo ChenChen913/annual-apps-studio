@@ -103,7 +103,8 @@ describe('数据兼容性', () => {
     delete legacy.bgTint
     delete legacy.bgTintOpacity
     const clean = sanitizeDoc(legacy)
-    expect(clean.schemaVersion).toBe(3)
+    expect(clean.schemaVersion).toBe(4)
+    expect(clean.kind).toBe('apps')
     expect(clean.bgZoom).toBe(100)
     expect(clean.bgX).toBe(50)
     expect(clean.bgY).toBe(50)

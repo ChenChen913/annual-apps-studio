@@ -2,7 +2,7 @@
  * 预览排版校验脚本。
  *
  * 目的：把「模板 × 画幅」的排版问题变成可复现的检查，而不是靠肉眼一张张看。
- * 对 13 套模板 × 6 种画幅逐个切换，检查三件事：
+ * 对 13 套模板 × 6 种画幅逐个切换，再单独检查名录与榜单两种内容类型，检查三件事：
  *   1. 画布内没有条目越过海报边界（此前 9:16 下像素/可爱等模板会被裁切）；
  *   2. 没有重复的渲染错误（ErrorBoundary 的兜底 DOM 不应出现）；
  *   3. 切换过程中浏览器控制台没有 error。
@@ -89,7 +89,7 @@ try {
       const box = poster.getBoundingClientRect()
       const crashed = !!poster.querySelector('.poster-crash')
       const escapees = []
-      poster.querySelectorAll('.app, .tm-app, .idx2-cell, .jp-item').forEach((node) => {
+      poster.querySelectorAll('.app, .tm-app, .idx2-cell, .jp-item, .tier-item').forEach((node) => {
         const rect = node.getBoundingClientRect()
         if (rect.height === 0 && rect.width === 0) return
         if (rect.bottom > box.bottom + 1 || rect.right > box.right + 1 || rect.left < box.left - 1) {
@@ -162,9 +162,30 @@ try {
     }
   }
 
+  // 榜单：第三种内容类型，使用专用分档版式，再按画幅检查一轮
+  await page.click('[data-tab="content"]')
+  await sleep(150)
+  await page.click('.content-type-card[data-content-kind="tier"] button')
+  await sleep(900)
+  for (const ratio of ratios) {
+    await page.click(`button[data-ratio="${ratio}"]`)
+    await sleep(150)
+    const result = await inspect()
+    const bands = await page.$$eval('.tier-band', (nodes) => nodes.length)
+    checked += 1
+    if (result.missing) problems.push({ kind: 'layout', text: `tier × ${ratio}: 没有渲染出海报` })
+    if (result.crashed) problems.push({ kind: 'layout', text: `tier × ${ratio}: 触发了错误兜底` })
+    if (bands !== 4) problems.push({ kind: 'layout', text: `tier × ${ratio}: 档位数为 ${bands}，应为 4` })
+    if (result.escaped) {
+      problems.push({
+        kind: 'layout',
+        text: `tier × ${ratio}: ${result.escaped} 个条目越界（${result.escapees.join(', ')}）`,
+      })
+    }
+  }
+
   await browser.close()
-  console.log(`已检查 ${checked} 个「模板 × 画幅」组合`)
-} finally {
+  console.log(`已检查 ${checked} 个「模板 × 画幅」组合`)} finally {
   server.kill()
 }
 

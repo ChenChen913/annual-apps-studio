@@ -3,7 +3,16 @@ import { getCanvas, getLayoutBounds } from '../data/ratios'
 import { getTemplate } from '../data/templates'
 import { createDefaultDoc } from '../data/defaultProject'
 import { uid } from './id'
-import type { AppItem, Category, ExportFormat, PosterDoc, PosterFooter, ProjectFile, TemplateId } from '../types'
+import type {
+  AppItem,
+  Category,
+  ContentKind,
+  ExportFormat,
+  PosterDoc,
+  PosterFooter,
+  PosterProject,
+  TemplateId,
+} from '../types'
 
 const TEMPLATE_IDS: TemplateId[] = [
   'elegant',
@@ -100,7 +109,18 @@ function sanitizeCategory(input: unknown): Category | null {
 export function sanitizeDoc(input: unknown): PosterDoc {
   if (!input || typeof input !== 'object') throw new Error('项目文件内容为空或格式不正确')
   let raw = input as Record<string, unknown>
-  if (raw.kind === 'annual-apps-project' && raw.doc && typeof raw.doc === 'object') {
+
+  // v4 项目文件：从 pages 里取当前页
+  if (Array.isArray(raw.pages)) {
+    const pages = raw.pages.filter((page): page is Record<string, unknown> =>
+      Boolean(page) && typeof page === 'object',
+    )
+    const active =
+      pages.find((page) => page.id === raw.activePageId) ?? pages[0]
+    const pageDoc = active && typeof active === 'object' ? active.doc : null
+    if (!pageDoc || typeof pageDoc !== 'object') throw new Error('项目文件里没有可用的海报页')
+    raw = pageDoc as Record<string, unknown>
+  } else if (raw.kind === 'annual-apps-project' && raw.doc && typeof raw.doc === 'object') {
     raw = raw.doc as Record<string, unknown>
   } else if (raw.doc && typeof raw.doc === 'object' && !Array.isArray(raw.categories)) {
     raw = raw.doc as Record<string, unknown>
@@ -115,9 +135,16 @@ export function sanitizeDoc(input: unknown): PosterDoc {
   if (!categories.length) throw new Error('项目文件里没有可用的分类')
 
   const defaults = createDefaultDoc()
-  const templateId = TEMPLATE_IDS.includes(raw.templateId as TemplateId)
+  const baseTemplateId = TEMPLATE_IDS.includes(raw.templateId as TemplateId)
     ? (raw.templateId as TemplateId)
     : 'elegant'
+  // v3 及更早的文档没有 kind：名录按 templateId === 'index' 推导，其余都是软件
+  const declaredKind: ContentKind | null =
+    raw.kind === 'apps' || raw.kind === 'creators' || raw.kind === 'tier'
+      ? (raw.kind as ContentKind)
+      : null
+  const kind: ContentKind = declaredKind ?? (baseTemplateId === 'index' ? 'creators' : 'apps')
+  const templateId: TemplateId = kind === 'creators' ? 'index' : baseTemplateId
   const template = getTemplate(templateId)
   const fallback = template.defaults
 
@@ -130,7 +157,8 @@ export function sanitizeDoc(input: unknown): PosterDoc {
   const bg = bgId === 'custom' || BACKGROUND_MAP.has(bgId) ? bgId : defaults.bg
 
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
+    kind,
     title: text(raw.title, defaults.title).slice(0, 60),
     year: sanitizeYear(raw.year, defaults.year),
     footer: sanitizeFooter(raw.footer, defaults.footer),
@@ -174,11 +202,48 @@ export function sanitizeDoc(input: unknown): PosterDoc {
   }
 }
 
-export function createProjectFile(doc: PosterDoc): ProjectFile {
+/** 把文档包成 v4 项目文件：单页结构，P4 多页时再扩 pages。 */
+export function createProjectFile(doc: PosterDoc): PosterProject {
+  const pageId = 'page-1'
   return {
     kind: 'annual-apps-project',
-    schemaVersion: 3,
+    schemaVersion: 4,
     savedAt: new Date().toISOString(),
+    pages: [{ id: pageId, doc }],
+    activePageId: pageId,
+  }
+}
+
+/**
+ * 读入任意版本的项目数据：
+ * - v4 `{ pages: [{ id, doc }], activePageId }`
+ * - v3 `{ kind, schemaVersion, doc }`
+ * - 更早的裸文档（直接是 PosterDoc）
+ * 统一返回「项目 + 当前页文档」，当前 UI 只渲染当前页。
+ */
+export function sanitizeProject(input: unknown): { project: PosterProject; doc: PosterDoc } {
+  const doc = sanitizeDoc(input)
+  const raw = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
+  const sourcePages = Array.isArray(raw.pages) ? raw.pages : []
+  const pages = sourcePages
+    .filter((page): page is Record<string, unknown> => Boolean(page) && typeof page === 'object')
+    .map((page, index) => ({
+      id: typeof page.id === 'string' && page.id ? page.id : `page-${index + 1}`,
+      doc: sanitizeDoc(page.doc ?? page),
+    }))
+  if (!pages.length) pages.push({ id: 'page-1', doc })
+  const activePageId =
+    typeof raw.activePageId === 'string' && pages.some((page) => page.id === raw.activePageId)
+      ? raw.activePageId
+      : pages[0].id
+  return {
+    project: {
+      kind: 'annual-apps-project',
+      schemaVersion: 4,
+      savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : new Date().toISOString(),
+      pages,
+      activePageId,
+    },
     doc,
   }
 }
@@ -208,5 +273,5 @@ export async function readProjectFile(file: File): Promise<PosterDoc> {
   } catch {
     throw new Error('文件不是有效的 JSON，可能已损坏')
   }
-  return sanitizeDoc(data)
+  return sanitizeProject(data).doc
 }

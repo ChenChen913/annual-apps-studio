@@ -431,7 +431,8 @@ export function resolveTemplateLayout(
 
 function createLayoutDoc(layout: TemplateDefaults, ratio: RatioId, templateId: TemplateId): PosterDoc {
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
+    kind: templateId === 'index' ? 'creators' : 'apps',
     ...layout,
     title: '',
     year: currentYear(),

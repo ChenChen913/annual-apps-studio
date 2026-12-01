@@ -17,6 +17,13 @@ export type TemplateId =
 
 export type ExportFormat = 'png' | 'jpg' | 'webp'
 
+/**
+ * 内容类型：这张海报在讲什么。
+ * P1 先落地三类——年度软件、AI 创作者与信息源、榜单；
+ * 电影 / 书 / 歌曲等按 docs/content-model.md 的路线图在 P3 接入。
+ */
+export type ContentKind = 'apps' | 'creators' | 'tier'
+
 export type AppItem = {
   id: string
   name: string
@@ -36,8 +43,8 @@ export type Category = {
 }
 
 /**
- * 海报文档。schemaVersion 3 在 v2 基础上加入了背景位置 / 缩放 / 模糊 / 透明度 / 叠色，
- * 迁移逻辑见 lib/project.ts 的 sanitizeDoc（旧版本缺少的字段会取默认值）。
+ * 海报文档。schemaVersion 4 引入 kind（内容类型）：名录不再是一种风格，
+ * 而是 creators 内容；v3 及更早的文档在 sanitizeDoc 里按 templateId 推导 kind。
  */
 /** 海报页脚里的可选文案。留空时对应位置不渲染，换人复用模板时不需要改代码。 */
 export type PosterFooter = {
@@ -52,7 +59,8 @@ export type PosterFooter = {
 }
 
 export type PosterDoc = {
-  schemaVersion: 3
+  schemaVersion: 4
+  kind: ContentKind
   title: string
   /** 海报年份。模板里的年份装饰、文件命名都由它派生，不再写死 2026。 */
   year: number
@@ -95,11 +103,31 @@ export type PosterDoc = {
   categories: Category[]
 }
 
-export type ProjectFile = {
-  kind: 'annual-apps-project'
-  schemaVersion: 3
-  savedAt: string
+/**
+ * 项目文件里的一页。
+ *
+ * P1 过渡结构：页内仍是一整份 `PosterDoc`（内容 / 版式 / 风格 / 画布还没拆开），
+ * 这样迁移风险最小；P2 把 doc 拆成 content / layout / style / canvas 时，
+ * 页面结构不用再变。
+ */
+export type PosterPage = {
+  id: string
   doc: PosterDoc
+}
+
+/**
+ * `.yearapps` 项目文件（schemaVersion 4）。
+ *
+ * D1 决策：一个文件 = 一个项目，可以有多页；P1/P2 的 UI 只渲染 `pages[0]`，
+ * P4 再开放页签、批量导出。v3 的单页文件 `{ doc }` 在 sanitizeProject 里包成
+ * `pages: [{ id, doc }]`，内容零丢失。
+ */
+export type PosterProject = {
+  kind: 'annual-apps-project'
+  schemaVersion: 4
+  savedAt: string
+  pages: PosterPage[]
+  activePageId: string
 }
 
 export type CategoryView = {

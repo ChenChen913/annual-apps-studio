@@ -7,6 +7,7 @@ import { createAiIndexDoc } from '../src/data/aiIndex'
 import { createDefaultCategories, createDefaultDoc } from '../src/data/defaultProject'
 import { RATIOS } from '../src/data/ratios'
 import { TEMPLATES, resolveTemplateLayout } from '../src/data/templates'
+import { createTierBlankDoc, createTierDoc } from '../src/data/tierSample'
 import type { PosterDoc, RatioId, TemplateId } from '../src/types'
 
 const RATIO_IDS = RATIOS.map((ratio) => ratio.id)
@@ -82,6 +83,26 @@ describe('模板渲染冒烟', () => {
       expect(container.querySelector('.poster'), templateId).toBeTruthy()
       unmount()
     }
+  })
+
+  it('榜单内容 × 6 种画幅都能渲染出四个档位', () => {
+    const failures: string[] = []
+    for (const ratio of RATIO_IDS) {
+      for (const doc of [createTierDoc(), createTierBlankDoc()]) {
+        const next = { ...doc, ratio }
+        const { container, unmount } = render(<Poster ref={createRef()} doc={next} />)
+        const poster = container.querySelector('.poster')
+        if (!poster?.classList.contains('tpl-tier')) {
+          failures.push(`${ratio}: 榜单没有用 tpl-tier 版式`)
+        }
+        if (container.querySelector('.poster-crash')) failures.push(`${ratio}: 落到错误兜底`)
+        if (container.querySelectorAll('.tier-band').length !== 4) {
+          failures.push(`${ratio}: 档位数量不是 4`)
+        }
+        unmount()
+      }
+    }
+    expect(failures).toEqual([])
   })
 
   it('页脚留空时名录模板不会渲染署名区', () => {

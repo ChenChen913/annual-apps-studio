@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronUp, GripVertical, ImageIcon, Plus, SlidersHorizontal, Trash2, Type, X } from 'lucide-react'
 import { useState, type DragEvent } from 'react'
 import { ICON_MAP, getIconSrc } from '../../data/icons'
+import { CONTENT_KINDS } from '../../data/contentKinds'
 import { isSiteCategory } from '../../lib/category'
 import { usePosterStore } from '../../store/posterStore'
 import { useUiStore } from '../../store/uiStore'
@@ -106,8 +107,10 @@ export function ContentPanel() {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [drag, setDrag] = useState<DragState | null>(null)
   const [drop, setDrop] = useState<DropState | null>(null)
-  const isIndex = doc.templateId === 'index'
-  const entryLabel = isIndex ? '条目' : '软件'
+  // 文案跟着内容类型走：分类 / 分档、软件 / 条目、备注 / 一句话理由
+  const spec = CONTENT_KINDS[doc.kind]
+  const entryLabel = spec.entryLabel
+  const sectionLabel = spec.sectionLabel
 
   const setFooterField = (key: 'note' | 'credit' | 'promo' | 'promoName', value: string) =>
     setField('footer', { ...doc.footer, [key]: value }, `footer-${key}`)
@@ -239,9 +242,9 @@ export function ContentPanel() {
       </div>
 
       <div className="panel-section">
-        <SectionTitle icon={<ImageIcon size={13} />}>分类与{entryLabel}</SectionTitle>
+        <SectionTitle icon={<ImageIcon size={13} />}>{sectionLabel}与{entryLabel}</SectionTitle>
         <p className="panel-note">
-          一行对应一个分类。拖动{entryLabel}左侧的手柄可以排序或跨分类拖动；也可以增删分类、改名、换图标。
+          一行对应一个{sectionLabel}。拖动{entryLabel}左侧的手柄可以排序或跨{sectionLabel}拖动；也可以增删{sectionLabel}、改名、换图标。
         </p>
 
         <div className="cat-list">
@@ -253,9 +256,9 @@ export function ContentPanel() {
                   className="text-input cat-name-input"
                   value={category.name}
                   maxLength={20}
-                  placeholder="分类名称"
+                  placeholder={`${sectionLabel}名称`}
                   onChange={(event) => renameCategory(category.id, event.target.value)}
-                  aria-label={`分类 ${catIndex + 1} 名称`}
+                  aria-label={`${sectionLabel} ${catIndex + 1} 名称`}
                 />
                 <div className="row-tools">
                   <button
@@ -287,19 +290,19 @@ export function ContentPanel() {
                       const confirmed =
                         !count ||
                         (await askConfirm({
-                          title: `删除分类「${name}」？`,
-                          message: `该分类下的 ${count} 个${entryLabel}会一起删除，可以用 Ctrl / Cmd + Z 撤销。`,
-                          confirmLabel: '删除分类',
+                          title: `删除${sectionLabel}「${name}」？`,
+                          message: `该${sectionLabel}下的 ${count} 个${entryLabel}会一起删除，可以用 Ctrl / Cmd + Z 撤销。`,
+                          confirmLabel: `删除${sectionLabel}`,
                           tone: 'danger',
                         }))
                       if (confirmed) {
                         removeCategory(category.id)
-                        showToast('分类已删除')
+                        showToast(`${sectionLabel}已删除`)
                       }
                     }}
                     disabled={doc.categories.length <= 1}
-                    title={doc.categories.length <= 1 ? '至少保留一个分类' : '删除分类'}
-                    aria-label="删除分类"
+                    title={doc.categories.length <= 1 ? `至少保留一个${sectionLabel}` : `删除${sectionLabel}`}
+                    aria-label={`删除${sectionLabel}`}
                   >
                     <Trash2 size={13} />
                   </button>
@@ -321,7 +324,7 @@ export function ContentPanel() {
                   event.preventDefault()
                   moveAppTo(drag.categoryId, drag.appId, category.id, category.apps.length)
                   clearDrag()
-                  showToast('已移动到分类末尾')
+                  showToast(`已移动到${sectionLabel}末尾`)
                 }}
               >
                 {category.apps.map((app, appIndex) => (
@@ -432,47 +435,53 @@ export function ContentPanel() {
 
                     {expandedId === app.id && (
                       <div className="app-details">
-                        <div className="detail-top">
-                          <span className="detail-label">评分</span>
-                          <div className="star-row">
-                            {[1, 2, 3, 4, 5].map((score) => (
-                              <button
-                                key={score}
-                                type="button"
-                                className={score <= app.rating ? 'on' : ''}
-                                onClick={() =>
-                                  updateAppMeta(
-                                    category.id,
-                                    app.id,
-                                    { rating: app.rating === score ? 0 : score },
-                                    `rating-${app.id}`,
-                                  )
-                                }
-                                aria-label={`评分 ${score} 星`}
-                              >
-                                ★
-                              </button>
-                            ))}
-                            <span className="rating-value">
-                              {app.rating ? `${app.rating}/5` : '未评分'}
-                            </span>
+                        {spec.showRating && (
+                          <div className="detail-top">
+                            <span className="detail-label">评分</span>
+                            <div className="star-row">
+                              {[1, 2, 3, 4, 5].map((score) => (
+                                <button
+                                  key={score}
+                                  type="button"
+                                  className={score <= app.rating ? 'on' : ''}
+                                  onClick={() =>
+                                    updateAppMeta(
+                                      category.id,
+                                      app.id,
+                                      { rating: app.rating === score ? 0 : score },
+                                      `rating-${app.id}`,
+                                    )
+                                  }
+                                  aria-label={`评分 ${score} 星`}
+                                >
+                                  ★
+                                </button>
+                              ))}
+                              <span className="rating-value">
+                                {app.rating ? `${app.rating}/5` : '未评分'}
+                              </span>
+                            </div>
                           </div>
-                        </div>
+                        )}
 
                         <label className="field mb-0">
                           <span className="field-label">
-                            <span>{isSiteCategory(category) ? '网址' : '备注'}</span>
-                            <strong>{app.note.length}/90</strong>
+                            <span>
+                              {spec.showSiteUrl && isSiteCategory(category) ? '网址' : spec.noteLabel}
+                            </span>
+                            <strong>
+                              {app.note.length}/{spec.noteMax}
+                            </strong>
                           </span>
                           <textarea
                             className="text-input detail-note"
                             rows={2}
-                            maxLength={90}
+                            maxLength={spec.noteMax}
                             value={app.note}
                             placeholder={
-                              isSiteCategory(category)
+                              spec.showSiteUrl && isSiteCategory(category)
                                 ? '例如：www.reddit.com'
-                                : '一句话记住它，例如：每天开机第一个打开'
+                                : spec.notePlaceholder
                             }
                             onChange={(event) =>
                               updateAppMeta(
@@ -494,19 +503,19 @@ export function ContentPanel() {
 
                         <label className="field mb-0">
                           <span className="field-label">
-                            <span>移动到分类</span>
+                            <span>移动到{sectionLabel}</span>
                           </span>
                           <select
                             className="text-input detail-select"
                             value={category.id}
                             onChange={(event) => {
                               moveAppToCategory(category.id, app.id, event.target.value)
-                              showToast('已移动到其他分类')
+                              showToast(`已移动到其他${sectionLabel}`)
                             }}
                           >
                             {doc.categories.map((item) => (
                               <option key={item.id} value={item.id}>
-                                {item.name || '未命名分类'}
+                                {item.name || `未命名${sectionLabel}`}
                               </option>
                             ))}
                           </select>
@@ -516,7 +525,7 @@ export function ContentPanel() {
                   </div>
                 ))}
 
-                {!category.apps.length && <p className="app-empty">这个分类还没有{entryLabel}</p>}
+                {!category.apps.length && <p className="app-empty">这个{sectionLabel}还没有{entryLabel}</p>}
               </div>
 
               <button
@@ -533,10 +542,10 @@ export function ContentPanel() {
 
         <button className="btn mt-3 w-full" type="button" onClick={addCategory}>
           <Plus size={13} />
-          添加分类
+          添加{sectionLabel}
         </button>
         <p className="panel-note mt-2">
-          共 {doc.categories.length} 个分类 /{' '}
+          共 {doc.categories.length} 个{sectionLabel} /{' '}
           {doc.categories.reduce((total, category) => total + category.apps.length, 0)} 个{entryLabel}
           {doc.categories.length > 6 && '，内容较多，导出前建议检查是否超出画布'}
         </p>

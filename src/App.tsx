@@ -10,6 +10,7 @@ import { BACKGROUNDS } from './data/backgrounds'
 import { ICON_LIBRARY } from './data/icons'
 import { RATIOS, getCanvas } from './data/ratios'
 import { THEMES, getTemplate } from './data/templates'
+import { CONTENT_KINDS } from './data/contentKinds'
 import { exportPoster, resolveExportScale } from './lib/export'
 import { getSaveState, subscribeSaveState, type SaveState } from './lib/storage'
 import type { ExportFormat } from './types'
@@ -51,6 +52,7 @@ function App() {
   const saveState = useSyncExternalStore(subscribeSaveState, getSaveState, getSaveState)
 
   const template = getTemplate(doc.templateId)
+  const kindSpec = CONTENT_KINDS[doc.kind]
   const canvas = getCanvas(doc.ratio)
   const appCount = doc.categories.reduce((total, category) => total + category.apps.length, 0)
 
@@ -119,10 +121,12 @@ function App() {
       <header className="topbar flex-wrap">
         <div className="brand-mark">{String(doc.year).slice(-2)}</div>
         <div className="min-w-0">
-          <h1 className="truncate text-[14px] font-semibold tracking-tight">我的年度软件</h1>
+          <h1 className="truncate text-[14px] font-semibold tracking-tight">
+            {doc.kind === 'apps' ? '我的年度软件' : kindSpec.name}
+          </h1>
           <p className="topbar-sub truncate text-[11px] text-[#75827a]">
-            {doc.templateId === 'index' ? 'AI 创作者与信息源' : `${template.name}风格`} ·{' '}
-            {doc.categories.length} 个分类 · {appCount} {doc.templateId === 'index' ? '条条目' : '个软件'}
+            {doc.kind === 'apps' ? `${template.name}风格` : kindSpec.summary} ·{' '}
+            {doc.categories.length} 个{kindSpec.sectionLabel} · {appCount} 个{kindSpec.entryLabel}
           </p>
         </div>
 
@@ -234,7 +238,9 @@ function App() {
               ))}
             </div>
             <div className="ml-auto flex items-center gap-2">
-              <span className="stage-badge">{template.name}</span>
+              <span className="stage-badge">
+                {doc.kind === 'tier' ? '榜单' : template.name}
+              </span>
               <span className="text-[10px] text-white/35">
                 {Math.round(previewScale * 100)}%
               </span>

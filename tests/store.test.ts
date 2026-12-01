@@ -180,6 +180,20 @@ describe('模板与画幅', () => {
     store().setBackground('bg_night')
     expect(store().doc.color).toBe(before)
   })
+
+  it('按内容类型载入榜单示例与空白榜单', () => {
+    store().loadKindSample('tier')
+    expect(store().doc.kind).toBe('tier')
+    expect(store().doc.categories.map((category) => category.name)).toEqual(['S', 'A', 'B', 'C'])
+    expect(store().doc.categories.flatMap((category) => category.apps)).toHaveLength(12)
+
+    store().loadKindBlank('tier')
+    expect(store().doc.kind).toBe('tier')
+    expect(store().doc.categories.every((category) => category.apps.length === 0)).toBe(true)
+
+    store().undo()
+    expect(store().doc.categories.flatMap((category) => category.apps)).toHaveLength(12)
+  })
 })
 
 describe('导入导出', () => {

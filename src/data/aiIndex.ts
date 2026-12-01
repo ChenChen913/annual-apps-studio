@@ -158,6 +158,7 @@ export function createAiIndexDoc(): PosterDoc {
   const base = createDefaultDoc()
   return {
     ...base,
+    kind: 'creators',
     title: `${base.year} 年我推荐的 AI 创作者与信息源`,
     templateId: 'index',
     ratio: '4:5',

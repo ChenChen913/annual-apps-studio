@@ -2,14 +2,14 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { BACKGROUND_MAP } from '../data/backgrounds'
 import { createDefaultDoc } from '../data/defaultProject'
-import { createAiIndexDoc } from '../data/aiIndex'
+import { CONTENT_KINDS } from '../data/contentKinds'
 import { getTemplate, resolveTemplateLayout } from '../data/templates'
 import { getCanvas, type RatioId } from '../data/ratios'
 import { isDarkColor } from '../lib/color'
 import { uid } from '../lib/id'
 import { sanitizeDoc } from '../lib/project'
 import { idbStorage } from '../lib/storage'
-import type { AppItem, Category, ExportFormat, PosterDoc, TemplateId } from '../types'
+import type { AppItem, Category, ContentKind, ExportFormat, PosterDoc, TemplateId } from '../types'
 
 const HISTORY_LIMIT = 50
 const MERGE_WINDOW = 700
@@ -44,6 +44,10 @@ type PosterStore = {
   moveAppTo: (categoryId: string, appId: string, targetCategoryId: string, targetIndex: number) => void
   moveAppToCategory: (categoryId: string, appId: string, targetCategoryId: string) => void
   applyTemplate: (id: TemplateId) => void
+  /** 按内容类型载入示例（软件 / 名录 / 榜单） */
+  loadKindSample: (kind: ContentKind) => void
+  /** 按内容类型载入空白文档，保留该类型的基本骨架 */
+  loadKindBlank: (kind: ContentKind) => void
   /** 载入 66 条 AI 创作者 / 官号 / 老师 / 播客 / 信息源示例，并切换到「名录」模板 */
   loadAiIndex: () => void
   /** 载入空白名录，分类与条目由用户自行添加 */
@@ -311,21 +315,25 @@ export const usePosterStore = create<PosterStore>()(
           return withHistory(state, { ...state.doc, templateId: id, ...layout }, 'template')
         }),
 
-      loadAiIndex: () => set((state) => withHistory(state, createAiIndexDoc(), 'load-ai-index')),
+      loadKindSample: (kind) =>
+        set((state) =>
+          withHistory(state, CONTENT_KINDS[kind].createSample(), `load-${kind}`),
+        ),
+
+      loadKindBlank: (kind) =>
+        set((state) =>
+          withHistory(state, CONTENT_KINDS[kind].createBlank(), `load-blank-${kind}`),
+        ),
+
+      loadAiIndex: () =>
+        set((state) =>
+          withHistory(state, CONTENT_KINDS.creators.createSample(), 'load-ai-index'),
+        ),
 
       loadBlankIndex: () =>
-        set((state) => {
-          const doc = createAiIndexDoc()
-          return withHistory(
-            state,
-            {
-              ...doc,
-              title: '我的名录',
-              categories: [{ id: uid('cat'), name: '新分类', apps: [] }],
-            },
-            'load-blank-index',
-          )
-        }),
+        set((state) =>
+          withHistory(state, CONTENT_KINDS.creators.createBlank(), 'load-blank-index'),
+        ),
 
       setRatio: (ratio) =>
         set((state) => {
@@ -411,7 +419,7 @@ export const usePosterStore = create<PosterStore>()(
     }),
     {
       name: 'annual-apps-studio-v2',
-      version: 3,
+      version: 4,
       migrate: (persisted) => {
         const state = persisted as { doc?: Partial<PosterDoc> }
         if (state?.doc) {

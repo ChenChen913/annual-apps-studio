@@ -77,7 +77,8 @@ export function createDefaultCategories(): Category[] {
 export function createDefaultDoc(): PosterDoc {
   const year = currentYear()
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
+    kind: 'apps',
     title: `${year} 年我的年度软件`,
     year,
     footer: createDefaultFooter(),

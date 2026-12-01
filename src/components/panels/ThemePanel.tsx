@@ -25,6 +25,7 @@ export function ThemePanel() {
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const current = getTemplate(doc.templateId)
   const isCreators = doc.templateId === 'index'
+  const isTier = doc.kind === 'tier'
   const visibleTemplates = onlyFavorites
     ? THEMES.filter((template) => favorites.includes(template.id))
     : THEMES
@@ -50,12 +51,17 @@ export function ThemePanel() {
             只看收藏
           </button>
         </div>
-        {isCreators && (
+        {isTier && (
+          <p className="style-lock-note">
+            当前内容是「年度榜单」，使用分档专用版式。风格暂不生效，P2 接入主题令牌后开放。
+          </p>
+        )}
+        {!isTier && isCreators && (
           <p className="style-lock-note">
             当前内容是「AI 创作者与信息源」，使用名录专用排版。选任一风格会把内容按图标网格重排。
           </p>
         )}
-        <div className="template-grid">
+        <div className={`template-grid ${isTier ? 'is-locked' : ''}`}>
           {visibleTemplates.map((template) => {
             const isFavorite = favorites.includes(template.id)
             return (
@@ -68,6 +74,7 @@ export function ThemePanel() {
                   type="button"
                   className="template-select"
                   aria-pressed={doc.templateId === template.id}
+                  disabled={isTier}
                   onClick={() => {
                     applyTemplate(template.id)
                     showToast(`已切换到「${template.name}」风格`)
@@ -128,6 +135,9 @@ export function ThemePanel() {
 
       <div className="panel-section">
         <SectionTitle icon={<LayoutGrid size={13} />}>排版</SectionTitle>
+        {isTier && (
+          <p className="panel-note">榜单会按画幅自动缩放图标并收窄分栏，下面的滑杆在此基础上微调。</p>
+        )}
         {!chrome.columnsLocked && (
           <RangeField
             label="每行图标数"

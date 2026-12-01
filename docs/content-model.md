@@ -39,7 +39,7 @@
 - 选「电影」风格时，编辑面板仍然是「分类 + 软件 + 图标 + 评分」，字段语义对不上；想发书单，没有「作者 / 出版年 / 评分」的位置。
 - 想发第二类内容（比如年度片单），只能靠「切模板 + 清空内容」硬凑，风格与内容互相绑死。
 
-> 2026-12-01：前两条已按 P0 调整（见 §9 P0 实施记录）。后两条要等 P1 的内容类型注册表。
+> 2026-12-01：前两条已按 P0 调整（见 §9 P0 实施记录）；后两条已由 P1 的 `kind` 与 `CONTENT_KINDS` 拆开内容与风格，字段差异化（作者、出版年）留到 P3。
 
 ### 1.2 代码层面的耦合点
 
@@ -390,9 +390,13 @@ export type PosterProject = {
 }
 ```
 
+> **P1 实际落地**：为了先把榜单跑通，磁盘上仍是 `PosterPage { id, doc: PosterDoc }`；`doc` 保留 `categories / apps` 与全部样式字段，只新增 `kind` 与 `schemaVersion: 4`。上面 content / layout / style / canvas 四段拆分放到 P2，届时才需要改 `posterStore` 的 20+ 个 action。
+
 > 决策 D1：从 P0/P1 起，`.yearapps` 顶层就是 `PosterProject`；UI 先只渲染 `pages[0]`，多页交互在 P4 开放。
 
 ### 8.1 v3 → v4 迁移映射
+
+> 下表是 P2 拆分后的目标形态；P1 只做 `kind` 映射（`index → creators`，其余 `apps`），不搬 `sections` 与 `layout`。
 
 | v3 `templateId` | v4 `kind` | v4 `layout` | v4 `themeId` |
 |---|---|---|---|
@@ -440,16 +444,40 @@ export type PosterProject = {
 
 **遗留**：内容类型目前用 `templateId === 'index'` 判定，P1 接入 `CONTENT_KINDS` 后换成真正的 `kind` 字段。
 
-### P1 · 内容类型注册表 + 榜单（3–5 天）
+### P1 · 内容类型注册表 + 榜单（3–5 天）· ✅ 已完成 2026-12-01
 
-- [ ] `schemaVersion: 4` 与 `migrateV3ToV4`，含备份与回滚
-- [ ] 文件顶层改为 `PosterProject { pages, activePageId }`，UI 先只渲染首页（D1）
-- [ ] `CONTENT_KINDS` 注册表：字段开关、默认版式、推荐风格、示例数据加载器
-- [ ] `tier` 版式与分档编辑（S/A/B/C/D 可增删改名）
-- [ ] 榜单示例数据（2026 AI 工具分档）
-- [ ] 迁移单测：v3 各 templateId 全覆盖
+- [x] `schemaVersion: 4`，`PosterDoc.kind` 落地；旧文档用宽容读取补齐 `kind`
+- [x] 文件顶层改为 `PosterProject { pages, activePageId }`，UI 先只渲染首页（D1）
+- [x] `CONTENT_KINDS` 注册表：字段开关、文案、示例 / 空白数据加载器（默认版式与推荐风格留到 P2）
+- [x] `tier` 版式与分档编辑（S/A/B/C/D 可增删改名，复用分类增删与拖动）
+- [x] 榜单示例数据（2026 AI 工具 12 条分四档）
+- [x] 迁移单测：v3 各 templateId 全覆盖
 
-**验收**：能新建一张榜单海报并导出 PNG；旧 `.yearapps` 打开后内容零丢失；测试从 41 例增至 ≥ 50 例。
+**验收**：能新建一张榜单海报并导出 PNG；旧 `.yearapps` 打开后内容零丢失；测试从 41 例增至 50 例。✅
+
+**实施记录（2026-12-01）**
+
+| 改动 | 文件 |
+|---|---|
+| 新增 `ContentKind`、`PosterDoc.kind`、`schemaVersion: 4`；`ProjectFile` 换成 `PosterPage` / `PosterProject` | `src/types.ts` |
+| 内容类型注册表：名称、文案、备注上限、评分 / 网址开关、示例与空白工厂 | `src/data/contentKinds.ts` |
+| 榜单示例：S/A/B/C 四档 12 条 AI 工具，理由 ≤30 字；空白榜单保留四个空档位 | `src/data/tierSample.ts` |
+| 榜单版式：档位色条、按画幅自动缩放图标与分栏、理由 2 行截断 | `src/components/templates/Tier.tsx`、`src/styles/templates/tier.css` |
+| `Poster` 按 `kind` 分流；榜单使用 `tpl-tier`，不占用风格模板 | `src/components/Poster.tsx` |
+| 内容类型卡片改为注册表驱动（三张，榜单占整行） | `src/components/panels/ContentTypes.tsx` |
+| 内容面板按类型显示「分类 / 分档」「软件 / 条目」「备注 / 一句话理由」，榜单隐藏评分 | `src/components/panels/ContentPanel.tsx` |
+| 风格面板在榜单下锁住并提示「P2 接入主题令牌后开放」 | `src/components/panels/ThemePanel.tsx` |
+| store 增加 `loadKindSample` / `loadKindBlank`，persist 版本升 4；旧示例入口保留 | `src/store/posterStore.ts` |
+| `sanitizeDoc` 补 `kind` 与 v4；新增 `sanitizeProject` 兼容 v4 pages / v3 doc / 裸文档；`createProjectFile` 输出单页项目 | `src/lib/project.ts` |
+| 顶栏标题 / 副标题 / 舞台徽标按内容类型显示；草稿列表按类型显示条目数 | `src/App.tsx`、`src/components/panels/ProjectPanel.tsx` |
+| `verify-layout` 增加 `.tier-item` 越界检查与「榜单 × 6 画幅」一轮 | `scripts/verify-layout.mjs` |
+| 新增 v4 迁移、注册表、榜单示例测试；补齐 store 与渲染用例 | `tests/migration.test.ts`、`tests/store.test.ts`、`tests/render.test.tsx`、`tests/layout.test.ts` |
+
+**与 §8 原始设想的差异**：P1 只把 `kind` 与项目文件结构落地，`sections / items / layout / themeId` 的拆分层推迟到 P2；§8.1 的迁移映射表是 P2 的目标形态，不是当前磁盘格式。
+
+**回滚点**：渲染层新增的只有 `tier` 分支，其余 13 个模板未动；把 `kind` 固定回 `templateId` 推导即可回到 P0 行为。文件层若要回退，`sanitizeDoc` 仍能吃裸 `PosterDoc`。
+
+**验证结果**：`npm run check` 全绿（lint 0 error / 0 warning、50 个测试、构建通过）；`npm run verify:layout` 84 个组合通过（12 套风格 × 6 画幅 + 名录 × 6 + 榜单 × 6），4:5 1× 导出 1600×2000；无头浏览器实测内容类型三张卡片、榜单载入后四档渲染、风格面板锁定提示、顶栏显示「年度榜单」。
 
 ### P2 · Markdown 导出 + 清单风格（3–4 天）
 

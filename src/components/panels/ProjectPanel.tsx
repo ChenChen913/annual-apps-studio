@@ -1,8 +1,8 @@
 import { Archive, Download, FileJson, FolderOpen, Loader2, RotateCcw, Save, Trash2 } from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { EXPORT_PRESETS } from '../../data/presets'
+import { CONTENT_KINDS } from '../../data/contentKinds'
 import { getCanvas } from '../../data/ratios'
-import { getTemplate } from '../../data/templates'
 import { downloadProjectFile, readProjectFile } from '../../lib/project'
 import { useDraftsStore } from '../../store/draftsStore'
 import { usePosterStore } from '../../store/posterStore'
@@ -166,9 +166,9 @@ export function ProjectPanel() {
               <div className="draft-info">
                 <b>{draft.name}</b>
                 <small>
-                  {formatDraftTime(draft.savedAt)} · {getTemplate(draft.doc.templateId).name} ·{' '}
+                  {formatDraftTime(draft.savedAt)} · {CONTENT_KINDS[draft.doc.kind].name} ·{' '}
                   {draft.doc.categories.reduce((total, category) => total + category.apps.length, 0)}{' '}
-                  {draft.doc.templateId === 'index' ? '条条目' : '个软件'}
+                  个{CONTENT_KINDS[draft.doc.kind].entryLabel}
                 </small>
               </div>
               <div className="draft-actions">
