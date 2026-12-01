@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, GripVertical, ImageIcon, Plus, SlidersHorizontal, Trash2, Type, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, GripVertical, ImageIcon, Plus, SlidersHorizontal, Trash2, Type, X } from 'lucide-react'
 import { useState, type DragEvent } from 'react'
 import { ICON_MAP, getIconSrc } from '../../data/icons'
 import { CONTENT_KINDS } from '../../data/contentKinds'
@@ -357,28 +357,50 @@ export function ContentPanel() {
                         <GripVertical size={12} />
                       </span>
 
-                      <button
-                        className="app-thumb"
-                        type="button"
-                        onClick={() =>
-                          setPicker({
-                            mode: 'replace',
-                            categoryId: category.id,
-                            appId: app.id,
-                            name: app.name,
-                            libraryId: app.libraryId,
-                            canReset: Boolean(app.iconSrc && app.libraryId),
-                          })
-                        }
-                        title="替换图标"
-                        aria-label={`替换 ${app.name} 的图标`}
-                      >
-                        {getIconSrc(app) ? (
-                          <img src={getIconSrc(app) ?? ''} alt="" />
-                        ) : (
-                          <span>{(app.name || '?').slice(0, 1)}</span>
-                        )}
-                      </button>
+                      {spec.showChecklist && (
+                        <button
+                          className={`app-check ${app.done ? 'on' : ''}`}
+                          type="button"
+                          aria-pressed={app.done === true}
+                          aria-label={app.done ? `取消完成 ${app.name}` : `标记完成 ${app.name}`}
+                          title={app.done ? '取消完成' : '标记完成'}
+                          onClick={() =>
+                            updateAppMeta(
+                              category.id,
+                              app.id,
+                              { done: !app.done },
+                              `done-${app.id}`,
+                            )
+                          }
+                        >
+                          {app.done && <Check size={11} />}
+                        </button>
+                      )}
+
+                      {!spec.showChecklist && (
+                        <button
+                          className="app-thumb"
+                          type="button"
+                          onClick={() =>
+                            setPicker({
+                              mode: 'replace',
+                              categoryId: category.id,
+                              appId: app.id,
+                              name: app.name,
+                              libraryId: app.libraryId,
+                              canReset: Boolean(app.iconSrc && app.libraryId),
+                            })
+                          }
+                          title="替换图标"
+                          aria-label={`替换 ${app.name} 的图标`}
+                        >
+                          {getIconSrc(app) ? (
+                            <img src={getIconSrc(app) ?? ''} alt="" />
+                          ) : (
+                            <span>{(app.name || '?').slice(0, 1)}</span>
+                          )}
+                        </button>
+                      )}
 
                       <input
                         className="text-input app-name-input"

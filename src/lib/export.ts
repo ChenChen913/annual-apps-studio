@@ -1,7 +1,7 @@
 import { domToJpeg, domToPng, domToWebp } from 'modern-screenshot'
 import type { ExportFormat } from '../types'
 
-type ExportOptions = {
+type RenderOptions = {
   scale: number
   title: string
   templateName: string
@@ -9,6 +9,13 @@ type ExportOptions = {
   width: number
   height: number
   format: ExportFormat
+}
+
+export type PosterImage = {
+  dataUrl: string
+  /** 实际使用的倍率（可能因浏览器画布上限被降低） */
+  scale: number
+  capped: boolean
 }
 
 function safeFileName(value: string) {
@@ -39,7 +46,11 @@ export function resolveExportScale(width: number, height: number, scale: number)
   return { scale: Math.max(1, Math.floor(safe * 10) / 10), capped: true }
 }
 
-export async function exportPoster(node: HTMLElement, options: ExportOptions) {
+/** 把预览 DOM 栅格化成 data URL，供下载与打印共用。 */
+export async function renderPosterDataUrl(
+  node: HTMLElement,
+  options: Pick<RenderOptions, 'scale' | 'width' | 'height' | 'format'>,
+): Promise<PosterImage> {
   await document.fonts.ready
   const images = Array.from(node.querySelectorAll('img'))
   await Promise.all(
@@ -52,7 +63,7 @@ export async function exportPoster(node: HTMLElement, options: ExportOptions) {
     }),
   )
 
-  const { scale } = resolveExportScale(options.width, options.height, options.scale)
+  const { scale, capped } = resolveExportScale(options.width, options.height, options.scale)
   const common = {
     width: options.width,
     height: options.height,
@@ -69,7 +80,11 @@ export async function exportPoster(node: HTMLElement, options: ExportOptions) {
   } else {
     dataUrl = await domToPng(node, common)
   }
+  return { dataUrl, scale, capped }
+}
 
+export async function exportPoster(node: HTMLElement, options: RenderOptions) {
+  const { dataUrl } = await renderPosterDataUrl(node, options)
   const link = document.createElement('a')
   const extension = options.format === 'jpg' ? 'jpg' : options.format
   link.download = `${safeFileName(options.title || '我的年度软件')}-${safeFileName(options.templateName)}-${options.year}.${extension}`

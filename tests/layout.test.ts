@@ -197,8 +197,8 @@ describe('内置素材引用', () => {
 })
 
 describe('模板与图标数据', () => {
-  it('13 套模板都有完整的默认排版参数', () => {
-    expect(TEMPLATES).toHaveLength(13)
+  it('15 套模板都有完整的默认排版参数', () => {
+    expect(TEMPLATES).toHaveLength(15)
     for (const template of TEMPLATES) {
       expect(getTemplate(template.id).defaults.iconSize).toBeGreaterThan(0)
     }
@@ -208,6 +208,12 @@ describe('模板与图标数据', () => {
     for (const ratio of RATIO_IDS) {
       for (const templateId of TEMPLATE_IDS) {
         const layout = resolveTemplateLayout(templateId, ratio, createDefaultCategories())
+        if (templateId === 'receipt' || templateId === 'todo') {
+          // 清单版式固定单列，不参与图标网格的列数推导
+          expect(layout.columns).toBe(1)
+          expect(layout.nameSize).toBeGreaterThan(0)
+          continue
+        }
         expect(layout.columns).toBeGreaterThanOrEqual(3)
         expect(layout.iconSize).toBeGreaterThan(28)
         expect(layout.gapY).toBeGreaterThan(layout.iconSize)

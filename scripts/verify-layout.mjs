@@ -2,7 +2,7 @@
  * 预览排版校验脚本。
  *
  * 目的：把「模板 × 画幅」的排版问题变成可复现的检查，而不是靠肉眼一张张看。
- * 对 13 套模板 × 6 种画幅逐个切换，再单独检查名录与榜单两种内容类型，检查三件事：
+ * 对 15 个模板 × 6 种画幅逐个切换，再单独检查名录、榜单、清单与热敏小票，检查三件事：
  *   1. 画布内没有条目越过海报边界（此前 9:16 下像素/可爱等模板会被裁切）；
  *   2. 没有重复的渲染错误（ErrorBoundary 的兜底 DOM 不应出现）；
  *   3. 切换过程中浏览器控制台没有 error。
@@ -89,7 +89,7 @@ try {
       const box = poster.getBoundingClientRect()
       const crashed = !!poster.querySelector('.poster-crash')
       const escapees = []
-      poster.querySelectorAll('.app, .tm-app, .idx2-cell, .jp-item, .tier-item').forEach((node) => {
+      poster.querySelectorAll('.app, .tm-app, .idx2-cell, .jp-item, .tier-item, .todo-item, .receipt-row').forEach((node) => {
         const rect = node.getBoundingClientRect()
         if (rect.height === 0 && rect.width === 0) return
         if (rect.bottom > box.bottom + 1 || rect.right > box.right + 1 || rect.left < box.left - 1) {
@@ -180,6 +180,48 @@ try {
       problems.push({
         kind: 'layout',
         text: `tier × ${ratio}: ${result.escaped} 个条目越界（${result.escapees.join(', ')}）`,
+      })
+    }
+  }
+
+  // 清单：第四种内容类型，默认待办便签，检查勾选框与各画幅
+  await page.click('[data-tab="content"]')
+  await sleep(150)
+  await page.click('.content-type-card[data-content-kind="list"] button')
+  await sleep(900)
+  for (const ratio of ratios) {
+    await page.click(`button[data-ratio="${ratio}"]`)
+    await sleep(150)
+    const result = await inspect()
+    const boxes = await page.$$eval('.todo-box', (nodes) => nodes.length)
+    checked += 1
+    if (result.missing) problems.push({ kind: 'layout', text: `list × ${ratio}: 没有渲染出海报` })
+    if (result.crashed) problems.push({ kind: 'layout', text: `list × ${ratio}: 触发了错误兜底` })
+    if (boxes !== 8) problems.push({ kind: 'layout', text: `list × ${ratio}: 勾选框为 ${boxes}，应为 8` })
+    if (result.escaped) {
+      problems.push({
+        kind: 'layout',
+        text: `list × ${ratio}: ${result.escaped} 个条目越界（${result.escapees.join(', ')}）`,
+      })
+    }
+  }
+
+  // 热敏小票：同一份清单换风格，检查纸卷排版与撕裂边
+  await page.click('[data-tab="style"]')
+  await sleep(200)
+  await page.click('[data-template-id="receipt"]')
+  await sleep(600)
+  for (const ratio of ratios) {
+    await page.click(`button[data-ratio="${ratio}"]`)
+    await sleep(150)
+    const result = await inspect()
+    checked += 1
+    if (result.missing) problems.push({ kind: 'layout', text: `receipt × ${ratio}: 没有渲染出海报` })
+    if (result.crashed) problems.push({ kind: 'layout', text: `receipt × ${ratio}: 触发了错误兜底` })
+    if (result.escaped) {
+      problems.push({
+        kind: 'layout',
+        text: `receipt × ${ratio}: ${result.escaped} 个条目越界（${result.escapees.join(', ')}）`,
       })
     }
   }

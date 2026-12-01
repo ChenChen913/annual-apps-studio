@@ -333,6 +333,52 @@ const TEMPLATE_SEEDS: TemplateSeed[] = [
       startY: 254,
     },
   },
+  {
+    id: 'receipt',
+    name: '热敏小票',
+    english: 'RECEIPT',
+    description: '80mm 纸卷质感，等宽字、点线引导与锯齿撕边，适合清单与价目。',
+    tags: ['清单', '纸感'],
+    recommendBg: 'paper',
+    recommendBgName: '米白纸',
+    defaults: {
+      columns: 1,
+      color: '#2b2a26',
+      dim: 0,
+      shadow: false,
+      titleSize: 64,
+      catSize: 20,
+      nameSize: 17,
+      iconSize: 48,
+      gapX: 0,
+      gapY: 120,
+      startX: 80,
+      startY: 240,
+    },
+  },
+  {
+    id: 'todo',
+    name: '待办便签',
+    english: 'TODO',
+    description: '便利贴黄、手写感、每条一个复选框，完成项自动划线。',
+    tags: ['清单', '便签'],
+    recommendBg: 'paper',
+    recommendBgName: '米白纸',
+    defaults: {
+      columns: 1,
+      color: '#3a3226',
+      dim: 0,
+      shadow: false,
+      titleSize: 66,
+      catSize: 22,
+      nameSize: 18,
+      iconSize: 48,
+      gapX: 0,
+      gapY: 120,
+      startX: 80,
+      startY: 230,
+    },
+  },
 ]
 
 /** 模板元信息 = 模板自身的默认值 + 静态排版契约（chrome）。新增模板只需补一条 seed。 */
@@ -370,9 +416,12 @@ export function resolveTemplateLayout(
   const frame = RATIO_FRAME[ratio]
   const scale = Math.min(1.06, Math.max(0.72, canvas.width / 1600))
 
-  const columns = id === 'index'
-    ? ({ '16:9': 8, '4:5': 8, '3:4': 6, '1:1': 7, '9:16': 5, '2:3': 5 } as Record<RatioId, number>)[ratio]
-    : Math.min(8, Math.max(3, RATIO_COLUMNS[ratio]))
+  const columns =
+    id === 'index'
+      ? ({ '16:9': 8, '4:5': 8, '3:4': 6, '1:1': 7, '9:16': 5, '2:3': 5 } as Record<RatioId, number>)[ratio]
+      : id === 'receipt' || id === 'todo'
+        ? 1
+        : Math.min(8, Math.max(3, RATIO_COLUMNS[ratio]))
   const titleSize = Math.round(template.defaults.titleSize * scale)
   const catSize = Math.max(12, Math.round(template.defaults.catSize * scale))
   const nameSize = Math.max(9, Math.round(template.defaults.nameSize * scale))
@@ -432,7 +481,12 @@ export function resolveTemplateLayout(
 function createLayoutDoc(layout: TemplateDefaults, ratio: RatioId, templateId: TemplateId): PosterDoc {
   return {
     schemaVersion: 4,
-    kind: templateId === 'index' ? 'creators' : 'apps',
+    kind:
+      templateId === 'index'
+        ? 'creators'
+        : templateId === 'receipt' || templateId === 'todo'
+          ? 'list'
+          : 'apps',
     ...layout,
     title: '',
     year: currentYear(),

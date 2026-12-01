@@ -19,6 +19,8 @@ import { JournalTemplate } from './templates/Journal'
 import { NewspaperTemplate } from './templates/Newspaper'
 import { TerminalTemplate } from './templates/Terminal'
 import { TierTemplate } from './templates/Tier'
+import { ReceiptTemplate } from './templates/Receipt'
+import { TodoTemplate } from './templates/Todo'
 import { Y2KTemplate } from './templates/Y2K'
 
 type PosterProps = {
@@ -36,6 +38,7 @@ function buildCategories(doc: PosterDoc): CategoryView[] {
       note: app.note,
       rating: app.rating,
       tags: app.tags,
+      done: app.done === true,
     })),
   }))
 }
@@ -90,6 +93,8 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
             {doc.templateId === 'y2k' && <Y2KTemplate {...props} />}
             {doc.templateId === 'film' && <FilmTemplate {...props} />}
             {doc.templateId === 'newspaper' && <NewspaperTemplate {...props} />}
+            {doc.templateId === 'receipt' && <ReceiptTemplate {...props} />}
+            {doc.templateId === 'todo' && <TodoTemplate {...props} />}
           </>
         )}
       </ErrorBoundary>

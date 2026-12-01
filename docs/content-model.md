@@ -390,13 +390,13 @@ export type PosterProject = {
 }
 ```
 
-> **P1 实际落地**：为了先把榜单跑通，磁盘上仍是 `PosterPage { id, doc: PosterDoc }`；`doc` 保留 `categories / apps` 与全部样式字段，只新增 `kind` 与 `schemaVersion: 4`。上面 content / layout / style / canvas 四段拆分放到 P2，届时才需要改 `posterStore` 的 20+ 个 action。
+> **实际落地**：为了先把榜单与清单跑通，磁盘上仍是 `PosterPage { id, doc: PosterDoc }`；`doc` 保留 `categories / apps` 与全部样式字段，只新增 `kind`、`done` 与 `schemaVersion: 4`。上面 content / layout / style / canvas 四段拆分暂缓到 P4 多页工程一起做。
 
 > 决策 D1：从 P0/P1 起，`.yearapps` 顶层就是 `PosterProject`；UI 先只渲染 `pages[0]`，多页交互在 P4 开放。
 
 ### 8.1 v3 → v4 迁移映射
 
-> 下表是 P2 拆分后的目标形态；P1 只做 `kind` 映射（`index → creators`，其余 `apps`），不搬 `sections` 与 `layout`。
+> 下表是拆分后的目标形态；目前只做 `kind` 映射（`index → creators`，`receipt / todo → list`，其余 `apps`）与 `list` 的清单字段，不搬 `sections` 与 `layout`。
 
 | v3 `templateId` | v4 `kind` | v4 `layout` | v4 `themeId` |
 |---|---|---|---|
@@ -479,14 +479,42 @@ export type PosterProject = {
 
 **验证结果**：`npm run check` 全绿（lint 0 error / 0 warning、50 个测试、构建通过）；`npm run verify:layout` 84 个组合通过（12 套风格 × 6 画幅 + 名录 × 6 + 榜单 × 6），4:5 1× 导出 1600×2000；无头浏览器实测内容类型三张卡片、榜单载入后四档渲染、风格面板锁定提示、顶栏显示「年度榜单」。
 
-### P2 · Markdown 导出 + 清单风格（3–4 天）
+### P2 · Markdown 导出 + 清单风格（3–4 天）· ✅ 已完成 2026-12-01
 
-- [ ] `exportMarkdown(project, page)`，空列省略、评分转星、任务列表
-- [ ] `receipt` / `todo` 两套风格 + `list` 版式的勾选交互
-- [ ] 导出菜单：PNG / JPG / WebP / Markdown / 纯文本
-- [ ] 打印预览（A4，80mm 仅小票）
+- [x] `exportMarkdown(project, page)`，空列省略、评分转星、任务列表
+- [x] `receipt` / `todo` 两套风格 + `list` 版式的勾选交互
+- [x] 导出菜单：PNG / JPG / WebP / Markdown / 纯文本
+- [x] 打印预览（A4，80mm 仅小票）
 
-**验收**：任一内容类型都能导出 md 并在 Typora / GitHub 正常渲染；小票风格导出图片边距与撕边正确。
+**验收**：任一内容类型都能导出 md 并在 Typora / GitHub 正常渲染；小票风格导出图片边距与撕边正确。✅
+
+**实施记录（2026-12-01）**
+
+| 改动 | 文件 |
+|---|---|
+| `ContentKind` 增加 `list`，`AppItem.done`；`TemplateId` 增加 `receipt` / `todo` | `src/types.ts` |
+| 注册表增加 `showChecklist` 与「清单 / 待办」规格（单列行式、勾选 + 备注、备注 60 字） | `src/data/contentKinds.ts` |
+| 清单示例：数码 / 生活 / 学习三组 8 条，键盘与空气炸锅预勾选；空白清单保留一个空分组 | `src/data/listSample.ts` |
+| 两套风格 seed：`receipt` 热敏小票（9:16）、`todo` 待办便签（4:5）；`kind` 推导与单列锁定 | `src/data/templates.ts`、`src/data/templateChrome.ts` |
+| 小票版式：等宽字、点线 leader、上下撕边、CSS 条码、`TOTAL / N ITEMS` | `src/components/templates/Receipt.tsx` |
+| 便签版式：胶带、勾选框、完成项划线、`完成 x/y` 页脚 | `src/components/templates/Todo.tsx` |
+| 清单样式；按画幅高度算 0.55–1.5 的字号密度，矮画幅不越界、高画幅不空半张纸；标题按纸宽收字号防换行 | `src/styles/templates/list.css`、`src/lib/layout.ts` |
+| 内容面板勾选按钮（`.app-check`），清单类型隐藏图标按钮 | `src/components/panels/ContentPanel.tsx`、`src/styles/panels/content.css` |
+| 四张内容类型卡片改 2×2；空白按钮用类型短名 | `src/components/panels/ContentTypes.tsx` |
+| 风格面板字号标签随类型切换；四类草稿统计改用注册表标签 | `src/components/panels/ThemePanel.tsx`、`src/components/panels/ProjectPanel.tsx` |
+| Markdown / 纯文本导出：frontmatter、空列省略、评分 ★☆、清单任务列表、标题已含年份时不重复年份；默认不带图片（O4） | `src/lib/markdown.ts` |
+| 打印：先开窗防拦截，再栅格化写入 A4（190mm / 10mm 出血）或小票 80mm（76mm / 2mm 边距） | `src/lib/print.ts` |
+| 导出拆出 `renderPosterDataUrl`，PNG / JPG / WebP 与打印共用 | `src/lib/export.ts` |
+| 项目面板新增「文字与打印」区；小票按钮文案区分 80mm 与 A4 | `src/components/panels/ProjectPanel.tsx` |
+| `sanitizeDoc` 接受 `list`、保留 `done`、receipt/todo 不做 columns / gapY / iconSize 夹取 | `src/lib/project.ts` |
+| `verify-layout` 扩到 15 套风格 + 清单载入 + 小票切换，共 108 组合，越界检查加 `.todo-item` / `.receipt-row` | `scripts/verify-layout.mjs` |
+| 新增 Markdown 7 例；补齐清单渲染 × 6 画幅、勾选撤销、15 模板布局断言 | `tests/markdown.test.ts` 等 |
+
+**与 §8.1 的差异**：P2 未做 content / layout / style 的物理拆分，磁盘上仍是单个 `PosterDoc`。拆分本身不改用户可见行为，收益要等 P4 多页才显现，暂缓到多页工程时一起做，避免现在动 store 的 20+ 个 action。
+
+**回滚点**：`list` 只是注册表第四项，`receipt` / `todo` 只是 TEMPLATES 末尾两条；删除两者与 `done` 字段即可回到 P1，旧 `.yearapps` 不受影响。
+
+**验证结果**：`npm run check` 全绿（lint 0 error / 0 warning、59 个测试、构建通过）；`npm run verify:layout` 108 个组合通过（15 套风格 × 6 画幅 + 清单载入 × 6 + 小票切换 × 6），4:5 1× 导出 1600×2000；无头浏览器实测清单示例 8 条、2 条预勾选、Markdown / 纯文本下载文件名与内容正确、4:5 PNG 导出可读。
 
 ### P3 · 作品类内容（1–2 周）
 
@@ -567,6 +595,8 @@ export type PosterProject = {
 
 **验收**：开关两种状态下导出的 PNG 分别显示勾选与未勾选；Markdown 两种状态一致。
 
+> **P2 实际**：只做了「渲染勾选 + Markdown 保留状态」，`renderChecks` 开关与打印时隐藏勾选尚未实现；打印当前沿用画布上的勾选状态。开关留到 P3 书单 / 影单的「已看 / 未看」一起做。
+
 ### 11.1 遗留待定
 
 | 编号 | 问题 | 当前默认 | 何时必须定 |
@@ -574,7 +604,7 @@ export type PosterProject = {
 | O1 | 条目能否同属多个分组 | 单分组 + 多标签 | P3 书籍上线前，出现跨类需求再评估 |
 | O2 | 榜单理由 30 字是否够 | 30 字 | P4 收集真实使用反馈后 |
 | O3 | 项目级共享范围（背景是否共享） | 画幅共享、背景每页独立 | P4 页签 UI 设计时 |
-| O4 | Markdown 是否默认带图片链接 | 默认不带，可开关 | P2 导出实现时 |
+| O4 | Markdown 是否默认带图片链接 | 默认不带，可开关 | 已定：P2 默认不带，暂未提供开关 |
 
 ---
 
@@ -585,7 +615,7 @@ export type PosterProject = {
 | 文件 | 现在 | 改造后 |
 |---|---|---|
 | `src/types.ts` | `TemplateId` + `PosterDoc` 单体 | `ThemeId` / `LayoutId` / `CollectionKind` + `PosterPage` / `PosterProject` |
-| `src/data/templates.ts` | 13 条 seed + `resolveTemplateLayout` | 拆成 `themes.ts`（12+5 条皮肤元数据）与 `layouts/`（6 种版式） |
+| `src/data/templates.ts` | 15 条 seed + `resolveTemplateLayout` | 拆成 `themes.ts`（12 套通用 + 2 套清单）与 `layouts/`（6 种版式） |
 | `src/data/templateChrome.ts` | 模板静态契约（top/bottom/labelGap/paper） | 并入 `themes.ts` 的装饰配置 |
 | `src/data/aiIndex.ts` | `createAiIndexDoc()` 生成整份文档 | `samples/creators.ts` 只返回条目数据 |
 | `src/components/templates/*.tsx` | 13 个整页组件 | 6 个版式组件 + 主题装饰组件 |

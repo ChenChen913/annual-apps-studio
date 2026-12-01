@@ -160,6 +160,26 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     supportsMeta: true,
     columnsLocked: false,
   },
+  receipt: {
+    layout: 'flow',
+    top: 250,
+    bottom: 150,
+    labelGap: 6,
+    paper: true,
+    supportsMeta: true,
+    columnsLocked: true,
+    recommendedRatio: '9:16',
+  },
+  todo: {
+    layout: 'flow',
+    top: 240,
+    bottom: 120,
+    labelGap: 8,
+    paper: true,
+    supportsMeta: true,
+    columnsLocked: true,
+    recommendedRatio: '4:5',
+  },
 }
 
 export function templateChrome(id: TemplateId): TemplateChrome {

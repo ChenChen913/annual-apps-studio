@@ -1,9 +1,11 @@
-import { Archive, Download, FileJson, FolderOpen, Loader2, RotateCcw, Save, Trash2 } from 'lucide-react'
+import { Archive, Download, FileJson, FileText, FolderOpen, Loader2, Printer, RotateCcw, Save, Trash2 } from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { EXPORT_PRESETS } from '../../data/presets'
 import { CONTENT_KINDS } from '../../data/contentKinds'
 import { getCanvas } from '../../data/ratios'
 import { downloadProjectFile, readProjectFile } from '../../lib/project'
+import { downloadMarkdown, downloadPlainText } from '../../lib/markdown'
+import { printPoster } from '../../lib/print'
 import { useDraftsStore } from '../../store/draftsStore'
 import { usePosterStore } from '../../store/posterStore'
 import { useUiStore } from '../../store/uiStore'
@@ -35,6 +37,7 @@ export function ProjectPanel() {
   const [draftName, setDraftName] = useState('')
 
   const appCount = doc.categories.reduce((total, category) => total + category.apps.length, 0)
+  const kindSpec = CONTENT_KINDS[doc.kind]
   const canvas = getCanvas(doc.ratio)
   const activePreset = EXPORT_PRESETS.find(
     (preset) =>
@@ -76,11 +79,11 @@ export function ProjectPanel() {
         <div className="project-stats">
           <div>
             <strong>{doc.categories.length}</strong>
-            <span>分类</span>
+            <span>{kindSpec.sectionLabel}</span>
           </div>
           <div>
             <strong>{appCount}</strong>
-            <span>软件</span>
+            <span>{kindSpec.entryLabel}</span>
           </div>
           <div>
             <strong>{doc.ratio}</strong>
@@ -107,6 +110,57 @@ export function ProjectPanel() {
         </div>
         <p className="panel-note mt-2">
           项目文件是单个 <code>.yearapps</code> 文件（JSON 格式），包含全部文字、排版、背景和上传的图片，换设备也能继续编辑。
+        </p>
+      </div>
+
+      <div className="panel-section">
+        <SectionTitle icon={<FileText size={13} />}>文字与打印</SectionTitle>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            className="btn"
+            type="button"
+            onClick={() => {
+              downloadMarkdown(doc)
+              showToast('Markdown 已开始下载')
+            }}
+          >
+            <Download size={13} />
+            Markdown
+          </button>
+          <button
+            className="btn"
+            type="button"
+            onClick={() => {
+              downloadPlainText(doc)
+              showToast('纯文本已开始下载')
+            }}
+          >
+            <Download size={13} />
+            纯文本
+          </button>
+        </div>
+        <button
+          className="btn mt-2 w-full"
+          type="button"
+          onClick={async () => {
+            const node = document.querySelector<HTMLElement>('.poster')
+            if (!node) {
+              showToast('画布还没准备好，稍等一下再试')
+              return
+            }
+            try {
+              await printPoster(node, doc)
+            } catch (error) {
+              console.error(error)
+              showToast(error instanceof Error ? error.message : '打印窗口打开失败')
+            }
+          }}
+        >
+          <Printer size={13} />
+          {doc.templateId === 'receipt' ? '打印（80mm 纸卷）' : '打印 / 另存 PDF（A4）'}
+        </button>
+        <p className="panel-note mt-2">
+          Markdown 会保留清单的勾选状态（<code>- [x]</code>），空字段整列省略；图片默认不写入。
         </p>
       </div>
 

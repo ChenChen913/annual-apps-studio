@@ -2,6 +2,7 @@ import type { ContentKind, PosterDoc } from '../types'
 import { createAiIndexDoc } from './aiIndex'
 import { createDefaultDoc } from './defaultProject'
 import { createTierBlankDoc, createTierDoc } from './tierSample'
+import { createListBlankDoc, createListDoc } from './listSample'
 import { uid } from '../lib/id'
 
 /**
@@ -26,6 +27,8 @@ export type ContentKindSpec = {
   showRating: boolean
   /** 是否允许「信息站」分类（显示名称 + 网址） */
   showSiteUrl: boolean
+  /** 清单类内容：条目带勾选框 */
+  showChecklist: boolean
   sampleLabel: string
   createSample: () => PosterDoc
   createBlank: () => PosterDoc
@@ -59,6 +62,7 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     notePlaceholder: '一句话记住它，例如：每天开机第一个打开',
     showRating: true,
     showSiteUrl: false,
+    showChecklist: false,
     sampleLabel: '新建软件海报',
     createSample: createDefaultDoc,
     createBlank: createBlankApps,
@@ -74,6 +78,7 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     notePlaceholder: '例如：B站 · 抖音，或 www.reddit.com',
     showRating: false,
     showSiteUrl: true,
+    showChecklist: false,
     sampleLabel: '载入示例',
     createSample: createAiIndexDoc,
     createBlank: createBlankCreators,
@@ -89,9 +94,26 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     notePlaceholder: '为什么放这一档？例如：改稿不乱动结构',
     showRating: false,
     showSiteUrl: false,
+    showChecklist: false,
     sampleLabel: '载入示例',
     createSample: createTierDoc,
     createBlank: createTierBlankDoc,
+  },
+  list: {
+    id: 'list',
+    name: '清单 / 待办',
+    summary: '单列行式 · 勾选 + 备注',
+    sectionLabel: '分组',
+    entryLabel: '条目',
+    noteLabel: '备注',
+    noteMax: 60,
+    notePlaceholder: '写一句备注，例如：等降价再买',
+    showRating: false,
+    showSiteUrl: false,
+    showChecklist: true,
+    sampleLabel: '载入示例',
+    createSample: createListDoc,
+    createBlank: createListBlankDoc,
   },
 }
 
@@ -99,6 +121,7 @@ export const CONTENT_KIND_LIST: ContentKindSpec[] = [
   CONTENT_KINDS.apps,
   CONTENT_KINDS.creators,
   CONTENT_KINDS.tier,
+  CONTENT_KINDS.list,
 ]
 
 export function contentKind(kind: ContentKind): ContentKindSpec {

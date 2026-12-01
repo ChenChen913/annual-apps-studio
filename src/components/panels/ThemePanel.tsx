@@ -1,6 +1,7 @@
 import { Check, LayoutGrid, Palette, RotateCcw, Star } from 'lucide-react'
 import { useState } from 'react'
 import { THEMES, getTemplate } from '../../data/templates'
+import { CONTENT_KINDS } from '../../data/contentKinds'
 import { computeFit, sliderBounds } from '../../lib/layout'
 import { usePosterStore } from '../../store/posterStore'
 import { usePrefsStore } from '../../store/prefsStore'
@@ -26,6 +27,7 @@ export function ThemePanel() {
   const current = getTemplate(doc.templateId)
   const isCreators = doc.templateId === 'index'
   const isTier = doc.kind === 'tier'
+  const kindSpec = CONTENT_KINDS[doc.kind]
   const visibleTemplates = onlyFavorites
     ? THEMES.filter((template) => favorites.includes(template.id))
     : THEMES
@@ -53,7 +55,7 @@ export function ThemePanel() {
         </div>
         {isTier && (
           <p className="style-lock-note">
-            当前内容是「年度榜单」，使用分档专用版式。风格暂不生效，P2 接入主题令牌后开放。
+            当前内容是「年度榜单」，使用分档专用版式。风格暂不生效，等榜单接入主题令牌后开放。
           </p>
         )}
         {!isTier && isCreators && (
@@ -197,7 +199,7 @@ export function ThemePanel() {
           suffix="px"
         />
         <RangeField
-          label="分类字号"
+          label={`${kindSpec.sectionLabel}字号`}
           value={doc.catSize}
           min={bounds.catSize.min}
           max={bounds.catSize.max}
@@ -205,7 +207,7 @@ export function ThemePanel() {
           suffix="px"
         />
         <RangeField
-          label="应用名字号"
+          label={`${kindSpec.entryLabel}名字号`}
           value={doc.nameSize}
           min={bounds.nameSize.min}
           max={bounds.nameSize.max}

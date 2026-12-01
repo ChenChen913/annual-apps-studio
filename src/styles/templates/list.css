@@ -1,0 +1,345 @@
+/* ---------- 热敏小票（P2） ---------- */
+
+.tpl-receipt {
+  color: #2b2a26;
+}
+
+.receipt-paper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.16), transparent 42%),
+    #d9d3c4;
+}
+
+.receipt-sheet {
+  position: relative;
+  display: flex;
+  width: 76%;
+  max-width: 900px;
+  height: auto;
+  max-height: 92%;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 2.8em 3em;
+  background: #f6f2e7;
+  color: #2b2a26;
+  font-family: "Courier New", "SFMono-Regular", ui-monospace, monospace;
+  font-size: var(--rc-name);
+  box-shadow: 0 22px 46px rgba(24, 20, 12, 0.32);
+}
+
+/* 上下锯齿撕边 */
+.receipt-sheet::before,
+.receipt-sheet::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 10px;
+  content: "";
+  background: radial-gradient(circle at 7px 10px, #f6f2e7 6.4px, transparent 7px) repeat-x;
+  background-size: 14px 10px;
+}
+
+.receipt-sheet::before {
+  top: -9px;
+}
+
+.receipt-sheet::after {
+  bottom: -9px;
+  background: radial-gradient(circle at 7px 0, #f6f2e7 6.4px, transparent 7px) repeat-x;
+  background-size: 14px 10px;
+}
+
+.receipt-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  text-align: center;
+}
+
+.receipt-kicker {
+  font-size: calc(var(--rc-cat) * 0.62);
+  letter-spacing: 0.32em;
+  opacity: 0.68;
+}
+
+.receipt-title {
+  margin: 0;
+  font-size: var(--rc-title);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.02em;
+}
+
+.receipt-meta {
+  margin: 0;
+  font-size: calc(var(--rc-name) * 0.8);
+  letter-spacing: 0.16em;
+  opacity: 0.7;
+}
+
+.receipt-rule {
+  margin: 1.4em 0 1.1em;
+  border-top: 2px dashed rgba(43, 42, 38, 0.45);
+}
+
+.receipt-group {
+  margin-bottom: 0.9em;
+}
+
+.receipt-group-name {
+  margin: 0 0 1.2%;
+  font-size: var(--rc-cat);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.receipt-group-name::before {
+  content: "— ";
+}
+
+.receipt-group-name::after {
+  content: " —";
+}
+
+.receipt-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 0.42em 0;
+  font-size: var(--rc-name);
+  line-height: 1.3;
+}
+
+.receipt-name {
+  flex: none;
+  max-width: 46%;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.receipt-leader {
+  min-width: 16px;
+  flex: 1;
+  border-bottom: 2px dotted rgba(43, 42, 38, 0.42);
+  transform: translateY(-0.22em);
+}
+
+.receipt-note {
+  flex: none;
+  max-width: 46%;
+  font-size: calc(var(--rc-name) * 0.84);
+  opacity: 0.82;
+  text-align: right;
+}
+
+.receipt-empty {
+  margin: 0.4em 0;
+  font-size: calc(var(--rc-name) * 0.84);
+  opacity: 0.5;
+  text-align: center;
+}
+
+.receipt-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: calc(var(--rc-name) * 1.05);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.receipt-barcode {
+  height: 2.2em;
+  margin: 1.1em auto 0.8em;
+  width: 62%;
+  background: repeating-linear-gradient(
+    90deg,
+    #2b2a26 0 2px,
+    transparent 2px 4px,
+    #2b2a26 4px 5px,
+    transparent 5px 9px,
+    #2b2a26 9px 12px,
+    transparent 12px 14px
+  );
+}
+
+.receipt-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  font-size: calc(var(--rc-name) * 0.7);
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+/* ---------- 待办便签（P2） ---------- */
+
+.tpl-todo {
+  color: #3a3226;
+}
+
+.todo-paper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background:
+    radial-gradient(circle at 78% 12%, rgba(255, 255, 255, 0.3), transparent 46%),
+    #d8cdb2;
+}
+
+.todo-sheet {
+  position: relative;
+  display: flex;
+  width: 82%;
+  max-width: 980px;
+  height: auto;
+  max-height: 90%;
+  flex-direction: column;
+  padding: 3em 3.2em 2.4em;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.32), transparent 22%),
+    #f7e58a;
+  color: #3a3226;
+  font-family: "Kaiti SC", "STKaiti", "LXGW WenKai", "PingFang SC", sans-serif;
+  font-size: var(--td-name);
+  box-shadow: 0 26px 50px rgba(64, 48, 12, 0.32);
+}
+
+.todo-tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 24%;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.52);
+  box-shadow: 0 2px 6px rgba(70, 55, 20, 0.18);
+  transform: translateX(-50%) rotate(-2deg);
+}
+
+.todo-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  margin-bottom: 1.1em;
+}
+
+.todo-title {
+  margin: 0;
+  font-size: var(--td-title);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: 0.01em;
+}
+
+.todo-meta {
+  margin: 0;
+  font-size: calc(var(--td-name) * 0.78);
+  opacity: 0.62;
+}
+
+.todo-group {
+  margin-bottom: 0.9em;
+}
+
+.todo-group-name {
+  margin: 0 0 1.2%;
+  padding-bottom: 0.4em;
+  border-bottom: 2px solid rgba(58, 50, 38, 0.22);
+  font-size: var(--td-cat);
+  font-weight: 700;
+}
+
+.todo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7em;
+  padding: 0.38em 0;
+}
+
+.todo-box {
+  display: grid;
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  margin-top: 0.18em;
+  place-items: center;
+  border: 2px solid rgba(58, 50, 38, 0.62);
+  border-radius: 3px;
+  font-size: var(--td-name);
+  line-height: 1;
+}
+
+.todo-item.is-done .todo-box {
+  background: rgba(58, 50, 38, 0.82);
+  color: #f7e58a;
+  font-size: calc(var(--td-name) * 0.82);
+}
+
+.todo-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.1em;
+}
+
+.todo-name {
+  font-size: var(--td-name);
+  font-weight: 600;
+  line-height: 1.28;
+}
+
+.todo-note {
+  font-size: calc(var(--td-name) * 0.78);
+  line-height: 1.34;
+  opacity: 0.66;
+}
+
+.todo-item.is-done .todo-name,
+.todo-item.is-done .todo-note {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.todo-empty {
+  margin: 0.3em 0;
+  font-size: calc(var(--td-name) * 0.84);
+  opacity: 0.45;
+}
+
+.todo-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 2%;
+  border-top: 1px dashed rgba(58, 50, 38, 0.32);
+  font-size: calc(var(--td-name) * 0.7);
+  opacity: 0.72;
+}
+
+/* 小票在窄画幅下收一点边距，避免纸卷贴边 */
+.poster[data-ratio="9:16"] .receipt-sheet,
+.poster[data-ratio="3:4"] .receipt-sheet,
+.poster[data-ratio="2:3"] .receipt-sheet {
+  width: 82%;
+  max-height: 94%;
+}

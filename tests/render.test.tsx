@@ -8,6 +8,7 @@ import { createDefaultCategories, createDefaultDoc } from '../src/data/defaultPr
 import { RATIOS } from '../src/data/ratios'
 import { TEMPLATES, resolveTemplateLayout } from '../src/data/templates'
 import { createTierBlankDoc, createTierDoc } from '../src/data/tierSample'
+import { createListDoc } from '../src/data/listSample'
 import type { PosterDoc, RatioId, TemplateId } from '../src/types'
 
 const RATIO_IDS = RATIOS.map((ratio) => ratio.id)
@@ -101,6 +102,21 @@ describe('模板渲染冒烟', () => {
         }
         unmount()
       }
+    }
+    expect(failures).toEqual([])
+  })
+
+  it('清单内容 × 6 种画幅都能渲染出勾选框', () => {
+    const failures: string[] = []
+    for (const ratio of RATIO_IDS) {
+      const doc = { ...createListDoc(), ratio }
+      const { container, unmount } = render(<Poster ref={createRef()} doc={doc} />)
+      if (!container.querySelector('.poster.tpl-todo')) failures.push(`${ratio}: 没有用 todo 版式`)
+      if (container.querySelectorAll('.todo-box').length !== 8) {
+        failures.push(`${ratio}: 勾选框数量不是 8`)
+      }
+      if (!container.querySelector('.todo-item.is-done')) failures.push(`${ratio}: 已完成项没划线`)
+      unmount()
     }
     expect(failures).toEqual([])
   })

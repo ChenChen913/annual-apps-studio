@@ -14,6 +14,8 @@ export type TemplateId =
   | 'y2k'
   | 'film'
   | 'newspaper'
+  | 'receipt'
+  | 'todo'
 
 export type ExportFormat = 'png' | 'jpg' | 'webp'
 
@@ -22,7 +24,7 @@ export type ExportFormat = 'png' | 'jpg' | 'webp'
  * P1 先落地三类——年度软件、AI 创作者与信息源、榜单；
  * 电影 / 书 / 歌曲等按 docs/content-model.md 的路线图在 P3 接入。
  */
-export type ContentKind = 'apps' | 'creators' | 'tier'
+export type ContentKind = 'apps' | 'creators' | 'tier' | 'list'
 
 export type AppItem = {
   id: string
@@ -34,6 +36,8 @@ export type AppItem = {
   note: string
   rating: number
   tags: string[]
+  /** 清单类内容：是否已完成（D5，勾选状态可进导出图） */
+  done?: boolean
 }
 
 export type Category = {
@@ -140,5 +144,6 @@ export type CategoryView = {
     note: string
     rating: number
     tags: string[]
+    done: boolean
   }[]
 }

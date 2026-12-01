@@ -51,7 +51,7 @@ export function ContentTypes() {
           return (
             <article
               key={spec.id}
-              className={`content-type-card ${active ? 'is-active' : ''} ${spec.id === 'tier' ? 'is-wide' : ''}`}
+              className={`content-type-card ${active ? 'is-active' : ''}`}
               data-content-kind={spec.id}
             >
               <header className="content-type-head">
@@ -77,7 +77,7 @@ export function ContentTypes() {
                       type="button"
                       onClick={() => handleLoadBlank(spec)}
                     >
-                      空白{spec.name}
+                      空白{spec.name.split(' / ')[0]}
                     </button>
                   </div>
                 )

@@ -1,6 +1,6 @@
 import { BACKGROUND_MAP } from '../data/backgrounds'
 import { getCanvas, getLayoutBounds } from '../data/ratios'
-import { getTemplate } from '../data/templates'
+import { getTemplate, TEMPLATES } from '../data/templates'
 import { createDefaultDoc } from '../data/defaultProject'
 import { uid } from './id'
 import type {
@@ -14,21 +14,8 @@ import type {
   TemplateId,
 } from '../types'
 
-const TEMPLATE_IDS: TemplateId[] = [
-  'elegant',
-  'index',
-  'pixel',
-  'cute',
-  'magazine',
-  'minimal',
-  'cyber',
-  'journal',
-  'brutalist',
-  'terminal',
-  'y2k',
-  'film',
-  'newspaper',
-]
+// 从模板注册表派生，新增风格（如 receipt / todo）时不用再改这里
+const TEMPLATE_IDS: TemplateId[] = TEMPLATES.map((template) => template.id)
 
 function clampNumber(value: unknown, fallback: number, min: number, max: number) {
   const parsed = typeof value === 'number' ? value : Number(value)
@@ -83,6 +70,7 @@ function sanitizeApp(input: unknown): AppItem | null {
     note: text(app.note, '').slice(0, 90),
     rating: Math.round(rating),
     tags,
+    done: app.done === true,
   }
 }
 
@@ -140,11 +128,16 @@ export function sanitizeDoc(input: unknown): PosterDoc {
     : 'elegant'
   // v3 及更早的文档没有 kind：名录按 templateId === 'index' 推导，其余都是软件
   const declaredKind: ContentKind | null =
-    raw.kind === 'apps' || raw.kind === 'creators' || raw.kind === 'tier'
+    raw.kind === 'apps' || raw.kind === 'creators' || raw.kind === 'tier' || raw.kind === 'list'
       ? (raw.kind as ContentKind)
       : null
   const kind: ContentKind = declaredKind ?? (baseTemplateId === 'index' ? 'creators' : 'apps')
-  const templateId: TemplateId = kind === 'creators' ? 'index' : baseTemplateId
+  const templateId: TemplateId =
+    kind === 'creators'
+      ? 'index'
+      : kind === 'list' && baseTemplateId !== 'receipt' && baseTemplateId !== 'todo'
+        ? 'todo'
+        : baseTemplateId
   const template = getTemplate(templateId)
   const fallback = template.defaults
 
@@ -155,6 +148,8 @@ export function sanitizeDoc(input: unknown): PosterDoc {
   const bounds = getLayoutBounds(ratio)
   const bgId = typeof raw.bg === 'string' ? raw.bg : defaults.bg
   const bg = bgId === 'custom' || BACKGROUND_MAP.has(bgId) ? bgId : defaults.bg
+  // 清单版式固定单列，行距不参与网格排版，不能按常见模板的上下限压回去
+  const compact = templateId === 'receipt' || templateId === 'todo'
 
   return {
     schemaVersion: 4,
@@ -180,14 +175,22 @@ export function sanitizeDoc(input: unknown): PosterDoc {
     shadow: typeof raw.shadow === 'boolean' ? raw.shadow : fallback.shadow,
     showMeta: typeof raw.showMeta === 'boolean' ? raw.showMeta : false,
     iconShape: raw.iconShape === 'circle' ? 'circle' : 'squircle',
-    columns: Math.round(
-      clampNumber(raw.columns, fallback.columns, bounds.columns[0], bounds.columns[1]),
-    ),
-    iconSize: Math.round(
-      clampNumber(raw.iconSize, fallback.iconSize, bounds.iconSize[0], bounds.iconSize[1]),
-    ),
+    columns: compact
+      ? 1
+      : Math.round(
+          clampNumber(raw.columns, fallback.columns, bounds.columns[0], bounds.columns[1]),
+        ),
+    iconSize: compact
+      ? Math.max(16, Math.round(Number(raw.iconSize) || fallback.iconSize))
+      : Math.round(
+          clampNumber(raw.iconSize, fallback.iconSize, bounds.iconSize[0], bounds.iconSize[1]),
+        ),
     gapX: Math.round(clampNumber(raw.gapX, fallback.gapX, bounds.gapX[0], bounds.gapX[1])),
-    gapY: Math.round(clampNumber(raw.gapY, fallback.gapY, bounds.gapY[0], bounds.gapY[1])),
+    gapY: Math.round(
+      compact
+        ? clampNumber(raw.gapY, fallback.gapY, 0, bounds.gapY[1])
+        : clampNumber(raw.gapY, fallback.gapY, bounds.gapY[0], bounds.gapY[1]),
+    ),
     startX: Math.round(clampNumber(raw.startX, fallback.startX, bounds.startX[0], bounds.startX[1])),
     startY: Math.round(clampNumber(raw.startY, fallback.startY, bounds.startY[0], bounds.startY[1])),
     titleSize: Math.round(

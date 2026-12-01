@@ -65,6 +65,30 @@
   margin-top: 5px;
 }
 
+/* 清单条目：勾选框代替图标 */
+.app-check {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  place-items: center;
+  border: 1.5px solid #b6c0b9;
+  border-radius: 5px;
+  background: #fff;
+  color: #fff;
+  cursor: pointer;
+  transition: 0.14s ease;
+}
+
+.app-check:hover {
+  border-color: var(--accent);
+}
+
+.app-check.on {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
 .drag-handle {
   display: grid;
   width: 16px;

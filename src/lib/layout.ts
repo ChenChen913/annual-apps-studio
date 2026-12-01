@@ -29,6 +29,24 @@ export function countRows(categories: Category[], columns: number): number {
 
 const MIN_ICON = 42
 
+/**
+ * 清单类版式的字号缩放。
+ *
+ * 小票 / 便签是单列行式，行高由字号决定：矮画幅（16:9）放 8 条会顶出纸面，
+ * 高画幅（9:16）又只剩一小截纸。按画幅高度估算内容总高，得出 0.55–1.5 的
+ * 系数，字号与内边距一起缩放，让纸面始终占画幅的大半。
+ */
+export function listScale(doc: PosterDoc): number {
+  const canvas = getCanvas(doc.ratio)
+  const total = doc.categories.reduce((sum, category) => sum + category.apps.length, 0)
+  const estimate =
+    total * doc.nameSize * 2.9 +
+    doc.categories.length * doc.catSize * 2.4 +
+    doc.titleSize * 2.4 +
+    150
+  return Math.max(0.55, Math.min(1.5, (canvas.height * 0.8) / Math.max(1, estimate)))
+}
+
 export function computeFit(doc: PosterDoc): LayoutFit {
   const canvas = getCanvas(doc.ratio)
   const columns = doc.columns
@@ -40,6 +58,22 @@ export function computeFit(doc: PosterDoc): LayoutFit {
   const frame = RATIO_FRAME[doc.ratio]
   const chrome = templateChrome(doc.templateId)
   const absolute = chrome.layout === 'absolute'
+
+  // 清单类版式按行排版，不用图标尺寸推导；行数再多也不做「溢出」提示
+  if (doc.templateId === 'receipt' || doc.templateId === 'todo') {
+    return {
+      columns: 1,
+      rows,
+      iconSize: doc.iconSize,
+      titleSize: doc.titleSize,
+      catSize: doc.catSize,
+      nameSize: doc.nameSize,
+      gapY: 0,
+      startY: 0,
+      overflow: false,
+      shrunk: false,
+    }
+  }
 
   if (doc.templateId === 'elegant') {
     const available = Math.max(120, canvas.height - doc.startY - frame.bottom)

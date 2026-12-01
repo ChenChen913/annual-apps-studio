@@ -194,6 +194,19 @@ describe('模板与画幅', () => {
     store().undo()
     expect(store().doc.categories.flatMap((category) => category.apps)).toHaveLength(12)
   })
+
+  it('清单示例可勾选，撤销能回退完成状态', () => {
+    store().loadKindSample('list')
+    expect(store().doc.kind).toBe('list')
+    expect(store().doc.templateId).toBe('todo')
+    const category = store().doc.categories[0]
+    const target = category.apps[1]
+    expect(target.done).toBe(true)
+    store().updateAppMeta(category.id, target.id, { done: false }, 'done-test')
+    expect(store().doc.categories[0].apps[1].done).toBe(false)
+    store().undo()
+    expect(store().doc.categories[0].apps[1].done).toBe(true)
+  })
 })
 
 describe('导入导出', () => {

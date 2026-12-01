@@ -23,7 +23,7 @@
   box-shadow: inset 0 0 0 1px rgba(47, 107, 88, 0.1);
 }
 
-/* 榜单是第三种内容，占满一行，避免和上面两张卡挤成奇怪的比例 */
+/* 四张内容卡片按 2×2 排列；单张跨行留给以后类型变多时用 */
 .content-type-card.is-wide {
   grid-column: 1 / -1;
 }
