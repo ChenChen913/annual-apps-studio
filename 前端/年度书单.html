@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的年度书单 · 年度回顾海报生成器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Fira+Code:wght@400;600&family=Long+Cang&family=Noto+Serif+SC:wght@400;600;700;900&family=Press+Start+2P&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <style>
+    /* 核心海报容器与自适应渲染 */
+    :root {
+      --primary: #18181b;
+    }
+    body {
+      background-color: #0f1115;
+      color: #e4e4e7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    /* 字体族定义 */
+    .font-serif-sc { font-family: "Noto Serif SC", STSong, SimSun, serif; }
+    .font-mono-code { font-family: "Fira Code", monospace; }
+    .font-pixel { font-family: "Press Start 2P", monospace; }
+    .font-handwrite { font-family: "Long Cang", cursive, sans-serif; }
+    .font-cute { font-family: "ZCOOL KuaiLe", cursive, sans-serif; }
+    .font-cinzel { font-family: "Cinzel", serif; }
+
+    /* 画幅比例容器控制 */
+    .aspect-16-9 {
+      width: 1200px;
+      height: 675px;
+    }
+    .aspect-4-5 {
+      width: 800px;
+      height: 1000px;
+    }
+    .aspect-9-16 {
+      width: 608px;
+      height: 1080px;
+    }
+
+    /* 海报内部禁止全局滚动，严格一屏完整导出 */
+    .poster-canvas {
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 1px 1px rgba(255,255,255,0.08);
+      transform-origin: center center;
+      transition: all 0.25s ease-out;
+    }
+
+    /* 2:3 纵横比锁定容器，杜绝任何变形拉伸 */
+    .book-cover-wrap {
+      aspect-ratio: 2 / 3;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* 模拟各类纸张和背景质感 */
+    .bg-paper-texture {
+      background-color: #f7f4ea;
+      background-image: radial-gradient(#e5dfc8 0.75px, transparent 0.75px), radial-gradient(#e5dfc8 0.75px, #f7f4ea 0.75px);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+
+    .bg-thermal-paper {
+      background-color: #faf9f5;
+      background-image: linear-gradient(180deg, rgba(0,0,0,0.02) 50%, transparent 50%);
+      background-size: 100% 4px;
+    }
+
+    .bg-grid-tech {
+      background-color: #07090e;
+      background-image: linear-gradient(rgba(0, 255, 170, 0.05) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0, 255, 170, 0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .bg-newsprint {
+      background-color: #f2ede4;
+      background-image: radial-gradient(#dbd3c2 0.6px, transparent 0.6px);
+      background-size: 8px 8px;
+    }
+
+    .bg-brutalist-grid {
+      background-color: #f5f5f0;
+      background-image: linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: -1px -1px;
+    }
+
+    /* 热敏打印锯齿撕纸边 */
+    .tear-edge-bottom {
+      background: radial-gradient(circle, transparent, transparent 50%, #faf9f5 50%, #faf9f5 100%);
+      background-size: 16px 16px;
+    }
+
+    /* 自定义美化滚动条（用于控制台与侧栏） */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    /* 全屏模式下的视口自适应缩放 */
+    #fullscreen-modal.active {
+      display: flex;
+    }
+
+    /* 文本截断与多行适配 */
+    .line-clamp-1 {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 竖排文字工具 */
+    .writing-vertical-rl {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b0c10] text-zinc-100">
+
+  <!-- 顶部控制条 (可折叠/自适应) -->
+  <header class="border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur sticky top-0 z-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-600 via-orange-500 to-amber-300 flex items-center justify-center font-bold text-zinc-950 text-base shadow-lg shadow-orange-500/20">
+        书
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-sm md:text-base tracking-wide text-zinc-100">我的年度书单 · 海报生成器</h1>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium">16 种独立编排版式</span>
+        </div>
+        <p class="text-[11px] text-zinc-400 hidden sm:block">一屏一海报 · 绝不换皮 · 自适应 3/20/60 本 · 零拉伸无重叠</p>
+      </div>
+    </div>
+
+    <!-- 交互操控区 -->
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- 风格选择 -->
+      <div class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-700/80 rounded-lg px-2 py-1">
+        <label class="text-xs text-zinc-400 font-medium whitespace-nowrap">风格:</label>
+        <select id="style-select" class="bg-transparent text-xs font-semibold text-amber-400 focus:outline-none cursor-pointer max-w-[150px] md:max-w-none">
+          <option value="elegant" class="bg-zinc-900 text-zinc-100">1. 雅致年度阅读 (书录与后记)</option>
+          <option value="pixel" class="bg-zinc-900 text-zinc-100">2. 像素图书馆 (8-Bit RPG 卡)</option>
+          <option value="cute" class="bg-zinc-900 text-zinc-100">3. 可爱手账贴纸 (手绘短评)</option>
+          <option value="magazine" class="bg-zinc-900 text-zinc-100">4. 杂志文学特刊 (大封面与专栏)</option>
+          <option value="minimal" class="bg-zinc-900 text-zinc-100">5. 极简阅读清单 (白纸细线)</option>
+          <option value="cyber" class="bg-zinc-900 text-zinc-100">6. 赛博数字终端 (HUD 霓虹矩阵)</option>
+          <option value="journal" class="bg-zinc-900 text-zinc-100">7. 手账阅读手札 (胶带拍立得)</option>
+          <option value="brutalist" class="bg-zinc-900 text-zinc-100">8. 新粗野独立独立书店 (Zine 海报)</option>
+          <option value="terminal" class="bg-zinc-900 text-zinc-100">9. 命令行终端 (CLI books --shelf)</option>
+          <option value="y2k" class="bg-zinc-900 text-zinc-100">10. Y2K 千禧光盘百科 (全息视窗)</option>
+          <option value="movie" class="bg-zinc-900 text-zinc-100">11. 电影片尾字幕 (宽银幕主创制片)</option>
+          <option value="newspaper" class="bg-zinc-900 text-zinc-100">12. 书评周刊报纸 (多栏大折报刊)</option>
+          <option value="receipt" class="bg-zinc-900 text-zinc-100">13. 热敏书店小票 (点阵小票撕边)</option>
+          <option value="sticky" class="bg-zinc-900 text-zinc-100">14. 待办便签墙 (多彩便签卡扣)</option>
+          <option value="coverwall" class="bg-zinc-900 text-zinc-100">15. 原生封面墙 (2:3 等格巨阵)</option>
+          <option value="spine" class="bg-zinc-900 text-zinc-100">16. 书脊原生态陈列 (实木精装书脊)</option>
+        </select>
+      </div>
+
+      <!-- 画幅切换 -->
+      <div class="flex items-center bg-zinc-900 border border-zinc-700/80 rounded-lg p-0.5 text-xs">
+        <button data-ratio="16-9" class="ratio-btn px-2.5 py-1 rounded font-medium transition text-zinc-400 hover:text-white">16:9 横版</button>
+        <button data-ratio="4-5" class="ratio-btn px-2.5 py-1 rounded font-medium transition bg-zinc-700 text-white font-semibold">4:5 肖像</button>
+        <button data-ratio="9-16" class="ratio-btn px-2.5 py-1 rounded font-medium transition text-zinc-400 hover:text-white">9:16 竖屏</button>
+      </div>
+
+      <!-- 数据量切换 -->
+      <div class="flex items-center bg-zinc-900 border border-zinc-700/80 rounded-lg p-0.5 text-xs">
+        <button data-count="3" class="count-btn px-2.5 py-1 rounded font-medium transition text-zinc-400 hover:text-white">3 本 (稀疏)</button>
+        <button data-count="20" class="count-btn px-2.5 py-1 rounded font-medium transition bg-amber-500/20 text-amber-400 font-semibold border border-amber-500/30">20 本 (精选)</button>
+        <button data-count="60" class="count-btn px-2.5 py-1 rounded font-medium transition text-zinc-400 hover:text-white">60 本 (压力)</button>
+      </div>
+
+      <!-- 版式变体（每种风格至少 1 主 + 1 备选结构） -->
+      <button id="toggle-variant-btn" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-medium text-zinc-300 flex items-center gap-1.5 transition" title="切换当前风格的备选结构排版">
+        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        <span id="variant-label">主结构</span>
+      </button>
+
+      <!-- 全屏预览 -->
+      <button id="open-fullscreen-btn" class="px-3 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+        全屏查看
+      </button>
+    </div>
+  </header>
+
+  <!-- 工作区主体：居中展示海报画布 -->
+  <main class="flex-1 overflow-auto flex items-center justify-center p-4 md:p-8 bg-[#090a0d] relative">
+    
+    <!-- 缩放与比例包裹外层 -->
+    <div id="poster-scale-wrapper" class="flex items-center justify-center transition-all duration-300">
+      <!-- 实际海报 DOM 容器（此容器内容自适应一屏，不滚动） -->
+      <div id="poster-canvas" class="poster-canvas aspect-4-5 relative rounded shadow-2xl transition-all">
+        <!-- 动态海报内容注入点 -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 全屏模态弹窗（完整视口适配，不产生任何裁切） -->
+  <div id="fullscreen-modal" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md hidden flex-col items-center justify-center p-4 md:p-8">
+    <div class="absolute top-4 right-6 flex items-center gap-4 z-50">
+      <span class="text-xs text-zinc-400 bg-zinc-900/80 px-3 py-1 rounded-full border border-zinc-800">按 ESC 或点击关闭按钮退出全屏</span>
+      <button id="close-fullscreen-btn" class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 text-white flex items-center justify-center text-lg font-bold transition">
+        ✕
+      </button>
+    </div>
+    <!-- 全屏容器内海报挂载点 -->
+    <div id="fullscreen-content" class="w-full h-full flex items-center justify-center overflow-hidden">
+      <!-- 动态注入克隆的自适应画布 -->
+    </div>
+  </div>
+
+  <!-- 真实中文图书测试数据集（含超长书名、超长作者、缺封面标记、分类） -->
+  <script>
+    const BOOKS_DATABASE = [
+      // 文学类 (Literature)
+      { id: 1, title: "百年孤独", author: "加西亚·马尔克斯", category: "文学", score: 9.8, quote: "过去都是假的，回忆是一条没有归途的路。", hasCover: true, coverBg: "from-amber-900 to-stone-900", accent: "#d97706" },
+      { id: 2, title: "追忆似水年华：在斯万家那边与在少女们身旁", author: "马塞尔·普鲁斯特 (Marcel Proust)", category: "文学", score: 9.5, quote: "当岁月流逝，所有曾经看似坚固的往事皆随风而散。", hasCover: true, coverBg: "from-blue-950 to-slate-900", accent: "#38bdf8" },
+      { id: 3, title: "卡拉马佐夫兄弟", author: "费奥多尔·米哈伊洛维奇·陀思妥耶夫斯基", category: "文学", score: 9.9, quote: "要爱具体的人，不要爱抽象的人；要爱生活，胜过爱生活的意义。", hasCover: true, coverBg: "from-stone-900 to-neutral-800", accent: "#ef4444" },
+      { id: 4, title: "佩德罗·巴拉莫", author: "胡安·鲁尔福", category: "文学", score: 9.4, quote: "我来到科马拉，是因为有人告诉我，我的父亲住在那里。", hasCover: false, coverBg: "from-yellow-950 to-stone-800", accent: "#f59e0b" }, // 缺封面
+      { id: 5, title: "斯通纳", author: "约翰·威廉斯", category: "文学", score: 9.2, quote: "即使在最微不足道的生命里，也蕴藏着庄严的静默力量。", hasCover: true, coverBg: "from-emerald-950 to-stone-900", accent: "#10b981" },
+      { id: 6, title: "致后代及其他未完成的断章札记", author: "贝尔托·布莱希特与汉斯·马格努斯·恩岑斯贝格尔", category: "文学", score: 9.0, quote: "在黑暗的时代，还会有歌声吗？是的，也会有关于黑暗时代的歌声。", hasCover: false, coverBg: "from-zinc-900 to-black", accent: "#a1a1aa" }, // 超长书名、超长作者、缺封
+      { id: 7, title: "大师和玛格丽特", author: "米哈伊尔·布尔加科夫", category: "文学", score: 9.7, quote: "手稿是不会燃烧的。", hasCover: true, coverBg: "from-purple-950 to-stone-900", accent: "#a855f7" },
+      { id: 8, title: "喧哗与骚动", author: "威廉·福克纳", category: "文学", score: 9.3, quote: "人生如痴人说梦，充满着喧哗与骚动，却没有任何意义。", hasCover: true, coverBg: "from-rose-950 to-neutral-900", accent: "#f43f5e" },
+      { id: 9, title: "悉达多", author: "赫尔曼·黑塞", category: "文学", score: 9.6, quote: "知识可以传授，但智慧不能。一个人可以发现智慧，体验智慧。", hasCover: true, coverBg: "from-amber-950 to-yellow-950", accent: "#eab308" },
+      { id: 10, title: "平原上的摩西", author: "双雪涛", category: "文学", score: 8.9, quote: "只要你心里的火还在烧，水就冻不上你的湖面。", hasCover: true, coverBg: "from-cyan-950 to-slate-900", accent: "#06b6d4" },
+
+      // 传记与回忆 (Biography)
+      { id: 11, title: "列奥纳多·达·芬奇传", author: "沃尔特·艾萨克森", category: "传记", score: 9.3, quote: "好奇心是凡人通往宇宙奥秘与无尽创造力最纯粹的船票。", hasCover: true, coverBg: "from-amber-900 to-stone-800", accent: "#d97706" },
+      { id: 12, title: "昨日的世界：一个欧洲人的回忆", author: "斯蒂芬·茨威格", category: "传记", score: 9.6, quote: "半个世纪以来发生的所有巨变，都压在一个人的胸膛上。", hasCover: true, coverBg: "from-stone-800 to-stone-950", accent: "#78716c" },
+      { id: 13, title: "奥本海默传：美国普罗米修斯的胜利与悲剧", author: "凯·伯德 & 马丁·J·舍温", category: "传记", score: 9.4, quote: "现在我成了死神，世界的毁灭者。", hasCover: true, coverBg: "from-orange-950 to-stone-900", accent: "#f97316" },
+      { id: 14, title: "杨振宁传：规范场论与二十世纪物理学的半个世纪", author: "江才健", category: "传记", score: 9.2, quote: "宁拙勿巧，在最幽微的数学结构中寻找自然的对称性。", hasCover: false, coverBg: "from-indigo-950 to-slate-900", accent: "#6366f1" }, // 缺封面
+      { id: 15, title: "知堂回想录", author: "周作人", category: "传记", score: 8.8, quote: "我们看夕阳，看秋河，看花，听雨，闻香，喝不求解渴的酒。", hasCover: true, coverBg: "from-teal-950 to-stone-900", accent: "#14b8a6" },
+      { id: 16, title: "维特根斯坦传：天才之为责任", author: "瑞·蒙克", category: "传记", score: 9.7, quote: "凡能够说的，都能够说清楚；凡不能谈论的，就应当保持沉默。", hasCover: true, coverBg: "from-slate-900 to-zinc-900", accent: "#94a3b8" },
+      { id: 17, title: "苏东坡传", author: "林语堂", category: "传记", score: 9.1, quote: "一蓑烟雨任平生，何处相思明月楼。", hasCover: true, coverBg: "from-emerald-900 to-stone-900", accent: "#059669" },
+      { id: 18, title: "富兰克林自传", author: "本杰明·富兰克林", category: "传记", score: 8.9, quote: "诚实是最好的策略，秩序是所有美德的开端。", hasCover: true, coverBg: "from-yellow-900 to-stone-900", accent: "#ca8a04" },
+      { id: 19, title: "成为：米歇尔·奥巴马自传", author: "米歇尔·奥巴马", category: "传记", score: 8.7, quote: "你的故事就是你所拥有的一切，它是你永远值得珍视的烙印。", hasCover: true, coverBg: "from-purple-900 to-neutral-900", accent: "#9333ea" },
+      { id: 20, title: "我在底层的生活", author: "芭芭拉·艾伦瑞克", category: "传记", score: 9.0, quote: "贫穷就像一个重力异常的陷阱，耗尽你所有体力和尊严。", hasCover: true, coverBg: "from-red-950 to-stone-900", accent: "#dc2626" },
+
+      // 社科与思辨 (Social & Science)
+      { id: 21, title: "置身事内：中国政府与经济发展", author: "兰小欢", category: "社科", score: 9.3, quote: "了解现状背后的逻辑，才能以更理性的视角看待未来的变迁。", hasCover: true, coverBg: "from-red-900 to-stone-900", accent: "#e11d48" },
+      { id: 22, title: "单向度的人：发达工业社会意识形态研究", author: "赫伯特·马尔库塞", category: "社科", score: 9.1, quote: "当虚假需求变成生存本能，人便丧失了批判与拒绝的能力。", hasCover: true, coverBg: "from-blue-900 to-zinc-900", accent: "#2563eb" },
+      { id: 23, title: "枪炮、病菌与钢铁：人类社会的命运", author: "贾雷德·戴蒙德", category: "社科", score: 9.2, quote: "不同民族的历史遵循不同的轨迹，那是环境差异而非生物差异造成的。", hasCover: true, coverBg: "from-stone-800 to-neutral-950", accent: "#a8a29e" },
+      { id: 24, title: "可能性的艺术：比较政治学30讲", author: "刘瑜", category: "社科", score: 9.0, quote: "政治不是追求至善，而是防止最恶。", hasCover: true, coverBg: "from-amber-950 to-stone-900", accent: "#b45309" },
+      { id: 25, title: "自私的基因", author: "理查德·道金斯", category: "社科", score: 9.4, quote: "我们是作为基因机器被建造的，但我们有力量反抗我们的缔造者。", hasCover: true, coverBg: "from-cyan-900 to-blue-950", accent: "#0891b2" },
+      { id: 26, title: "规训与惩罚：监狱的诞生与权力毛细管机制", author: "米歇尔·福柯", category: "社科", score: 9.6, quote: "可见性就是一个陷阱。全景敞视建筑让监控成为了自动化的永动机。", hasCover: true, coverBg: "from-zinc-800 to-stone-950", accent: "#71717a" },
+      { id: 27, title: "正义论", author: "约翰·罗尔斯", category: "社科", score: 9.3, quote: "无知之幕后，公平才能作为正义的第一准则诞生。", hasCover: true, coverBg: "from-violet-950 to-stone-900", accent: "#7c3aed" },
+      { id: 28, title: "工作、消费主义和新穷人", author: "齐格蒙特·鲍曼", category: "社科", score: 9.1, quote: "在流动的现代世界里，被排斥者不再是未被雇佣，而是不合格的消费者。", hasCover: true, coverBg: "from-emerald-950 to-zinc-900", accent: "#047857" },
+      { id: 29, title: "叫魂：1768年中国妖术大恐慌", author: "孔飞力", category: "社科", score: 9.4, quote: "在这个权力被高度垄断的社会里，妖术恐惧成了弱者唯一的权术。", hasCover: true, coverBg: "from-yellow-950 to-amber-900", accent: "#d97706" },
+      { id: 30, title: "哥德尔、艾舍尔、巴赫：集异璧之大成", author: "道格拉斯·霍夫施塔特", category: "社科", score: 9.8, quote: "怪圈和自指，正是无意识的物质孕育出跳跃性自我意识的本质秘密。", hasCover: true, coverBg: "from-indigo-900 to-slate-900", accent: "#4f46e5" }
+    ];
+
+    // 扩充至 60 本压力测试数据（确保全量压力场景）
+    const EXPANDED_60_BOOKS = [];
+    for (let cycle = 0; cycle < 2; cycle++) {
+      BOOKS_DATABASE.forEach((item, idx) => {
+        const id = cycle * 30 + item.id;
+        const copy = { ...item, id };
+        if (cycle === 1) {
+          copy.title = idx % 4 === 0 ? `[续] ${item.title} (卷二)` : `${item.title} · 新编注疏版`;
+          if (idx === 5) copy.title = "关于全球化资本主义现代性批判及其在边缘社会的流变长篇考论";
+        }
+        EXPANDED_60_BOOKS.push(copy);
+      });
+    }
+
+    // 状态机
+    const state = {
+      style: "elegant",
+      ratio: "4-5",
+      count: 20,
+      variant: 0, // 0: 主结构, 1: 备选结构
+      isFullscreen: false
+    };
+
+    // 数据获取帮助函数
+    function getCurrentBooks() {
+      if (state.count === 3) {
+        return [BOOKS_DATABASE[0], BOOKS_DATABASE[12], BOOKS_DATABASE[20]]; // 覆盖文学、传记、社科精选3本
+      } else if (state.count === 20) {
+        return BOOKS_DATABASE.slice(0, 20);
+      } else {
+        return EXPANDED_60_BOOKS; // 60本
+      }
+    }
+
+    // 生成通用 2:3 书封 HTML (包含缺图优雅降级与本地纹理渐变)
+    function renderBookCover(book, customClass = "") {
+      const firstChar = book.title.replace(/[《》\s]/g, "").slice(0, 1) || "书";
+      const secondaryChar = book.title.replace(/[《》\s]/g, "").slice(1, 2) || "";
+      
+      if (!book.hasCover) {
+        // 缺封面：体面的布纹/纸张纹理版式，严禁破图，突出典雅汉字排印
+        return `
+          <div class="book-cover-wrap bg-gradient-to-br ${book.coverBg} border border-white/20 shadow-md flex flex-col justify-between p-2.5 rounded-sm select-none ${customClass}">
+            <div class="flex items-center justify-between border-b border-white/20 pb-1 text-[9px] text-white/70 tracking-widest font-mono">
+              <span>NO-COVER</span>
+              <span>${book.score.toFixed(1)}</span>
+            </div>
+            <div class="flex flex-col items-center justify-center my-auto">
+              <span class="text-2xl md:text-3xl font-serif-sc font-bold text-white/90 drop-shadow-sm">${firstChar}</span>
+              <span class="text-[10px] text-white/60 tracking-widest uppercase mt-0.5">${secondaryChar}</span>
+            </div>
+            <div class="text-[9px] text-white/80 line-clamp-1 border-t border-white/10 pt-1 font-serif-sc">
+              ${book.title}
+            </div>
+          </div>
+        `;
+      }
+
+      // 正常封面：精巧 2:3 现代出版封面排版
+      return `
+        <div class="book-cover-wrap bg-gradient-to-br ${book.coverBg} border border-white/20 shadow-md flex flex-col justify-between p-2.5 rounded-sm select-none group transition-transform duration-200 ${customClass}">
+          <!-- 封面顶部栏 -->
+          <div class="flex items-center justify-between text-[8px] text-white/70 tracking-widest uppercase font-mono border-b border-white/15 pb-1">
+            <span class="truncate max-w-[65px]">${book.category}</span>
+            <span class="text-amber-300 font-bold">★ ${book.score.toFixed(1)}</span>
+          </div>
+          <!-- 封面中央书名视觉焦点 -->
+          <div class="my-auto py-1">
+            <h4 class="text-xs md:text-sm font-bold text-white/95 font-serif-sc leading-snug line-clamp-2 drop-shadow-md">
+              ${book.title}
+            </h4>
+            <p class="text-[9px] text-white/70 mt-1 line-clamp-1 italic">
+              ${book.author}
+            </p>
+          </div>
+          <!-- 封面底部装饰与条形码感设计 -->
+          <div class="flex items-end justify-between border-t border-white/15 pt-1">
+            <div class="h-2 w-6 bg-white/30 rounded-xs flex gap-0.5 items-end py-0.5">
+              <div class="w-0.5 h-full bg-white/70"></div>
+              <div class="w-1 h-3/4 bg-white/70"></div>
+              <div class="w-0.5 h-full bg-white/70"></div>
+            </div>
+            <span class="text-[8px] text-white/50 font-mono">2026</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 辅助函数：根据评分生成星级
+    function renderStars(score) {
+      const full = Math.floor(score / 2);
+      const half = score % 2 >= 1 ? 1 : 0;
+      let stars = "★".repeat(full);
+      if (half) stars += "½";
+      return `<span class="text-amber-500 font-serif tracking-tight">${stars}</span> <span class="font-mono text-xs opacity-75 font-semibold">${score.toFixed(1)}</span>`;
+    }
+
+    // ==========================================
+    // 16 种截然不同海报版式的生成引擎
+    // ==========================================
+    const STYLE_RENDERERS = {
+
+      // 1. 雅致年度阅读 (书目、目录与后记、细线与大留白)
+      elegant: (books, isAlt) => {
+        const isSparse = books.length <= 3;
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-[#fbf9f4] text-[#2c2621] p-6 md:p-10 flex flex-col justify-between font-serif-sc border-[10px] border-[#ede8de] relative">
+            <!-- 头部：图书目录扉页设计 -->
+            <div class="border-b border-[#2c2621]/20 pb-4 flex items-end justify-between">
+              <div>
+                <span class="text-xs uppercase tracking-[0.3em] text-[#8c8275] font-sans">BIBLIOTHECA ANNUM · 2026</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold tracking-widest mt-1 text-[#1a1613]">
+                  ${isAlt ? "己亥·阅读行止录" : "2026 年度书单备忘录"}
+                </h2>
+                <p class="text-xs text-[#6e6457] mt-0.5">凡 ${books.length} 卷 · “书籍是留给时间的刻度”</p>
+              </div>
+              <div class="text-right hidden sm:block">
+                <div class="text-xs text-[#8c8275] tracking-widest">PERSONAL LOG</div>
+                <div class="text-xl font-bold font-serif text-[#1a1613]">N° 2026</div>
+              </div>
+            </div>
+
+            <!-- 主内容区：${isAlt ? "按分类对开目录排印" : "优雅书目卡与精致封面搭配"} -->
+            <div class="flex-1 my-4 overflow-hidden flex flex-col justify-center">
+              ${isSparse ? `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center px-4">
+                  ${books.map(b => `
+                    <div class="flex flex-col items-center text-center p-5 bg-[#f4efe4] rounded border border-[#dfd6c4]">
+                      <div class="w-28 shadow-lg mb-4">${renderBookCover(b)}</div>
+                      <div class="text-xs text-[#8c8275] font-mono mb-1">${b.category} · ★ ${b.score}</div>
+                      <h3 class="text-base font-bold text-[#1a1613] line-clamp-1 mb-1">${b.title}</h3>
+                      <p class="text-xs text-[#6e6457] mb-2 font-sans">${b.author}</p>
+                      <blockquote class="text-xs text-[#443c33] italic border-t border-[#dfd6c4] pt-2 line-clamp-3">“${b.quote}”</blockquote>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : isDense ? `
+                <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 text-left h-full content-start overflow-hidden">
+                  ${books.slice(0, 60).map((b, i) => `
+                    <div class="border-b border-[#e2d9c8] pb-1 flex items-baseline gap-1 text-[11px] leading-tight">
+                      <span class="text-[9px] font-mono text-[#8c8275]">${String(i + 1).padStart(2, '0')}</span>
+                      <div class="truncate flex-1">
+                        <span class="font-bold text-[#1a1613]">${b.title}</span>
+                        <span class="text-[#7d7365] text-[10px]"> / ${b.author}</span>
+                      </div>
+                      <span class="text-[9px] font-mono text-amber-800">${b.score}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 h-full content-center overflow-hidden">
+                  ${books.slice(0, 20).map((b, i) => `
+                    <div class="flex flex-col justify-between p-2 rounded bg-[#f6f1e7] border border-[#e6decb] shadow-xs">
+                      <div class="flex gap-2">
+                        <div class="w-12">${renderBookCover(b)}</div>
+                        <div class="flex-1 min-w-0">
+                          <span class="text-[9px] text-[#8c8275] font-mono block">${String(i+1).padStart(2,'0')} · ${b.category}</span>
+                          <h4 class="text-xs font-bold text-[#1a1613] truncate" title="${b.title}">${b.title}</h4>
+                          <p class="text-[10px] text-[#6e6457] truncate">${b.author}</p>
+                          <div class="text-[10px] text-amber-700 font-mono mt-0.5">★ ${b.score}</div>
+                        </div>
+                      </div>
+                      <p class="text-[10px] text-[#4d443a] italic mt-1 line-clamp-1 border-t border-[#e6decb]/80 pt-1">
+                        “${b.quote}”
+                      </p>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 页脚后记 -->
+            <div class="border-t border-[#2c2621]/20 pt-2 flex items-center justify-between text-[11px] text-[#7d7365]">
+              <div>藏书印记 · 保持清醒与静默的思辨</div>
+              <div class="font-mono">ANNUAL READING LOG · 2026 EDITION</div>
+            </div>
+          </div>
+        `;
+      },
+
+      // 2. 像素图书馆 / RPG 书架道具卡
+      pixel: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-[#1b1c2e] text-[#bbf2c8] p-5 md:p-8 flex flex-col justify-between font-mono-code border-4 border-[#ffcb47] relative shadow-inner">
+            <!-- 8-Bit 像素顶栏 -->
+            <div class="border-b-4 border-[#ffcb47] pb-3 flex items-center justify-between bg-[#0e0f19] p-3">
+              <div>
+                <div class="text-[#ff5964] text-xs font-bold font-pixel tracking-wider animate-pulse">◆ QUEST COMPLETE ◆</div>
+                <h2 class="text-base md:text-xl font-bold font-pixel text-[#ffcb47] mt-1">
+                  ${isAlt ? "RPG ITEM: 2026 CODEX" : "2026 勇者阅读图鉴"}
+                </h2>
+              </div>
+              <div class="text-right text-xs">
+                <span class="bg-[#35a7ff] text-[#0e0f19] px-2 py-0.5 font-bold font-pixel text-[10px]">LVL.26</span>
+                <div class="text-[10px] text-[#9092af] mt-1 font-pixel">BOOKS: ${books.length}</div>
+              </div>
+            </div>
+
+            <!-- 主图鉴内容 -->
+            <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+              ${isDense ? `
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 h-full content-start overflow-hidden">
+                  ${books.slice(0, 60).map((b, i) => `
+                    <div class="bg-[#121324] border-2 border-[#38bdf8] p-1.5 flex flex-col justify-between text-[10px]">
+                      <div class="flex justify-between text-[9px] text-[#ff5964] font-pixel">
+                        <span>#${i+1}</span>
+                        <span>ATK:${b.score}</span>
+                      </div>
+                      <div class="font-bold text-white truncate my-0.5">${b.title}</div>
+                      <div class="text-[9px] text-[#9092af] truncate">${b.author}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 h-full content-center overflow-hidden">
+                  ${books.slice(0, 20).map((b, i) => `
+                    <div class="bg-[#101222] border-2 border-[#ffcb47] p-2 flex flex-col justify-between shadow-[3px_3px_0px_#ff5964]">
+                      <div class="flex gap-2">
+                        <div class="w-11 border border-white/30">${renderBookCover(b)}</div>
+                        <div class="flex-1 min-w-0">
+                          <span class="text-[9px] text-[#35a7ff] font-pixel block">ITEM #${i+1}</span>
+                          <h4 class="text-xs font-bold text-white truncate" title="${b.title}">${b.title}</h4>
+                          <span class="text-[10px] text-[#ffcb47] block mt-0.5">PWR: ${b.score}/10</span>
+                          <span class="text-[9px] text-[#a0a5c0] truncate block">${b.author}</span>
+                        </div>
+                      </div>
+                      <div class="text-[10px] bg-[#1b1e38] text-[#bbf2c8] p-1 mt-1 border-t border-[#35a7ff]/40 line-clamp-1">
+                        BUFF: "${b.quote}"
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 像素状态底栏 -->
+            <div class="bg-[#0e0f19] border-t-2 border-[#ffcb47] p-2 flex items-center justify-between text-[10px] font-pixel text-[#9092af]">
+              <span>[A] SAVE MEMORY</span>
+              <span class="text-[#ffcb47]">EXP GAINED +99999</span>
+              <span>GAME OVER: NONE</span>
+            </div>
+          </div>
+        `;
+      },
+
+      // 3. 可爱读书手账贴纸 (手绘短评、软萌元气)
+      cute: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-[#fef7ee] text-[#5c4033] p-6 md:p-8 flex flex-col justify-between font-cute relative overflow-hidden border-[6px] border-[#fcd34d]">
+            <!-- 贴纸装饰背景小图标 -->
+            <div class="absolute top-3 left-4 text-2xl rotate-[-12deg]">🍒</div>
+            <div class="absolute top-4 right-10 text-2xl rotate-[15deg]">✨</div>
+            <div class="absolute bottom-4 left-6 text-2xl rotate-[8deg]">🥑</div>
+            <div class="absolute bottom-3 right-8 text-2xl rotate-[-10deg]">🧁</div>
+
+            <!-- 标题栏 -->
+            <div class="text-center pt-2 pb-3 border-b-2 border-dashed border-[#f59e0b]/50">
+              <div class="inline-block bg-[#fde68a] text-[#b45309] text-xs px-3 py-1 rounded-full font-bold shadow-xs">
+                ★ 2026 MY BOOK DIARY ★
+              </div>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-[#78350f] mt-1 tracking-wide">
+                ${isAlt ? "💛 这一年让我开心的书单" : "📚 2026 读完的超棒好书！"}
+              </h2>
+              <p class="text-xs text-[#92400e]">一共收集了 ${books.length} 份宝藏智慧碎片～</p>
+            </div>
+
+            <!-- 贴纸卡片阵列 -->
+            <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+              ${isDense ? `
+                <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 h-full content-start overflow-hidden">
+                  ${books.slice(0, 60).map((b, i) => `
+                    <div class="bg-white rounded-lg p-1.5 shadow-sm border border-[#fde68a] flex flex-col justify-between text-[11px]">
+                      <div class="flex items-center justify-between text-[#d97706] text-[9px]">
+                        <span>🌸 #${i+1}</span>
+                        <span>⭐${b.score}</span>
+                      </div>
+                      <div class="font-bold text-[#78350f] truncate">${b.title}</div>
+                      <div class="text-[9px] text-[#a16207] truncate">${b.author}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 h-full content-center overflow-hidden">
+                  ${books.slice(0, 20).map((b, i) => `
+                    <div class="bg-white rounded-xl p-2.5 shadow-sm border-2 border-[#fef08a] flex flex-col justify-between rotate-[${(i%3 - 1)*1.5}deg] hover:rotate-0 transition">
+                      <div class="flex gap-2">
+                        <div class="w-12">${renderBookCover(b, "rounded-lg shadow-sm")}</div>
+                        <div class="flex-1 min-w-0">
+                          <span class="text-[9px] bg-[#fef3c7] text-[#b45309] px-1.5 py-0.5 rounded font-bold">#${b.category}</span>
+                          <h4 class="text-xs font-bold text-[#78350f] truncate mt-1">${b.title}</h4>
+                          <p class="text-[10px] text-[#92400e] truncate">${b.author}</p>
+                          <div class="text-[11px] text-amber-500 font-bold mt-0.5">🌟 ${b.score} 分</div>
+                        </div>
+                      </div>
+                      <div class="text-[10px] text-[#713f12] bg-[#fffbeb] p-1.5 rounded-lg mt-1.5 border border-[#fef3c7] line-clamp-1">
+                        💬 “${b.quote}”
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 底部小贴士 -->
+            <div class="text-center text-xs text-[#b45309] border-t-2 border-dashed border-[#f59e0b]/50 pt-2">
+              (っ˘ڡ˘ς) 每天读一点点，也是超级厉害的大英雄哦！
+            </div>
+          </div>
+        `;
+      },
+
+      // 4. 杂志文学特刊 (大封面、专栏版式、主次呼应)
+      magazine: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        const leadBook = books[0];
+        const restBooks = books.slice(1);
+        return `
+          <div class="w-full h-full bg-[#121214] text-[#f4f4f5] p-6 md:p-8 flex flex-col justify-between font-serif-sc border border-zinc-800">
+            <!-- 杂志报头 -->
+            <div class="border-b-2 border-white pb-3 flex items-end justify-between">
+              <div>
+                <span class="text-[10px] uppercase font-mono tracking-[0.4em] text-amber-400">LITERARY SPECIAL ISSUE · NO.26</span>
+                <h1 class="text-3xl md:text-4xl font-black font-cinzel tracking-wider text-white">
+                  ${isAlt ? "READING QUARTERLY" : "LITERATURE REVIEW"}
+                </h1>
+              </div>
+              <div class="text-right">
+                <span class="text-xs font-mono text-zinc-400">DECEMBER 2026</span>
+                <div class="text-xs text-amber-400 font-bold">年度阅读特辑</div>
+              </div>
+            </div>
+
+            <!-- 主内容：主打书专栏 + 其余书目流式专刊 -->
+            <div class="flex-1 my-3 overflow-hidden flex gap-4">
+              ${!isDense ? `
+                <!-- 特写主推书栏目 -->
+                <div class="w-1/3 bg-zinc-900/90 border border-zinc-700/60 p-3 rounded flex flex-col justify-between hidden sm:flex">
+                  <div>
+                    <span class="text-[9px] font-mono text-amber-400 tracking-widest uppercase border-b border-amber-400/40 pb-0.5 block mb-2">★ 年度重磅力荐</span>
+                    <div class="w-32 mx-auto shadow-2xl mb-3">${renderBookCover(leadBook)}</div>
+                    <h3 class="text-base font-bold text-white leading-snug line-clamp-2">${leadBook.title}</h3>
+                    <p class="text-xs text-zinc-400 mt-1">${leadBook.author} / 评 ${leadBook.score}</p>
+                    <blockquote class="text-xs text-zinc-300 italic mt-3 border-l-2 border-amber-500 pl-2 leading-relaxed">
+                      “${leadBook.quote}”
+                    </blockquote>
+                  </div>
+                  <div class="text-[10px] font-mono text-zinc-500 border-t border-zinc-800 pt-2">
+                    EDITOR'S CHOICE · 2026
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- 其它推荐书单列表 -->
+              <div class="flex-1 overflow-hidden flex flex-col justify-center">
+                ${isDense ? `
+                  <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 h-full content-start overflow-hidden">
+                    ${books.slice(0, 60).map((b, i) => `
+                      <div class="border-b border-zinc-800 pb-1 text-[10px]">
+                        <span class="text-amber-400 font-mono text-[9px]">#${i+1}</span>
+                        <div class="font-bold text-white truncate">${b.title}</div>
+                        <div class="text-zinc-400 truncate text-[9px]">${b.author}</div>
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : `
+                  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 h-full content-center overflow-hidden">
+                    ${restBooks.slice(0, 19).map((b, i) => `
+                      <div class="bg-zinc-900/60 border border-zinc-800 p-2 rounded flex flex-col justify-between">
+                        <div class="flex gap-2">
+                          <div class="w-10">${renderBookCover(b)}</div>
+                          <div class="flex-1 min-w-0">
+                            <span class="text-[9px] text-amber-400 font-mono">0${i+2}</span>
+                            <h4 class="text-xs font-bold text-white truncate">${b.title}</h4>
+                            <p class="text-[10px] text-zinc-400 truncate">${b.author}</p>
+                            <span class="text-[10px] text-amber-300 font-mono">★ ${b.score}</span>
+                          </div>
+                        </div>
+                        <p class="text-[10px] text-zinc-400 italic line-clamp-1 border-t border-zinc-800/80 pt-1 mt-1">
+                          “${b.quote}”
+                        </p>
+                      </div>
+                    `).join("")}
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <!-- 杂志底栏 -->
+            <div class="border-t border-zinc-800 pt-2 flex items-center justify-between text-[10px] font-mono text-zinc-500">
+              <span>VOL. XII · CULTURAL ISSUE</span>
+              <span>SPECIAL REVIEW BOARD</span>
+              <span>PAGES 01-128</span>
+            </div>
+          </div>
+        `;
+      },
+
+      // 5. 极简阅读清单 (白纸、细线、编号、书封小而出)
+      minimal: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-[#ffffff] text-[#111111] p-6 md:p-10 flex flex-col justify-between font-sans border border-neutral-200">
+            <!-- 极简头部 -->
+            <div class="flex items-baseline justify-between border-b border-black pb-3">
+              <div>
+                <h1 class="text-xl md:text-2xl font-black tracking-tight">READING LIST 2026</h1>
+                <p class="text-xs text-neutral-500 font-mono mt-0.5">${books.length} TITLES DOCUMENTED</p>
+              </div>
+              <div class="text-xs font-mono tracking-widest text-neutral-400">
+                ${isAlt ? "MINIMALIST INDEX" : "SYSTEMATIC RECORD"}
+              </div>
+            </div>
+
+            <!-- 极简条目矩阵 -->
+            <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+              ${isDense ? `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-x-3 gap-y-1 h-full content-start overflow-hidden text-[10px] font-mono">
+                  ${books.slice(0, 60).map((b, i) => `
+                    <div class="border-b border-neutral-200 py-1 flex items-baseline justify-between gap-1">
+                      <span class="text-neutral-400">${String(i+1).padStart(2,'0')}</span>
+                      <span class="font-bold text-neutral-900 truncate flex-1 font-sans">${b.title}</span>
+                      <span class="text-neutral-600">${b.score}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 h-full content-center overflow-hidden">
+                  ${books.slice(0, 20).map((b, i) => `
+                    <div class="border-b border-neutral-200 pb-2 flex gap-2.5 items-start">
+                      <div class="w-10 pt-0.5">${renderBookCover(b)}</div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between text-[10px] font-mono text-neutral-400">
+                          <span>#${String(i+1).padStart(2,'0')}</span>
+                          <span class="font-bold text-neutral-900">${b.score}</span>
+                        </div>
+                        <h4 class="text-xs font-bold text-neutral-900 truncate mt-0.5">${b.title}</h4>
+                        <p class="text-[10px] text-neutral-500 truncate">${b.author}</p>
+                        <p class="text-[10px] text-neutral-600 italic line-clamp-1 mt-1 font-serif-sc">“${b.quote}”</p>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 极简页脚 -->
+            <div class="border-t border-black pt-2 flex items-center justify-between text-[10px] font-mono text-neutral-400">
+              <span>SIMPLICITY IS TRUTH</span>
+              <span>INDEX: 2026.12.31</span>
+            </div>
+          </div>
+        `;
+      },
+
+      // 6. 赛博数字图书馆终端 (HUD 霓虹、矩阵、索引代码)
+      cyber: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-grid-tech text-[#00ffcc] p-6 md:p-8 flex flex-col justify-between font-mono-code border-2 border-[#00ffcc]/60 shadow-[0_0_20px_rgba(0,255,204,0.15)] relative">
+            <!-- 赛博顶栏 HUD -->
+            <div class="border-b border-[#00ffcc]/40 pb-3 flex items-center justify-between">
+              <div>
+                <div class="text-[9px] text-[#ff0055] tracking-widest flex items-center gap-1.5 font-bold">
+                  <span class="w-2 h-2 rounded-full bg-[#ff0055] animate-ping"></span>
+                  CYBERNETIC ARCHIVE // NODE-2026
+                </div>
+                <h2 class="text-lg md:text-2xl font-bold tracking-wider text-white mt-1 drop-shadow-[0_0_8px_#00ffcc]">
+                  ${isAlt ? "CYBER-LIBRARY // CORE_DUMP" : "NEO-SHANGHAI DIGITAL LIBRARY"}
+                </h2>
+              </div>
+              <div class="text-right text-[10px] text-[#00ffcc]/70">
+                <div>SYS.STATUS: ONLINE</div>
+                <div class="text-amber-400 font-bold">ITEMS LOADED: ${books.length}</div>
+              </div>
+            </div>
+
+            <!-- 数据矩阵区 -->
+            <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+              ${isDense ? `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 h-full content-start overflow-hidden text-[10px]">
+                  ${books.slice(0, 60).map((b, i) => `
+                    <div class="bg-black/60 border border-[#00ffcc]/30 p-1.5 flex flex-col justify-between hover:border-[#ff0055] transition">
+                      <div class="flex justify-between text-[8px] text-[#00ffcc]/60">
+                        <span>HEX:0x${(i+10).toString(16)}</span>
+                        <span class="text-[#ff0055]">${b.score}</span>
+                      </div>
+                      <div class="font-bold text-white truncate my-0.5">${b.title}</div>
+                      <div class="text-[9px] text-zinc-400 truncate">${b.author}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 h-full content-center overflow-hidden">
+                  ${books.slice(0, 20).map((b, i) => `
+                    <div class="bg-black/70 border border-[#00ffcc]/40 p-2 rounded flex flex-col justify-between shadow-[0_0_10px_rgba(0,255,204,0.05)] hover:border-[#ff0055] transition">
+                      <div class="flex gap-2">
+                        <div class="w-11 border border-[#00ffcc]/50">${renderBookCover(b)}</div>
+                        <div class="flex-1 min-w-0">
+                          <span class="text-[8px] text-[#ff0055] font-bold block">SEC_${b.category}</span>
+                          <h4 class="text-xs font-bold text-white truncate mt-0.5">${b.title}</h4>
+                          <p class="text-[10px] text-zinc-400 truncate">${b.author}</p>
+                          <span class="text-[10px] text-amber-400 block mt-0.5 font-bold">SCORE: ${b.score}</span>
+                        </div>
+                      </div>
+                      <p class="text-[9px] text-[#00ffcc]/80 line-clamp-1 border-t border-[#00ffcc]/20 pt-1 mt-1">
+                        DATA: "${b.quote}"
+                      </p>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- HUD 页脚 -->
+            <div class="border-t border-[#00ffcc]/40 pt-2 flex items-center justify-between text-[9px] text-[#00ffcc]/60">
+              <span>PROTOCOL: TCP/IP_QUANTUM_2026</span>
+              <span>MEMORY BUFFER: OPTIMAL</span>
+              <span class="text-[#ff0055]">ENCRYPTED WITH SHA-512</span>
+            </div>
+          </div>
+        `;
+      },
+
+      // 7. 手账阅读手札 (胶带、拍立得、手写摘抄、剪贴风)
+      journal: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-[#f4ecd8] text-[#3e2723] p-6 md:p-8 flex flex-col justify-between font-handwrite relative border-[12px] border-[#d7ccc8] shadow-inner">
+            <!-- 手账标题 -->
+            <div class="text-center pb-2 border-b-2 border-[#8d6e63]/40">
+              <span class="text-xs font-sans tracking-widest text-[#8d6e63] uppercase">Memory Journal · 2026</span>
+              <h2 class="text-3xl md:text-4xl font-bold text-[#4e342e] mt-1">
+                ${isAlt ? "✂️ 这一年的纸页与墨香" : "📖 2026 翻开的手账书签"}
+              </h2>
+            </div>
+
+            <!-- 拍立得与胶带卡片 -->
+            <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+              ${isDense ? `
+                <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 h-full content-start overflow-hidden">
+                  ${books.slice(0, 60).map((b, i) => `
+                    <div class="bg-white/80 p-1.5 shadow-sm rounded-xs border border-[#d7ccc8] flex flex-col justify-between text-[11px] font-sans">
+                      <div class="flex justify-between text-[#8d6e63] text-[9px]">
+                        <span>#${i+1}</span>
+                        <span class="text-amber-700 font-bold">★ ${b.score}</span>
+                      </div>
+                      <div class="font-bold text-[#3e2723] truncate">${b.title}</div>
+                      <div class="text-[9px] text-[#6d4c41] truncate">${b.author}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 h-full content-center overflow-hidden">
+                  ${books.slice(0, 20).map((b, i) => `
+                    <div class="bg-[#fffdf9] p-2 shadow-md rounded-xs border border-[#d7ccc8] flex flex-col justify-between relative">
+                      <!-- 顶部胶带仿真效果 -->
+                      <div class="w-10 h-3 bg-amber-200/70 -top-2 left-1/2 -translate-x-1/2 absolute rotate-[-2deg] shadow-xs"></div>
+                      <div class="flex gap-2 font-sans">
+                        <div class="w-12">${renderBookCover(b, "shadow")}</div>
+                        <div class="flex-1 min-w-0">
+                          <span class="text-[9px] text-[#8d6e63] font-mono">0${i+1}</span>
+                          <h4 class="text-xs font-bold text-[#3e2723] truncate">${b.title}</h4>
+                          <p class="text-[10px] text-[#6d4c41] truncate">${b.author}</p>
+                          <div class="text-xs text-amber-700 mt-0.5">★ ${b.score}</div>
+                        </div>
+                      </div>
+                      <p class="text-xs text-[#4e342e] font-handwrite italic line-clamp-1 border-t border-[#d7ccc8]/60 pt-1 mt-1">
+                        “${b.quote}”
+                      </p>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 手账底栏 -->
+            <div class="text-center text-xs text-[#6d4c41] font-sans border-t border-[#8d6e63]/40 pt-2">
+              纸页翻动，墨迹干涸，唯独思绪历久弥新。
+            </div>
+          </div>
+        `;
+      },
+
+      // 8. 新粗野主义独立书店海报 (粗黑黑体、荧光色、Zine 印泥感)
+      brutalist: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-[#f5f5f0] text-black p-6 md:p-8 flex flex-col justify-between font-sans border-[8px] border-black shadow-[12px_12px_0px_#000] relative">
+            <!-- 粗野顶栏 -->
+            <div class="border-b-[4px] border-black pb-3 flex items-start justify-between">
+              <div>
+                <div class="inline-block bg-[#00ff66] border-2 border-black px-2 py-0.5 font-black text-xs uppercase shadow-[2px_2px_0px_#000]">
+                  ZINE #2026 // INDIE PRESS
+                </div>
+                <h1 class="text-2xl md:text-4xl font-black uppercase tracking-tight mt-1 text-black">
+                  ${isAlt ? "READ OR DIE // 2026" : "ANNUAL BOOKS MANIFESTO"}
+                </h1>
+              </div>
+              <div class="bg-[#ffff00] border-2 border-black p-1.5 font-mono font-black text-xs shadow-[3px_3px_0px_#000]">
+                TOTAL: ${books.length}
+              </div>
+            </div>
+
+            <!-- 粗野主义阵列 -->
+            <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+              ${isDense ? `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 h-full content-start overflow-hidden text-[10px]">
+                  ${books.slice(0, 60).map((b, i) => `
+                    <div class="bg-white border-2 border-black p-1.5 shadow-[2px_2px_0px_#000] flex flex-col justify-between">
+                      <div class="flex justify-between font-mono font-bold text-[9px]">
+                        <span>[${i+1}]</span>
+                        <span class="bg-[#00ff66] px-1">${b.score}</span>
+                      </div>
+                      <div class="font-black truncate my-0.5">${b.title}</div>
+                      <div class="text-[9px] text-zinc-600 truncate">${b.author}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 h-full content-center overflow-hidden">
+                  ${books.slice(0, 20).map((b, i) => `
+                    <div class="bg-white border-2 border-black p-2 shadow-[4px_4px_0px_#000] flex flex-col justify-between">
+                      <div class="flex gap-2">
+                        <div class="w-11 border-2 border-black">${renderBookCover(b)}</div>
+                        <div class="flex-1 min-w-0">
+                          <span class="text-[9px] bg-black text-white px-1 font-mono font-bold">#${i+1}</span>
+                          <h4 class="text-xs font-black truncate mt-1 text-black">${b.title}</h4>
+                          <p class="text-[10px] text-zinc-600 truncate font-bold">${b.author}</p>
+                          <span class="text-xs font-black text-[#ff0055]">SCORE ${b.score}</span>
+                        </div>
+                      </div>
+                      <p class="text-[10px] font-bold text-zinc-800 line-clamp-1 border-t-2 border-black pt-1 mt-1">
+                        "${b.quote}"
+                      </p>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 粗野底栏 -->
+            <div class="border-t-[4px] border-black pt-2 flex items-center justify-between text-xs font-black uppercase">
+              <span class="bg-[#ffff00] px-2 border border-black">NO COMPROMISE</span>
+              <span>INDEPENDENT BOOKSHELF 2026</span>
+              <span class="bg-[#00ff66] px-2 border border-black">PRINT ONLY</span>
+            </div>
+          </div>
+        `;
+      },
+
+      // 9. 命令行终端 (CLI books --shelf 语法高亮)
+      terminal: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-[#0d1117] text-[#c9d1d9] p-5 md:p-8 flex flex-col justify-between font-mono-code border border-zinc-700 shadow-2xl">
+            <!-- 终端视窗顶栏 -->
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+              <div class="flex items-center gap-1.5">
+                <div class="w-3 h-3 rounded-full bg-[#ff5f56]"></div>
+                <div class="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
+                <div class="w-3 h-3 rounded-full bg-[#27c93f]"></div>
+                <span class="text-xs text-zinc-400 ml-2 font-mono">bash — books --shelf --year=2026</span>
+              </div>
+              <div class="text-xs text-zinc-500 font-mono">PID 4096 · UTF-8</div>
+            </div>
+
+            <!-- 终端输出流 -->
+            <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center text-xs">
+              <div class="text-[#58a6ff] mb-2 font-mono">
+                $ reader-cli fetch --filter=all --format=table --sort=score:desc
+              </div>
+              ${isDense ? `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 h-full content-start overflow-hidden text-[10px]">
+                  ${books.slice(0, 60).map((b, i) => `
+                    <div class="bg-[#161b22] border border-zinc-800 p-1.5 flex flex-col justify-between">
+                      <div class="flex justify-between text-zinc-500 text-[9px]">
+                        <span>[${i+1}]</span>
+                        <span class="text-[#7ee787]">${b.score}</span>
+                      </div>
+                      <div class="font-bold text-white truncate">${b.title}</div>
+                      <div class="text-[9px] text-zinc-400 truncate">${b.author}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 h-full content-center overflow-hidden">
+                  ${books.slice(0, 20).map((b, i) => `
+                    <div class="bg-[#161b22] border border-zinc-800 p-2 rounded flex flex-col justify-between hover:border-[#58a6ff] transition">
+                      <div class="flex gap-2">
+                        <div class="w-10 border border-zinc-700">${renderBookCover(b)}</div>
+                        <div class="flex-1 min-w-0">
+                          <span class="text-[9px] text-[#79c0ff] block">#INDEX_${i+1}</span>
+                          <h4 class="text-xs font-bold text-white truncate">${b.title}</h4>
+                          <p class="text-[10px] text-zinc-400 truncate">${b.author}</p>
+                          <span class="text-[10px] text-[#7ee787] block mt-0.5">SCORE: ${b.score}/10</span>
+                        </div>
+                      </div>
+                      <p class="text-[10px] text-zinc-400 line-clamp-1 border-t border-zinc-800 pt-1 mt-1 font-mono">
+                        // "${b.quote}"
+                      </p>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 终端底状态栏 -->
+            <div class="border-t border-zinc-800 pt-2 flex items-center justify-between text-xs text-zinc-500 font-mono">
+              <span class="text-[#7ee787]">✔ SUCCESS: 200 OK (${books.length} rows)</span>
+              <span>COMPLETED IN 0.042ms</span>
+            </div>
+          </div>
+        `;
+      },
+
+      // 10. Y2K 千禧图书馆界面 (CD-ROM、金属渐变、全息视窗)
+      y2k: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-gradient-to-b from-[#c0c0c0] via-[#dcdcdc] to-[#a0a0a0] text-black p-5 md:p-8 flex flex-col justify-between font-sans border-4 border-t-white border-l-white border-b-black border-r-black shadow-xl">
+            <!-- Windows 98 / 千禧百科顶栏 -->
+            <div class="bg-gradient-to-r from-[#000080] to-[#1084d0] text-white px-2 py-1 flex items-center justify-between font-bold text-xs shadow-inner">
+              <div class="flex items-center gap-1.5">
+                <span>💿</span>
+                <span>${isAlt ? "ENCYCLOPEDIA 2000 DELUXE" : "2026_BOOK_EXPLORER.EXE"}</span>
+              </div>
+              <div class="flex gap-1">
+                <button class="bg-[#c0c0c0] text-black px-1.5 border border-white border-b-black border-r-black text-[10px]">_</button>
+                <button class="bg-[#c0c0c0] text-black px-1.5 border border-white border-b-black border-r-black text-[10px]">□</button>
+                <button class="bg-[#c0c0c0] text-black px-1.5 border border-white border-b-black border-r-black text-[10px]">✕</button>
+              </div>
+            </div>
+
+            <!-- CD-ROM 目录展示区 -->
+            <div class="flex-1 my-3 bg-white border-2 border-t-black border-l-black border-b-white border-r-white p-3 overflow-hidden flex flex-col justify-center">
+              ${isDense ? `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 h-full content-start overflow-hidden text-[10px]">
+                  ${books.slice(0, 60).map((b, i) => `
+                    <div class="border border-neutral-300 p-1 flex flex-col justify-between bg-neutral-50">
+                      <div class="flex justify-between text-[9px] text-blue-800">
+                        <span>#${i+1}</span>
+                        <span class="font-bold">${b.score}</span>
+                      </div>
+                      <div class="font-bold truncate text-black">${b.title}</div>
+                      <div class="text-[9px] text-neutral-500 truncate">${b.author}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 h-full content-center overflow-hidden">
+                  ${books.slice(0, 20).map((b, i) => `
+                    <div class="bg-[#f0f0f0] border-2 border-t-white border-l-white border-b-neutral-600 border-r-neutral-600 p-2 flex flex-col justify-between">
+                      <div class="flex gap-2">
+                        <div class="w-11">${renderBookCover(b)}</div>
+                        <div class="flex-1 min-w-0">
+                          <span class="text-[9px] text-blue-900 font-bold block">TRACK ${i+1}</span>
+                          <h4 class="text-xs font-bold text-black truncate">${b.title}</h4>
+                          <p class="text-[10px] text-neutral-600 truncate">${b.author}</p>
+                          <span class="text-[10px] text-amber-700 font-bold">★ ${b.score}</span>
+                        </div>
+                      </div>
+                      <p class="text-[10px] text-neutral-700 italic line-clamp-1 border-t border-neutral-300 pt-1 mt-1">
+                        "${b.quote}"
+                      </p>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 千禧底栏 -->
+            <div class="flex items-center justify-between text-xs text-neutral-800 font-sans border-t border-neutral-400 pt-1">
+              <span>Ready · 32-Bit TrueColor Mode</span>
+              <span>100% CD-ROM MEDIA ARCHIVED</span>
+            </div>
+          </div>
+        `;
+      },
+
+      // 11. 电影片尾字幕式 (宽银幕黑边、主创 credit 排版、典雅黑金)
+      movie: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-[#0a0a0a] text-[#ededed] p-6 md:p-10 flex flex-col justify-between font-serif-sc border-y-[16px] border-black relative">
+            <!-- 电影银幕片头 -->
+            <div class="text-center pb-3 border-b border-zinc-800">
+              <span class="text-[9px] uppercase tracking-[0.4em] text-zinc-500 font-mono">A FILM BY LIFE EXPERIENCE</span>
+              <h2 class="text-2xl md:text-3xl font-extrabold tracking-widest text-zinc-100 font-cinzel mt-1">
+                ${isAlt ? "END CREDITS: 2026" : "THE ANNUAL READINGS"}
+              </h2>
+              <p class="text-xs text-zinc-400 mt-0.5">CAST OF AUTHORS & MASTERPIECES</p>
+            </div>
+
+            <!-- 主创名单排印 -->
+            <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+              ${isDense ? `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-1.5 h-full content-start overflow-hidden text-[10px]">
+                  ${books.slice(0, 60).map(b => `
+                    <div class="border-b border-zinc-900 pb-1 flex flex-col">
+                      <span class="text-[9px] uppercase text-zinc-500 font-mono">${b.author}</span>
+                      <span class="font-bold text-zinc-200 truncate">${b.title}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 h-full content-center overflow-hidden">
+                  ${books.slice(0, 18).map(b => `
+                    <div class="flex items-center gap-3 border-b border-zinc-900 pb-2">
+                      <div class="w-10 flex-shrink-0">${renderBookCover(b)}</div>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-[9px] uppercase tracking-wider text-zinc-500 font-mono">${b.author}</div>
+                        <h4 class="text-xs font-bold text-zinc-100 truncate">${b.title}</h4>
+                        <p class="text-[10px] text-zinc-400 italic line-clamp-1 mt-0.5">“${b.quote}”</p>
+                      </div>
+                      <span class="text-xs font-mono text-amber-500 font-bold">${b.score}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 电影片尾版权 -->
+            <div class="text-center text-[10px] text-zinc-600 font-mono border-t border-zinc-800 pt-2">
+              PRODUCED IN 2026 · ALL RIGHTS RESERVED TO THOUGHT & IMAGINATION
+            </div>
+          </div>
+        `;
+      },
+
+      // 12. 书评周刊报纸 (多栏书评、报头副刊排印)
+      newspaper: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-newsprint text-[#1c1917] p-6 md:p-8 flex flex-col justify-between font-serif-sc border-[8px] border-[#d6cebe]">
+            <!-- 报纸报头 -->
+            <div class="border-b-[3px] border-[#1c1917] pb-2 text-center">
+              <div class="flex justify-between items-center text-[10px] font-sans text-neutral-600 border-b border-neutral-400 pb-1 mb-1">
+                <span>第 2026 期 · 年终特辑</span>
+                <span>文化与思想评论副刊</span>
+                <span>定价：无价</span>
+              </div>
+              <h1 class="text-3xl md:text-5xl font-black tracking-tight text-[#1c1917]">
+                ${isAlt ? "周末书评观察" : "文 学 书 评 周 刊"}
+              </h1>
+              <div class="text-xs tracking-widest text-neutral-700 mt-1">THE ANNUAL BOOK REVIEW WEEKLY</div>
+            </div>
+
+            <!-- 多栏报刊排版 -->
+            <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+              ${isDense ? `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 h-full content-start overflow-hidden text-[10px]">
+                  ${books.slice(0, 60).map((b, i) => `
+                    <div class="border-b border-neutral-300 pb-1 flex flex-col">
+                      <span class="text-[9px] text-neutral-500 font-sans">#${i+1} · ${b.author}</span>
+                      <span class="font-bold text-neutral-900 truncate">${b.title}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 h-full content-center overflow-hidden">
+                  ${books.slice(0, 20).map((b, i) => `
+                    <div class="border border-neutral-400/80 p-2 bg-[#fcf9f2] flex flex-col justify-between">
+                      <div class="flex gap-2">
+                        <div class="w-10">${renderBookCover(b)}</div>
+                        <div class="flex-1 min-w-0">
+                          <span class="text-[9px] text-neutral-500 block font-sans">${b.category} / 评 ${b.score}</span>
+                          <h4 class="text-xs font-bold text-neutral-900 truncate">${b.title}</h4>
+                          <p class="text-[10px] text-neutral-600 truncate">${b.author}</p>
+                        </div>
+                      </div>
+                      <p class="text-[10px] text-neutral-700 italic line-clamp-1 border-t border-neutral-300 pt-1 mt-1 font-serif-sc">
+                        “${b.quote}”
+                      </p>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 报尾 -->
+            <div class="border-t-[2px] border-[#1c1917] pt-1 flex items-center justify-between text-[10px] font-sans text-neutral-600">
+              <span>社址：时间的河岸</span>
+              <span>本期编辑：自我审视者</span>
+              <span>读者信箱：reading@2026.log</span>
+            </div>
+          </div>
+        `;
+      },
+
+      // 13. 热敏书店小票 (点阵小票、撕边、消费条形码)
+      receipt: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-thermal-paper text-[#111] p-6 md:p-8 flex flex-col justify-between font-mono-code border-x-4 border-dashed border-neutral-400 relative">
+            <!-- 小票头部 -->
+            <div class="text-center pb-2 border-b-2 border-dashed border-black">
+              <div class="text-sm font-bold tracking-widest">★ 理想国书店 · 结账单 ★</div>
+              <div class="text-xs mt-1">ORDER ID: 2026-READ-${books.length}</div>
+              <div class="text-[10px] text-neutral-500">TRANSACTION COMPLETED: 2026-12-31</div>
+            </div>
+
+            <!-- 小票点阵清单 -->
+            <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+              ${isDense ? `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-x-2 gap-y-1 h-full content-start overflow-hidden text-[10px]">
+                  ${books.slice(0, 60).map((b, i) => `
+                    <div class="border-b border-dashed border-neutral-300 py-0.5 flex justify-between">
+                      <span class="truncate flex-1 font-sans">${i+1}. ${b.title}</span>
+                      <span class="font-bold ml-1 font-mono">${b.score}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 h-full content-center overflow-hidden">
+                  ${books.slice(0, 18).map((b, i) => `
+                    <div class="border-b border-dashed border-neutral-400 pb-1.5 flex gap-2 items-center">
+                      <div class="w-8">${renderBookCover(b)}</div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex justify-between text-[10px]">
+                          <span class="font-bold truncate font-sans">${b.title}</span>
+                          <span class="font-bold">${b.score}★</span>
+                        </div>
+                        <div class="text-[9px] text-neutral-500 truncate font-sans">${b.author}</div>
+                        <div class="text-[9px] text-neutral-600 truncate italic">“${b.quote}”</div>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 小票合计与条形码 -->
+            <div class="border-t-2 border-dashed border-black pt-2 text-center">
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span>TOTAL BOOKS</span>
+                <span>${books.length} VOLUMES</span>
+              </div>
+              <div class="flex justify-between text-xs font-bold text-neutral-700">
+                <span>SOUL WEALTH</span>
+                <span>PRICELESS</span>
+              </div>
+              <div class="w-48 h-6 bg-black mx-auto mt-2 flex items-center justify-around px-2">
+                <div class="w-1 h-full bg-white"></div>
+                <div class="w-2 h-full bg-white"></div>
+                <div class="w-0.5 h-full bg-white"></div>
+                <div class="w-1.5 h-full bg-white"></div>
+                <div class="w-3 h-full bg-white"></div>
+              </div>
+              <div class="text-[9px] tracking-widest text-neutral-500 mt-1">THANK YOU FOR READING</div>
+            </div>
+          </div>
+        `;
+      },
+
+      // 14. 待办便签墙 (多色彩便利贴卡扣、生活感)
+      sticky: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        const colors = [
+          "bg-amber-100 border-amber-300 text-amber-950",
+          "bg-emerald-100 border-emerald-300 text-emerald-950",
+          "bg-sky-100 border-sky-300 text-sky-950",
+          "bg-rose-100 border-rose-300 text-rose-950",
+          "bg-purple-100 border-purple-300 text-purple-950"
+        ];
+        return `
+          <div class="w-full h-full bg-[#3d322d] text-white p-6 md:p-8 flex flex-col justify-between font-sans border-[10px] border-[#29221e] shadow-2xl">
+            <!-- 软木便签墙标题 -->
+            <div class="flex items-center justify-between border-b border-white/20 pb-3">
+              <div>
+                <span class="text-xs uppercase tracking-widest text-amber-400 font-mono">CORK BOARD // PIN WALL</span>
+                <h2 class="text-xl md:text-3xl font-black text-white mt-0.5">
+                  ${isAlt ? "📌 阅读备忘便签钉板" : "📝 2026 便签墙上的好书"}
+                </h2>
+              </div>
+              <span class="bg-amber-400 text-stone-900 font-bold px-3 py-1 rounded text-xs">PINNED: ${books.length}</span>
+            </div>
+
+            <!-- 便签网格 -->
+            <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+              ${isDense ? `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 h-full content-start overflow-hidden text-[10px]">
+                  ${books.slice(0, 60).map((b, i) => `
+                    <div class="${colors[i % colors.length]} p-1.5 rounded shadow-sm flex flex-col justify-between">
+                      <div class="flex justify-between font-bold text-[9px]">
+                        <span>📌 #${i+1}</span>
+                        <span>${b.score}</span>
+                      </div>
+                      <div class="font-bold truncate my-0.5">${b.title}</div>
+                      <div class="text-[9px] opacity-75 truncate">${b.author}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 h-full content-center overflow-hidden">
+                  ${books.slice(0, 20).map((b, i) => `
+                    <div class="${colors[i % colors.length]} p-2.5 rounded-lg shadow-md flex flex-col justify-between relative transform hover:scale-105 transition">
+                      <!-- 图钉视觉组件 -->
+                      <div class="w-2.5 h-2.5 rounded-full bg-red-600 border border-white shadow-xs absolute -top-1 left-1/2 -translate-x-1/2"></div>
+                      <div class="flex gap-2">
+                        <div class="w-10">${renderBookCover(b)}</div>
+                        <div class="flex-1 min-w-0">
+                          <span class="text-[9px] opacity-70 font-mono block">#${b.category}</span>
+                          <h4 class="text-xs font-bold truncate">${b.title}</h4>
+                          <p class="text-[10px] opacity-80 truncate">${b.author}</p>
+                          <span class="text-xs font-bold mt-0.5 block">★ ${b.score}</span>
+                        </div>
+                      </div>
+                      <p class="text-[10px] italic line-clamp-1 border-t border-black/10 pt-1 mt-1 font-serif-sc">
+                        “${b.quote}”
+                      </p>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 便签墙底栏 -->
+            <div class="border-t border-white/20 pt-2 flex items-center justify-between text-xs text-stone-400">
+              <span>所有想法都值得被珍藏与重看</span>
+              <span class="font-mono">BOARD 2026.LOG</span>
+            </div>
+          </div>
+        `;
+      },
+
+      // 15. 原生封面墙 (2:3 等格巨阵、封面主导视觉)
+      coverwall: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        return `
+          <div class="w-full h-full bg-[#14151a] text-zinc-100 p-6 md:p-8 flex flex-col justify-between font-sans border border-zinc-800">
+            <!-- 封面墙头部 -->
+            <div class="flex items-end justify-between border-b border-zinc-800 pb-3">
+              <div>
+                <span class="text-xs font-mono text-amber-500 uppercase tracking-widest">COVER GALLERY · 2026</span>
+                <h2 class="text-xl md:text-3xl font-black text-white mt-0.5">
+                  ${isAlt ? "年度封面视觉画廊" : "2026 年度书封墙"}
+                </h2>
+              </div>
+              <div class="text-xs text-zinc-400 font-mono">
+                ${books.length} ARTWORKS DISPLAYED
+              </div>
+            </div>
+
+            <!-- 2:3 纯粹封面网格阵列 -->
+            <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+              ${isDense ? `
+                <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-10 gap-1.5 h-full content-center overflow-hidden">
+                  ${books.slice(0, 60).map(b => `
+                    <div class="group relative rounded overflow-hidden shadow">
+                      ${renderBookCover(b, "w-full h-full")}
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 h-full content-center overflow-hidden">
+                  ${books.slice(0, 20).map(b => `
+                    <div class="flex flex-col justify-between group">
+                      <div class="shadow-lg transition-transform group-hover:scale-102">
+                        ${renderBookCover(b)}
+                      </div>
+                      <div class="mt-1.5">
+                        <div class="flex items-center justify-between text-[10px]">
+                          <span class="font-bold text-white truncate max-w-[100px]">${b.title}</span>
+                          <span class="text-amber-400 font-mono font-bold">${b.score}</span>
+                        </div>
+                        <p class="text-[9px] text-zinc-400 truncate">${b.author}</p>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- 页脚 -->
+            <div class="border-t border-zinc-800 pt-2 flex items-center justify-between text-xs text-zinc-500 font-mono">
+              <span>VISUAL IDENTITY PRESERVED</span>
+              <span>2:3 ASPECT RATIO LOCKED</span>
+            </div>
+          </div>
+        `;
+      },
+
+      // 16. 书脊原生态陈列 (实木精装书脊、分类分层、立体感)
+      spine: (books, isAlt) => {
+        const isDense = books.length >= 60;
+        // 分组处理
+        const lit = books.filter(b => b.category === "文学");
+        const bio = books.filter(b => b.category === "传记");
+        const soc = books.filter(b => b.category === "社科");
+        const groups = [
+          { name: "文学与虚构", list: lit.length ? lit : books.slice(0, Math.ceil(books.length/3)) },
+          { name: "传记与回忆", list: bio.length ? bio : books.slice(Math.ceil(books.length/3), Math.ceil(books.length*2/3)) },
+          { name: "社科与思辨", list: soc.length ? soc : books.slice(Math.ceil(books.length*2/3)) }
+        ];
+
+        return `
+          <div class="w-full h-full bg-[#1c1815] text-[#ede8de] p-6 md:p-8 flex flex-col justify-between font-serif-sc border-[12px] border-[#382b22] shadow-2xl">
+            <!-- 书架顶牌 -->
+            <div class="border-b-2 border-[#5c4738] pb-2 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-mono tracking-widest text-amber-500">PRIVATE BOOKSHELF</span>
+                <h2 class="text-xl md:text-2xl font-bold text-[#f5ebd7]">
+                  ${isAlt ? "书斋藏书架 · 二〇二六" : "2026 原生态书脊书架"}
+                </h2>
+              </div>
+              <span class="text-xs text-[#a89582] font-mono">TOTAL: ${books.length} VOLS</span>
+            </div>
+
+            <!-- 三层实木精装书架 -->
+            <div class="flex-1 my-2 flex flex-col justify-around overflow-hidden gap-3">
+              ${groups.map(g => `
+                <div class="flex-1 flex flex-col justify-end relative">
+                  <!-- 书层分类铭牌 -->
+                  <div class="text-[10px] text-amber-400/80 font-mono tracking-widest uppercase mb-1">
+                    SHELF // ${g.name} (${g.list.length})
+                  </div>
+                  <!-- 书脊排布区 -->
+                  <div class="flex items-end gap-1 overflow-hidden px-1 h-32 md:h-36">
+                    ${g.list.map((b, i) => {
+                      const spineColors = ["#8b261e", "#1b3a4b", "#283618", "#4a4e69", "#78290f", "#3d314a", "#2b2d42"];
+                      const color = spineColors[i % spineColors.length];
+                      return `
+                        <div class="flex-1 max-w-[42px] min-w-[18px] h-full rounded-t-xs shadow-md border-r border-black/40 flex flex-col justify-between py-2 px-0.5 select-none relative group transition-all" style="background-color: ${color};">
+                          <span class="text-[8px] text-white/70 font-mono text-center block">${b.score}</span>
+                          <span class="text-[10px] md:text-xs text-white font-bold writing-vertical-rl tracking-widest mx-auto my-auto line-clamp-1 drop-shadow">
+                            ${b.title}
+                          </span>
+                          <span class="text-[7px] text-white/50 text-center block font-mono truncate">2026</span>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                  <!-- 实木隔板 -->
+                  <div class="h-3 w-full bg-gradient-to-b from-[#5c4738] via-[#382b22] to-[#241a14] rounded-xs shadow-inner border-t border-[#876a54]"></div>
+                </div>
+              `).join("")}
+            </div>
+
+            <!-- 书架底栏 -->
+            <div class="border-t border-[#5c4738] pt-1.5 flex items-center justify-between text-[11px] text-[#a89582]">
+              <span>书脊所立之处，即是精神安歇之所</span>
+              <span class="font-mono">ANNUAL SHELF ARCHIVE</span>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    // 核心重绘函数
+    function renderPoster() {
+      const container = document.getElementById("poster-canvas");
+      const books = getCurrentBooks();
+      const renderer = STYLE_RENDERERS[state.style];
+
+      if (!renderer) {
+        container.innerHTML = `<div class="p-8 text-center text-red-400">未知风格模板</div>`;
+        return;
+      }
+
+      // 切换画幅类名
+      container.classList.remove("aspect-16-9", "aspect-4-5", "aspect-9-16");
+      container.classList.add(`aspect-${state.ratio}`);
+
+      // 生成 HTML 内容
+      container.innerHTML = renderer(books, state.variant === 1);
+
+      // 同步更新变体标签
+      const variantLabel = document.getElementById("variant-label");
+      variantLabel.textContent = state.variant === 0 ? "主结构" : "备选结构";
+
+      // 视口自适应缩放计算
+      autoScalePoster();
+    }
+
+    // 缩放海报以完整适配主内容工作区，杜绝滚动截断
+    function autoScalePoster() {
+      const wrapper = document.getElementById("poster-scale-wrapper");
+      const canvas = document.getElementById("poster-canvas");
+      const main = document.querySelector("main");
+
+      const availableW = main.clientWidth - 40;
+      const availableH = main.clientHeight - 40;
+
+      const canvasW = canvas.offsetWidth || (state.ratio === "16-9" ? 1200 : state.ratio === "4-5" ? 800 : 608);
+      const canvasH = canvas.offsetHeight || (state.ratio === "16-9" ? 675 : state.ratio === "4-5" ? 1000 : 1080);
+
+      const scale = Math.min(availableW / canvasW, availableH / canvasH, 1);
+      canvas.style.transform = `scale(${scale})`;
+    }
+
+    // 全屏查看模态框自适应缩放
+    function openFullscreen() {
+      const modal = document.getElementById("fullscreen-modal");
+      const content = document.getElementById("fullscreen-content");
+      const canvas = document.getElementById("poster-canvas");
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      // 克隆海报并根据全屏尺寸缩放
+      content.innerHTML = "";
+      const clone = canvas.cloneNode(true);
+      clone.id = "fullscreen-canvas-clone";
+      clone.style.transform = "none";
+      content.appendChild(clone);
+
+      const winW = window.innerWidth - 60;
+      const winH = window.innerHeight - 60;
+      const canvasW = clone.offsetWidth;
+      const canvasH = clone.offsetHeight;
+      const scale = Math.min(winW / canvasW, winH / canvasH);
+
+      clone.style.transform = `scale(${scale})`;
+      clone.style.transformOrigin = "center center";
+      state.isFullscreen = true;
+    }
+
+    function closeFullscreen() {
+      const modal = document.getElementById("fullscreen-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.getElementById("fullscreen-content").innerHTML = "";
+      state.isFullscreen = false;
+    }
+
+    // 事件绑定初始化
+    function initEvents() {
+      // 风格切换
+      document.getElementById("style-select").addEventListener("change", (e) => {
+        state.style = e.target.value;
+        renderPoster();
+      });
+
+      // 画幅切换
+      document.querySelectorAll(".ratio-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".ratio-btn").forEach(b => {
+            b.classList.remove("bg-zinc-700", "text-white", "font-semibold");
+            b.classList.add("text-zinc-400");
+          });
+          btn.classList.add("bg-zinc-700", "text-white", "font-semibold");
+          btn.classList.remove("text-zinc-400");
+          state.ratio = btn.dataset.ratio;
+          renderPoster();
+        });
+      });
+
+      // 数据量切换
+      document.querySelectorAll(".count-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".count-btn").forEach(b => {
+            b.classList.remove("bg-amber-500/20", "text-amber-400", "font-semibold", "border", "border-amber-500/30");
+            b.classList.add("text-zinc-400");
+          });
+          btn.classList.add("bg-amber-500/20", "text-amber-400", "font-semibold", "border", "border-amber-500/30");
+          btn.classList.remove("text-zinc-400");
+          state.count = parseInt(btn.dataset.count, 10);
+          renderPoster();
+        });
+      });
+
+      // 版式结构切换 (主版 / 备选版)
+      document.getElementById("toggle-variant-btn").addEventListener("click", () => {
+        state.variant = state.variant === 0 ? 1 : 0;
+        renderPoster();
+      });
+
+      // 全屏功能
+      document.getElementById("open-fullscreen-btn").addEventListener("click", openFullscreen);
+      document.getElementById("close-fullscreen-btn").addEventListener("click", closeFullscreen);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.isFullscreen) {
+          closeFullscreen();
+        }
+      });
+
+      // 窗口重置缩放自适应
+      window.addEventListener("resize", () => {
+        if (state.isFullscreen) {
+          openFullscreen();
+        } else {
+          autoScalePoster();
+        }
+      });
+    }
+
+    // 页面就绪启动
+    window.addEventListener("DOMContentLoaded", () => {
+      initEvents();
+      renderPoster();
+    });
+  </script>
+</body>
+</html>

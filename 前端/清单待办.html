@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年度清单 / 待办 · 海报排版生成器</title>
+<!-- Tailwind CDN & Phosphor Icons & Fonts -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DotGothic16&family=Fira+Code:wght@400;600&family=Noto+Serif+SC:wght@400;600;700;900&family=ZCOOL+KuaiLe&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+
+<style>
+  /* Custom Font Families */
+  .font-serif-sc { font-family: 'Noto Serif SC', 'Songti SC', SimSun, serif; }
+  .font-cinzel { font-family: 'Cinzel', serif; }
+  .font-mono-code { font-family: 'Fira Code', 'Courier Prime', monospace; }
+  .font-pixel { font-family: 'DotGothic16', monospace, sans-serif; }
+  .font-handwrite { font-family: 'ZCOOL KuaiLe', cursive, sans-serif; }
+  .font-xiaowei { font-family: 'ZCOOL XiaoWei', serif; }
+
+  /* Utility scrollbar hiding & smooth appearance */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* Receipt jagged bottom tear */
+  .sawtooth-bottom {
+    background-image: radial-gradient(circle, transparent, transparent 50%, #fff 50%, #fff 100%);
+    background-size: 16px 16px;
+  }
+  .receipt-edge {
+    background: radial-gradient(circle, transparent, transparent 4px, #fbfbf8 4.5px, #fbfbf8 100%);
+    background-size: 12px 12px;
+  }
+
+  /* Cyber Scanlines */
+  .cyber-grid {
+    background-image: linear-gradient(rgba(0, 255, 204, 0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0, 255, 204, 0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .scanline {
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0, 0, 0, 0.3) 50%, rgba(0, 0, 0, 0.3));
+    background-size: 100% 4px;
+  }
+
+  /* Paper textures via pure CSS gradients */
+  .paper-texture {
+    background-color: #f7f4ec;
+    background-image: radial-gradient(#dfd9c9 0.75px, transparent 0.75px), radial-gradient(#dfd9c9 0.75px, #f7f4ec 0.75px);
+    background-size: 30px 30px;
+    background-position: 0 0, 15px 15px;
+  }
+  
+  .newsprint {
+    background-color: #f1ebd8;
+    background-image: radial-gradient(#d5ccb2 0.8px, transparent 0.8px);
+    background-size: 12px 12px;
+  }
+
+  .sticky-paper {
+    background: #fffaa0;
+    box-shadow: 0 14px 28px rgba(0,0,0,0.12), 0 10px 10px rgba(0,0,0,0.08);
+  }
+
+  /* Stamp Effect */
+  .stamp-badge {
+    border: 3px solid currentColor;
+    border-radius: 6px;
+    text-transform: uppercase;
+    transform: rotate(-7deg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.1em;
+    font-weight: 800;
+  }
+
+  /* Mask & Aspect Ratio Container */
+  #poster-container {
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), height 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s ease;
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.35), 0 0 1px 1px rgba(0,0,0,0.1);
+  }
+</style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans select-none overflow-x-hidden">
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="h-14 bg-slate-950 border-b border-slate-800 flex items-center justify-between px-4 z-40 sticky top-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
+        <i class="ph ph-sparkle text-white text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+          年度清单 / 待办海报设计系统
+          <span class="text-[10px] font-normal px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700/60">16 种视觉范式 · 纯前端排版引擎</span>
+        </h1>
+      </div>
+    </div>
+
+    <!-- Quick Stats & Actions -->
+    <div class="flex items-center gap-2">
+      <!-- Variant toggle for current style -->
+      <button id="toggle-variant-btn" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 flex items-center gap-1.5 transition">
+        <i class="ph ph-shuffle text-amber-400"></i>
+        <span>切换版式: <b id="variant-label" class="text-amber-400 font-semibold">主版 A</b></span>
+      </button>
+
+      <!-- Zoom / Fit to Screen -->
+      <button id="zoom-fit-btn" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 flex items-center gap-1.5 transition" title="适配当前窗口">
+        <i class="ph ph-arrows-in-simple"></i>
+        <span class="hidden sm:inline">自适应缩放</span>
+      </button>
+
+      <!-- Fullscreen Modal View -->
+      <button id="fullscreen-btn" class="text-xs px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium flex items-center gap-1.5 shadow-md shadow-indigo-600/30 transition">
+        <i class="ph ph-frame-corners text-sm"></i>
+        <span>全屏画廊预览</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Interactive Control Deck -->
+  <section class="bg-slate-900/90 border-b border-slate-800/80 p-3 sm:px-6 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- Aspect Ratio Switcher -->
+      <div class="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+        <span class="text-[11px] text-slate-400 px-2 font-medium">画幅:</span>
+        <button data-ratio="16:9" class="ratio-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">16:9 横版</button>
+        <button data-ratio="4:5" class="ratio-btn px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">4:5 典藏</button>
+        <button data-ratio="9:16" class="ratio-btn px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">9:16 手机</button>
+      </div>
+
+      <!-- Dataset Size Switcher (3 / 20 / 60) -->
+      <div class="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+        <span class="text-[11px] text-slate-400 px-2 font-medium">数据规模:</span>
+        <button data-density="3" class="density-btn px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">3 条 (稀疏呼吸)</button>
+        <button data-density="20" class="density-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">20 条 (标准典范)</button>
+        <button data-density="60" class="density-btn px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">60 条 (高密极限)</button>
+      </div>
+
+      <!-- Current Progress Tag -->
+      <div class="flex items-center gap-2 text-xs text-slate-400 bg-slate-950/60 px-3 py-1.5 rounded-xl border border-slate-800/80">
+        <i class="ph ph-check-circle text-emerald-400 text-sm"></i>
+        <span>当前样本进度:</span>
+        <span id="header-progress-text" class="font-mono text-emerald-400 font-bold">8 / 20 完成</span>
+      </div>
+
+    </div>
+
+    <!-- 16 Styles Carousel / Horizontal Switcher -->
+    <div class="max-w-7xl mx-auto mt-3 overflow-x-auto pb-1 pt-0.5">
+      <div id="style-tabs-container" class="flex gap-2 min-w-max">
+        <!-- Injected via JavaScript with 16 distinct styles -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Canvas Workspace -->
+  <main class="flex-1 overflow-auto bg-slate-950/80 flex items-center justify-center p-4 sm:p-8 relative">
+    
+    <!-- Poster Canvas Shell Wrapper (Scaled properly) -->
+    <div id="poster-scale-wrapper" class="relative transition-transform duration-300 origin-center flex items-center justify-center">
+      
+      <!-- Poster Output Surface (Fixed logical resolutions: 1600x900, 1600x2000, 1080x1920) -->
+      <div id="poster-container" class="relative overflow-hidden transition-all duration-300">
+        <!-- Dynamic Content Rendered Here -->
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Fullscreen Modal View -->
+  <div id="fullscreen-modal" class="fixed inset-0 bg-black/95 z-50 hidden flex-col items-center justify-center p-4 backdrop-blur-lg">
+    <div class="absolute top-4 right-4 flex items-center gap-3 z-50">
+      <span class="text-xs text-slate-400 bg-slate-900/80 px-3 py-1.5 rounded-full border border-slate-700">ESC 或点击关闭</span>
+      <button id="close-fullscreen-btn" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center transition border border-slate-600">
+        <i class="ph ph-x text-xl"></i>
+      </button>
+    </div>
+    
+    <!-- Scaled container for fullscreen view -->
+    <div id="modal-content-area" class="w-full h-full flex items-center justify-center p-4 overflow-hidden">
+      <!-- Cloned or targeted canvas will be fitted here -->
+      <div id="modal-poster-wrapper" class="transition-transform duration-200"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Style Info Bar -->
+  <footer class="h-10 bg-slate-950 border-t border-slate-800/80 px-4 flex items-center justify-between text-[11px] text-slate-400 z-20">
+    <div class="flex items-center gap-2 truncate">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span class="font-medium text-slate-300" id="current-style-name">雅致年度盘点清单</span>
+      <span class="text-slate-600">|</span>
+      <span id="current-style-desc" class="truncate hidden md:inline text-slate-400">细线、两栏、大量留白，像一本年度手册的附录</span>
+    </div>
+    <div class="flex items-center gap-4 text-slate-500 shrink-0">
+      <span>分辨率：<b id="footer-res-label" class="text-slate-300 font-mono">1600 × 900</b></span>
+      <span>不裁切 · 零滚动 · 无外链依赖</span>
+    </div>
+  </footer>
+
+  <!-- Application Logic & Style Engines -->
+  <script>
+    /**
+     * 16 Styles Metadata Definition
+     * Each has: id, name, icon, desc, and supports 2 structural layouts (A & B).
+     */
+    const STYLES = [
+      { id: 'editorial-chic', name: '雅致年度盘点', icon: 'ph-book-open-text', desc: '细线、两栏、大量留白，像一本年度手册的附录。' },
+      { id: 'pixel-game', name: '像素游戏日志', icon: 'ph-game-controller', desc: '分组像关卡，勾选框像任务状态，完成项变灰。' },
+      { id: 'cute-diary', name: '可爱手账打卡', icon: 'ph-sticker', desc: '贴纸、圆角、彩色勾选框，完成项有小星星。' },
+      { id: 'magazine-feature', name: '杂志年度专题', icon: 'ph-newspaper', desc: '大标题、分栏清单、拉页式引语，排版富有冲击力。' },
+      { id: 'minimal-grid', name: '极简极细线表格', icon: 'ph-grid-four', desc: '只有文字、勾选框和一条强调色，不做卡片堆叠。' },
+      { id: 'cyber-queue', name: '赛博任务队列', icon: 'ph-terminal', desc: '深色底、霓虹状态灯、命令行式分组，完成项带删除线。' },
+      { id: 'bullet-journal', name: '手账 Bujo 跨页', icon: 'ph-notebook', desc: '胶带、手写、不同颜色标记，允许一丝随意与温润。' },
+      { id: 'neo-brutalist', name: '新粗野抗议海报', icon: 'ph-megaphone', desc: '巨大「DONE / TODO」标题，粗黑框，条目像先锋宣言。' },
+      { id: 'terminal-cli', name: '终端 todo --year', icon: 'ph-code-block', desc: '分组标题、[x]、[ ]、系统路径和闪烁光标。' },
+      { id: 'y2k-desktop', name: 'Y2K千禧桌面窗口', icon: 'ph-windows-logo', desc: '像素图标、渐变标题栏、复古弹窗与闪烁标记。' },
+      { id: 'call-sheet', name: '电影拍摄通告单', icon: 'ph-film-slate', desc: 'Call Sheet 严谨工业排版，完成项像打板归档。' },
+      { id: 'classified-ads', name: '报纸分类广告版', icon: 'ph-newspaper-clipping', desc: '多栏密集小字清单，勾选框宛如报纸填字打钩。' },
+      { id: 'thermal-receipt', name: '热敏小票原生清单', icon: 'ph-receipt', desc: '点线分割、备注在右侧，完成划线，底部锯齿撕边。' },
+      { id: 'sticky-notes', name: '待办便签便利贴', icon: 'ph-note', desc: '一张大黄纸便签，复选框与自然笔记，完成划线。' },
+      { id: 'album-cards', name: '封面墙画廊任务卡', icon: 'ph-cards', desc: '每一条是一张任务卡，等格矩阵，勾选在角标。' },
+      { id: 'bookshelf', name: '书脊货架陈列', icon: 'ph-books', desc: '已完成与进行中如两层书架，条目即书脊，抽取归档。' }
+    ];
+
+    /**
+     * Datasets (3 items, 20 items, 60 items)
+     * Real Chinese high quality semantic data.
+     */
+    const DATASETS = {
+      3: {
+        year: '2026',
+        title: '今年最想坚持的三件事',
+        subtitle: 'SPARSE FOCUS · 稀疏自律清单',
+        items: [
+          { group: '核心专注', title: '学会冲浪并在后海湾独立抓到一道浪', completed: true, note: '连续下水五天，在第37次起乘时站稳了！' },
+          { group: '核心专注', title: '独立制作并上线一款开源字体排版工具', completed: false, note: '原型已设计完毕，目前正在重构排版逻辑。' },
+          { group: '核心专注', title: '带爸妈去阿尔卑斯小镇慢生活旅居两周', completed: false, note: '已办好签证并订好采尔马特的木屋。' }
+        ]
+      },
+      20: {
+        year: '2026',
+        title: '我的年度 20 件事回望',
+        subtitle: 'ANNUAL CHECKLIST & FOOTPRINTS · 4个维度记录',
+        items: [
+          // 工作与创作 (5)
+          { group: '工作与创作', title: '完成设计系统 3.0 大版本重构上线', completed: true, note: '统一了全平台80+组件与色彩规范。' },
+          { group: '工作与创作', title: '在 Figma 社区发布一套自研图标库', completed: true, note: '获得 12,000+ 安装与推荐。' },
+          { group: '工作与创作', title: '主导完成海外多语言本地化界面设计', completed: false, note: '已交付首期英/日双语规范。' },
+          { group: '工作与创作', title: '开展两场关于现代 Web 排版的团队内部分享', completed: true, note: '全员录屏沉淀为部门必修文档。' },
+          { group: '工作与创作', title: '写满 10 篇深度设计与技术思考博客', completed: false, note: '目前已发表 4 篇，第 5 篇在草稿箱。' },
+
+          // 生活与身心 (5)
+          { group: '生活与身心', title: '全年晨跑里程累计突破 600 公里', completed: false, note: '目前累计 340km，秋季持续加码。' },
+          { group: '生活与身心', title: '掌握手冲咖啡研磨度与水温萃取法则', completed: true, note: '找到了最喜欢的耶加雪菲日晒风味。' },
+          { group: '生活与身心', title: '尝试戒断睡前手机并坚持纸质阅读 30 天', completed: false, note: '坚持了 18 天，仍需克服短视频诱惑。' },
+          { group: '生活与身心', title: '做一次全面体检并将脂肪肝指标转阴', completed: true, note: '清淡饮食+规律运动，指标全部正常。' },
+          { group: '生活与身心', title: '学会亲手烘烤一条气孔完美的法棍面包', completed: false, note: '面筋掌控还欠火候，已烤坏三次。' },
+
+          // 探索与远方 (5)
+          { group: '探索与远方', title: '独行川西环线自驾拍摄贡嘎雪山日照金山', completed: true, note: '在子梅垭口等到了完美的晚霞折射。' },
+          { group: '探索与远方', title: '去京都看一次初夏青苔与枯山水庭院', completed: false, note: '机票已购，期待六月的大德寺高桐院。' },
+          { group: '探索与远方', title: '打卡 12 家独立书店并各买一本冷门诗集', completed: true, note: '集齐了包括先锋书店在内的12枚印章。' },
+          { group: '探索与远方', title: '考取 OW 开放水域潜水员证书', completed: false, note: '理论考已通过，待十一仙本那结业。' },
+          { group: '探索与远方', title: '坐一次绿皮慢火车穿越秦岭山脉', completed: false, note: '计划选宝成铁路6063次列车。' },
+
+          // 认知与求知 (5)
+          { group: '认知与求知', title: '精读完《失控》与《哥德尔、艾舍尔、巴赫》', completed: true, note: '整理出两万字的交叉思维脑图。' },
+          { group: '认知与求知', title: '学会基础粤语并能点菜与日常打招呼', completed: false, note: '发音九声六调确实比想象中难。' },
+          { group: '认知与求知', title: '组装一台属于自己的迷你 ITX 桌面主机', completed: false, note: '机箱与主板到位，等新显卡降价。' },
+          { group: '认知与求知', title: '系统研读 3 部中国古代建筑与营造法式史', completed: false, note: '跟着梁思成手稿看懂了斗栱结构。' },
+          { group: '认知与求知', title: '学会尤克里里弹唱五首经典民谣歌曲', completed: false, note: '《旅行的意义》已可顺畅扫弦。' }
+        ]
+      },
+      60: {
+        year: '2026',
+        title: '2026 年度宏大六十项清单',
+        subtitle: 'ULTIMATE 60 CHALLENGES · 跨维度的极限自律与记录',
+        items: []
+      }
+    };
+
+    // Synthesize 60 items based on realistic categorized topics
+    (function generate60Items() {
+      const groups = ['职业与研发', '心智与阅读', '山河与漫游', '生活与造物', '健康与活力', '艺文与收藏'];
+      const actions = [
+        ['重构高频组件库核心架构', '独立上线微型 SaaS 应用', '研读 5 篇前沿交互论文', '优化前端构建链路秒级热更', '完成无障碍 Accessible 改造', '输出 3 篇系统设计实录', '参加一次线下黑客松竞赛', '归纳 20 组微交互动效模板', '建立跨端色彩空间换算表', '重写全套响应式网格断点'],
+        ['精读维特根斯坦哲学笔记', '通读《西方哲学史》上下卷', '学习数理逻辑基础导论', '整理个人知识库至 Obsidian', '记录 100 篇早晨觉察随笔', '练习用费曼法讲解排版', '读完陀思妥耶夫斯基三部曲', '系统回看 50 部新浪潮电影', '梳理 20 世纪现代建筑思潮', '研读当代认知神经学入门'],
+        ['徒步雨崩村走完神瀑线', '探访泉州开元寺双塔石雕', '在青海湖畔骑行 100 公里', '寻访山西古建唐代南禅寺', '在景德镇体验一次拉坯烧瓷', '夜爬泰山看黄河日出破晓', '去呼伦贝尔看初秋风吹草低', '走一次徽杭古道青石板路', '坐渡轮横跨琼州海峡', '在崇礼滑一次高山雪道'],
+        ['亲手打磨一张黑胡桃木茶几', '给阳台种满九里香与迷迭香', '学会做正宗四川水煮牛肉', '整理十年来胶卷扫描底片', '搭建个人局域网私有云盘', '亲手缝制一个植鞣皮卡包', '掌握自酿苹果西打酒技法', '学会冲煮四种不同产区单品', '给老家具重新打磨上一遍蜂蜡', '手绘一张城市的漫步地图'],
+        ['坚持全年 150 天核心力量训练', '学会自由泳并能连续游 1000 米', '完成一次半程马拉松完赛', '保持体脂率平稳控制在 16%', '练习八段锦改善久坐腰椎痛', '尝试连续两个月零含糖饮料', '学习网球正手击球控球深度', '每天清晨拉伸韧带 15 分钟', '每季度做一次洗牙与牙科检查', '坚持晚间 11 点前熄灯入眠'],
+        ['去国家大剧院看一场马勒交响', '收藏 10 张经典黑胶唱片', '看一次莫奈或印象派真迹展', '临摹 20 张经典包豪斯海报', '学会用胶片机准确估光测距', '去现场看一场话剧《如梦之梦》', '打卡 5 座城市历史博物馆', '收集 30 种不同质感纸张样本', '系统临摹唐楷《九成宫醴泉铭》', '观摩一次非遗木版水印技艺']
+      ];
+
+      let count = 0;
+      groups.forEach((grp, gIdx) => {
+        actions[gIdx].forEach((act, aIdx) => {
+          count++;
+          // make 24 completed and 36 pending to reflect realistic achievement (40%)
+          const completed = (count % 3 === 0) || (count === 1 || count === 7 || count === 14 || count === 25 || count === 41);
+          DATASETS[60].items.push({
+            group: grp,
+            title: act,
+            completed: completed,
+            note: completed ? '这项在年中阶段已高质量打卡完成。' : '正在稳步推进中，已列入下季重点。'
+          });
+        });
+      });
+    })();
+
+    // State Variables
+    let currentStyleIndex = 0;
+    let currentRatio = '16:9'; // '16:9', '4:5', '9:16'
+    let currentDensity = 20;   // 3, 20, 60
+    let currentVariant = 'A';  // 'A' or 'B'
+
+    // Ratio Dimensions [width, height] in virtual pixels
+    const RESOLUTIONS = {
+      '16:9': { w: 1600, h: 900, label: '1600 × 900' },
+      '4:5':  { w: 1600, h: 2000, label: '1600 × 2000' },
+      '9:16': { w: 1080, h: 1920, label: '1080 × 1920' }
+    };
+
+    /**
+     * Render the Top Style Switcher Tabs
+     */
+    function renderStyleTabs() {
+      const container = document.getElementById('style-tabs-container');
+      container.innerHTML = '';
+      STYLES.forEach((style, index) => {
+        const btn = document.createElement('button');
+        const isActive = index === currentStyleIndex;
+        btn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap border ${
+          isActive 
+            ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold shadow-md shadow-amber-400/20' 
+            : 'bg-slate-950/70 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white'
+        }`;
+        btn.innerHTML = `<i class="ph ${style.icon} ${isActive ? 'text-slate-950' : 'text-slate-400'} text-sm"></i><span>${style.name}</span>`;
+        btn.onclick = () => {
+          currentStyleIndex = index;
+          renderAll();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    /**
+     * Get items grouped by category
+     */
+    function getGroupedData() {
+      const dataset = DATASETS[currentDensity];
+      const items = dataset.items;
+      const groupsMap = {};
+      items.forEach(item => {
+        if (!groupsMap[item.group]) groupsMap[item.group] = [];
+        groupsMap[item.group].push(item);
+      });
+      const completedCount = items.filter(i => i.completed).length;
+      return {
+        year: dataset.year,
+        title: dataset.title,
+        subtitle: dataset.subtitle,
+        total: items.length,
+        completed: completedCount,
+        percent: Math.round((completedCount / items.length) * 100),
+        groups: groupsMap,
+        rawItems: items
+      };
+    }
+
+    /**
+     * Main Renderer Dispatcher
+     */
+    function renderPosterContent() {
+      const data = getGroupedData();
+      const style = STYLES[currentStyleIndex];
+      const container = document.getElementById('poster-container');
+      
+      // Update info labels
+      document.getElementById('current-style-name').innerText = style.name;
+      document.getElementById('current-style-desc').innerText = style.desc;
+      document.getElementById('header-progress-text').innerText = `${data.completed} / ${data.total} 完成 (${data.percent}%)`;
+      document.getElementById('footer-res-label').innerText = RESOLUTIONS[currentRatio].label;
+      document.getElementById('variant-label').innerText = currentVariant === 'A' ? '主版 A' : '备选结构 B';
+
+      // Set width and height of container
+      const res = RESOLUTIONS[currentRatio];
+      container.style.width = res.w + 'px';
+      container.style.height = res.h + 'px';
+
+      // Dispatch to specific style builder
+      let html = '';
+      switch (style.id) {
+        case 'editorial-chic': html = renderEditorialChic(data); break;
+        case 'pixel-game': html = renderPixelGame(data); break;
+        case 'cute-diary': html = renderCuteDiary(data); break;
+        case 'magazine-feature': html = renderMagazineFeature(data); break;
+        case 'minimal-grid': html = renderMinimalGrid(data); break;
+        case 'cyber-queue': html = renderCyberQueue(data); break;
+        case 'bullet-journal': html = renderBulletJournal(data); break;
+        case 'neo-brutalist': html = renderNeoBrutalist(data); break;
+        case 'terminal-cli': html = renderTerminalCli(data); break;
+        case 'y2k-desktop': html = renderY2KDesktop(data); break;
+        case 'call-sheet': html = renderCallSheet(data); break;
+        case 'classified-ads': html = renderClassifiedAds(data); break;
+        case 'thermal-receipt': html = renderThermalReceipt(data); break;
+        case 'sticky-notes': html = renderStickyNotes(data); break;
+        case 'album-cards': html = renderAlbumCards(data); break;
+        case 'bookshelf': html = renderBookshelf(data); break;
+        default: html = renderEditorialChic(data);
+      }
+
+      container.innerHTML = html;
+      autoScalePoster();
+    }
+
+    /* -------------------------------------------------------------
+       16 SPECIFIC STYLE GENERATORS (Each supports Variant A & B, 
+       Density 3/20/60, and 16:9, 4:5, 9:16 aspect ratios)
+       ------------------------------------------------------------- */
+
+    // 1. 雅致年度盘点清单
+    function renderEditorialChic(data) {
+      const isB = currentVariant === 'B';
+      const isDense = currentDensity === 60;
+      const isSparse = currentDensity === 3;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-2') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full bg-[#FAF8F5] text-[#22211F] p-12 sm:p-16 flex flex-col justify-between font-serif-sc relative select-none">
+          <!-- Outer Double Border Line -->
+          <div class="absolute inset-5 border border-[#8C827A]/30 pointer-events-none"></div>
+          <div class="absolute inset-7 border border-[#8C827A]/15 pointer-events-none"></div>
+
+          <!-- Header -->
+          <div class="relative z-10 border-b border-[#22211F]/20 pb-6 mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div class="text-[12px] tracking-[0.35em] text-[#8C827A] uppercase font-cinzel mb-1">ANNUAL RETROSPECTIVE · VOL. ${data.year}</div>
+              <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#1F1E1B]">${data.title}</h1>
+              <p class="text-xs text-[#7A746E] mt-1.5 font-light tracking-wide">${isB ? '附录卷贰 · 深度心绪与生活步履刻印' : '附录册页 · 岁月无声，履痕有信'}</p>
+            </div>
+            <div class="text-right flex items-center gap-6">
+              <div class="text-right">
+                <span class="text-[10px] tracking-widest text-[#8C827A] uppercase block">COMPLETION RATE</span>
+                <span class="text-2xl font-cinzel font-bold text-[#9E3D2A]">${data.completed} <span class="text-sm font-normal text-[#666]">/ ${data.total}</span></span>
+              </div>
+              <div class="w-14 h-14 rounded-full border border-[#9E3D2A]/40 flex flex-col items-center justify-center text-[#9E3D2A]">
+                <span class="text-[11px] font-cinzel font-bold">${data.percent}%</span>
+                <span class="text-[8px] scale-90">RECORD</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Body Grid -->
+          <div class="relative z-10 flex-1 grid ${cols} gap-x-12 gap-y-6 overflow-hidden content-start">
+            ${Object.entries(data.groups).map(([grp, items]) => `
+              <div class="flex flex-col">
+                <div class="flex items-center gap-2 border-b border-[#9E3D2A]/30 pb-1.5 mb-3">
+                  <span class="w-1.5 h-1.5 bg-[#9E3D2A] rotate-45"></span>
+                  <h3 class="text-sm font-bold tracking-widest text-[#2A2825] uppercase">${grp}</h3>
+                  <span class="text-[10px] text-[#8C827A] ml-auto font-cinzel">(${items.filter(i=>i.completed).length}/${items.length})</span>
+                </div>
+                <div class="space-y-${isDense ? '2' : (isSparse ? '6' : '3.5')}">
+                  ${items.map(item => `
+                    <div class="group flex items-start gap-2.5 ${item.completed ? 'opacity-85' : 'opacity-100'}">
+                      <div class="mt-0.5 w-4 h-4 rounded-sm border ${item.completed ? 'border-[#9E3D2A] bg-[#9E3D2A]/10 text-[#9E3D2A]' : 'border-[#8C827A]/50 text-transparent'} flex items-center justify-center shrink-0">
+                        <i class="ph ph-check text-[11px] font-bold"></i>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-[13px] sm:text-[14px] leading-snug font-medium text-[#22211F] ${item.completed ? 'line-through decoration-[#9E3D2A]/60 text-[#555]' : ''}">
+                          ${item.title}
+                          ${item.completed ? '<span class="inline-block ml-1 text-[10px] text-[#9E3D2A] font-cinzel tracking-wider">[DONE]</span>' : ''}
+                        </div>
+                        ${item.note && !isDense ? `
+                          <div class="text-[11px] text-[#78726A] mt-0.5 leading-relaxed font-light pl-2 border-l border-[#8C827A]/25">
+                            ${item.note}
+                          </div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Elegant Footer Footnote -->
+          <div class="relative z-10 pt-4 mt-6 border-t border-[#22211F]/15 flex items-center justify-between text-[10px] text-[#8C827A] tracking-wider font-cinzel">
+            <div>FOLIO NO. ${data.year}-C // CURATED EDITORIAL CHIC</div>
+            <div>"EVERY CHECKMARK IS A QUIET VICTORY OF LIFE"</div>
+            <div>VERIFIED ARCHIVE</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. 像素游戏任务日志
+    function renderPixelGame(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-2') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full bg-[#111625] text-[#D0E2FF] p-10 sm:p-14 flex flex-col justify-between font-pixel select-none relative overflow-hidden">
+          <!-- Pixel Grid Deco -->
+          <div class="absolute inset-0 bg-[radial-gradient(#1f2942_1.5px,transparent_1.5px)] [background-size:16px_16px] pointer-events-none opacity-40"></div>
+
+          <!-- Pixel Top Bar -->
+          <div class="relative z-10 bg-[#1B2238] border-2 border-[#384970] p-4 mb-6 shadow-[4px_4px_0px_#000]">
+            <div class="flex items-center justify-between border-b border-[#384970] pb-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 bg-[#FF4565] inline-block animate-ping"></span>
+                <span class="text-xs text-[#FDBA74] tracking-widest">QUEST LOG // YEAR ${data.year}</span>
+              </div>
+              <div class="text-xs text-[#38BDF8]">STAGE: ${data.year} BOSS CLEARING</div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-[#FDE047] tracking-wider">${data.title}</h1>
+                <p class="text-xs text-[#94A3B8] mt-1">LV. ${data.completed} / ${data.total} EXP GAINED (CLEAR RATE: ${data.percent}%)</p>
+              </div>
+              <!-- 8-Bit Health Bar -->
+              <div class="w-56 bg-[#0B0F19] p-1 border-2 border-[#384970]">
+                <div class="h-4 bg-gradient-to-r from-emerald-500 to-lime-400" style="width: ${data.percent}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quests Grid -->
+          <div class="relative z-10 flex-1 grid ${cols} gap-5 overflow-hidden content-start">
+            ${Object.entries(data.groups).map(([grp, items], gIdx) => `
+              <div class="bg-[#161D30] border-2 border-[#2C3854] p-3.5 shadow-[3px_3px_0px_#000] flex flex-col">
+                <div class="bg-[#242F4B] text-[#FDE047] px-2 py-1 text-xs font-bold mb-2 flex items-center justify-between border-l-4 border-[#38BDF8]">
+                  <span>WORLD 0${gIdx+1}: ${grp}</span>
+                  <span class="text-[10px] text-[#A5B4FC]">${items.filter(i=>i.completed).length}/${items.length} CLEAR</span>
+                </div>
+                <div class="space-y-${isDense ? '1.5' : '3'} flex-1">
+                  ${items.map(item => `
+                    <div class="flex items-start gap-2 p-1.5 rounded ${item.completed ? 'bg-[#101524] text-[#64748B]' : 'bg-[#1E263D] text-[#E2E8F0] border border-[#2E3B5C]'}">
+                      <div class="w-4 h-4 mt-0.5 border ${item.completed ? 'border-emerald-500 bg-emerald-500/20 text-emerald-400' : 'border-[#475569] text-transparent'} flex items-center justify-center shrink-0">
+                        ✓
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-xs sm:text-[13px] ${item.completed ? 'line-through text-[#64748B]' : 'text-white font-medium'}">
+                          ${item.title}
+                        </div>
+                        ${item.note && !isDense ? `
+                          <div class="text-[10px] text-[#94A3B8] mt-0.5 opacity-80">> ${item.note}</div>
+                        ` : ''}
+                      </div>
+                      ${item.completed ? '<span class="text-[9px] text-[#4ADE80] font-mono px-1 bg-[#064E3B] shrink-0">+100XP</span>' : '<span class="text-[9px] text-[#F43F5E] font-mono px-1 bg-[#4C0519] shrink-0">TODO</span>'}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Bottom Footer -->
+          <div class="relative z-10 mt-4 pt-2 border-t-2 border-[#2C3854] flex justify-between text-[11px] text-[#64748B]">
+            <span>PRESS [START] TO RESUME 2026 ROADMAP</span>
+            <span>STATUS: SAVED (BATTERY OK)</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 3. 可爱手账式打卡墙
+    function renderCuteDiary(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-2') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full bg-[#FFF9F2] text-[#4A3B32] p-10 sm:p-14 flex flex-col justify-between font-handwrite select-none relative overflow-hidden">
+          <!-- Pastel Dot Grid Background -->
+          <div class="absolute inset-0 bg-[radial-gradient(#F3D5C3_1.5px,transparent_1.5px)] [background-size:20px_20px] pointer-events-none opacity-60"></div>
+          
+          <!-- Cute Stickers / Washi tape in corners -->
+          <div class="absolute -top-3 left-16 w-32 h-8 bg-[#FED7AA]/80 -rotate-3 border-dashed border border-[#FDBA74] shadow-sm"></div>
+          <div class="absolute -top-3 right-20 w-28 h-8 bg-[#FBCFE8]/80 rotate-2 border-dashed border border-[#F472B6] shadow-sm"></div>
+
+          <!-- Header -->
+          <div class="relative z-10 bg-white/90 rounded-3xl p-5 border-2 border-[#FBD38D] shadow-[0_8px_20px_rgba(251,211,141,0.25)] mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-[#FEF3C7] border-2 border-[#F59E0B] flex items-center justify-center text-3xl shadow-inner">
+                ✨
+              </div>
+              <div>
+                <div class="inline-block bg-[#FEE2E2] text-[#EF4444] px-2.5 py-0.5 rounded-full text-xs font-bold mb-1">
+                  💖 ${data.year} 我的闪亮手账打卡
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-[#78350F]">${data.title}</h1>
+              </div>
+            </div>
+            
+            <!-- Cute Star Progress Tag -->
+            <div class="flex items-center gap-3 bg-[#EFF6FF] px-4 py-2.5 rounded-2xl border-2 border-[#93C5FD]">
+              <span class="text-2xl">🌟</span>
+              <div>
+                <div class="text-[11px] text-[#3B82F6] font-sans font-semibold">年度完成小星星</div>
+                <div class="text-xl font-bold text-[#1D4ED8]">${data.completed} / ${data.total} 个愿望达成！</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Task Cards Grid -->
+          <div class="relative z-10 flex-1 grid ${cols} gap-5 overflow-hidden content-start">
+            ${Object.entries(data.groups).map(([grp, items]) => `
+              <div class="bg-white/80 rounded-2xl p-4 border-2 border-[#FED7AA] shadow-[0_4px_12px_rgba(254,215,170,0.3)] flex flex-col">
+                <div class="flex items-center justify-between border-b-2 border-dashed border-[#FDBA74]/60 pb-2 mb-3">
+                  <span class="text-base font-bold text-[#9A3412] flex items-center gap-1.5">
+                    <span>🎀</span> ${grp}
+                  </span>
+                  <span class="text-xs bg-[#FFEDD5] text-[#C2410C] px-2 py-0.5 rounded-full">${items.filter(i=>i.completed).length}/${items.length}</span>
+                </div>
+                <div class="space-y-${isDense ? '1.5' : '3'} flex-1">
+                  ${items.map(item => `
+                    <div class="p-2 rounded-xl border ${item.completed ? 'bg-[#F0FDF4] border-[#86EFAC]' : 'bg-[#FFFBEB] border-[#FDE68A]'} flex items-start gap-2.5">
+                      <div class="w-5 h-5 rounded-full ${item.completed ? 'bg-[#22C55E] text-white' : 'bg-white border-2 border-[#F59E0B] text-transparent'} flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-sm">
+                        ★
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-sm font-bold ${item.completed ? 'line-through text-[#15803D]' : 'text-[#78350F]'}">
+                          ${item.title}
+                          ${item.completed ? ' <span class="text-xs">🎉</span>' : ''}
+                        </div>
+                        ${item.note && !isDense ? `
+                          <div class="text-xs text-[#92400E]/80 mt-0.5 font-sans">${item.note}</div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Cute Signature -->
+          <div class="relative z-10 mt-4 text-center text-xs text-[#A8A29E] flex items-center justify-center gap-2">
+            <span>✿</span> 每一件做成的小事，都是平凡生活里闪闪发光的大奇迹 <span>✿</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 4. 杂志“这一年我完成了什么”专题
+    function renderMagazineFeature(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-3') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full bg-[#18181B] text-[#FAFAFA] p-12 sm:p-16 flex flex-col justify-between select-none relative overflow-hidden">
+          <!-- Red Accent Header bar -->
+          <div class="w-full h-2 bg-[#E11D48] mb-6"></div>
+
+          <!-- Magazine Hero Top -->
+          <div class="flex flex-wrap items-end justify-between border-b border-zinc-700 pb-6 mb-6 gap-6">
+            <div>
+              <div class="flex items-center gap-3 text-xs tracking-widest text-[#E11D48] font-bold uppercase mb-2">
+                <span>SPECIAL ISSUE / 04</span>
+                <span>•</span>
+                <span>ANNUAL DISPATCH</span>
+                <span>•</span>
+                <span>DEC ${data.year}</span>
+              </div>
+              <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white font-serif-sc">
+                ${data.title}
+              </h1>
+              <p class="text-sm text-zinc-400 mt-2 max-w-xl font-light italic">
+                “凡是过往，皆为序章。在时间的流动中，我们以完成度定义属于自我的这一年。”
+              </p>
+            </div>
+            
+            <!-- Pull Quote Box -->
+            <div class="bg-zinc-900 border-l-4 border-[#E11D48] p-4 max-w-xs shrink-0">
+              <div class="text-3xl font-black text-white font-cinzel">${data.completed} <span class="text-base font-normal text-zinc-500">OF</span> ${data.total}</div>
+              <div class="text-xs text-zinc-400 mt-1 uppercase tracking-wider">ANNUAL PASSING SCORE: ${data.percent}%</div>
+            </div>
+          </div>
+
+          <!-- Multi-column Layout -->
+          <div class="flex-1 grid ${cols} gap-8 overflow-hidden content-start">
+            ${Object.entries(data.groups).map(([grp, items], idx) => `
+              <div class="border-t border-zinc-700/80 pt-3 flex flex-col">
+                <div class="flex items-baseline justify-between mb-3">
+                  <h3 class="text-xs font-mono font-bold tracking-widest text-[#E11D48] uppercase">PART 0${idx+1} // ${grp}</h3>
+                  <span class="text-[11px] text-zinc-500 font-mono">${items.filter(i=>i.completed).length}/${items.length}</span>
+                </div>
+                <div class="space-y-${isDense ? '2' : '4'} flex-1">
+                  ${items.map(item => `
+                    <div class="group border-b border-zinc-800/80 pb-2">
+                      <div class="flex items-baseline gap-2">
+                        <span class="text-xs font-mono font-bold ${item.completed ? 'text-[#E11D48]' : 'text-zinc-600'}">
+                          ${item.completed ? '■' : '□'}
+                        </span>
+                        <div class="text-sm font-semibold leading-snug ${item.completed ? 'text-zinc-200' : 'text-zinc-400'}">
+                          ${item.title}
+                        </div>
+                      </div>
+                      ${item.note && !isDense ? `
+                        <div class="text-xs text-zinc-400 mt-1 pl-4 font-light leading-relaxed">
+                          ${item.note}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Magazine Bottom Spine -->
+          <div class="pt-6 mt-6 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-400 font-mono">
+            <span>MAGAZINE RETROSPECTIVE EDITION · PAGE 48-49</span>
+            <span>PRINTED IN BEIJING · ALL RIGHTS RESERVED ${data.year}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 5. 极简极细线表格
+    function renderMinimalGrid(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-2') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full bg-[#FFFFFF] text-[#111827] p-12 sm:p-16 flex flex-col justify-between select-none relative font-sans">
+          <!-- Minimal Top Header -->
+          <div class="flex items-end justify-between border-b border-black pb-4 mb-6">
+            <div>
+              <span class="text-[11px] tracking-widest text-[#0D9488] font-mono font-semibold uppercase block mb-1">
+                MINIMAL CHECK SHEET · ${data.year}
+              </span>
+              <h1 class="text-3xl sm:text-4xl font-light tracking-tight text-black">${data.title}</h1>
+            </div>
+            <div class="text-right font-mono">
+              <span class="text-xs text-gray-400 uppercase tracking-widest block">PROGRESS</span>
+              <span class="text-2xl font-semibold text-[#0D9488]">${data.completed} / ${data.total}</span>
+            </div>
+          </div>
+
+          <!-- Clean Table Lines -->
+          <div class="flex-1 grid ${cols} gap-x-10 gap-y-6 overflow-hidden content-start">
+            ${Object.entries(data.groups).map(([grp, items]) => `
+              <div class="flex flex-col">
+                <div class="border-b border-black py-1 mb-2 flex items-center justify-between">
+                  <span class="text-xs font-bold tracking-wider uppercase">${grp}</span>
+                  <span class="text-[11px] font-mono text-gray-500">${items.filter(i=>i.completed).length}/${items.length}</span>
+                </div>
+                <div class="divide-y divide-gray-100">
+                  ${items.map(item => `
+                    <div class="py-1.5 flex items-start gap-2.5">
+                      <div class="w-3.5 h-3.5 mt-0.5 rounded-none border ${item.completed ? 'border-[#0D9488] bg-[#0D9488] text-white' : 'border-gray-300'} flex items-center justify-center text-[10px] shrink-0">
+                        ${item.completed ? '✓' : ''}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-[13px] leading-snug ${item.completed ? 'text-gray-900 font-medium' : 'text-gray-500'}">
+                          ${item.title}
+                        </div>
+                        ${item.note && !isDense ? `
+                          <div class="text-[11px] text-gray-400 mt-0.5">${item.note}</div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Subtle Footer Line -->
+          <div class="pt-4 border-t border-gray-200 flex items-center justify-between text-[11px] font-mono text-gray-400">
+            <span>FORM REF: DS-2026 // MINIMAL LINEAR MATRIX</span>
+            <span>NO CARDS · NO NOISE · PURE TYPOGRAPHY</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 6. 赛博系统任务队列
+    function renderCyberQueue(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-2') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full bg-[#050811] text-[#00FFCC] p-10 sm:p-14 flex flex-col justify-between font-mono-code select-none relative overflow-hidden cyber-grid">
+          <!-- Cyber Top Hud -->
+          <div class="relative z-10 border border-[#00FFCC]/40 bg-[#06101E]/90 p-4 mb-6 shadow-[0_0_20px_rgba(0,255,204,0.15)] flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 text-xs text-[#FF0055] tracking-widest uppercase mb-1">
+                <span class="w-2 h-2 bg-[#FF0055] rounded-full animate-ping"></span>
+                SYSTEM TASK RUNTIME // DAEMON: ${data.year}
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-wider text-white">${data.title}</h1>
+              <div class="text-[11px] text-[#00FFCC]/70 mt-1">PID 2026.04 // KERNEL RUNNING NORMAL</div>
+            </div>
+            
+            <div class="flex items-center gap-4 bg-[#0A1829] px-4 py-2 border border-[#00FFCC]/30">
+              <div>
+                <div class="text-[10px] text-slate-400">QUEUE STATUS</div>
+                <div class="text-xl font-bold text-[#FF0055]">${data.completed} <span class="text-xs text-white">EXECUTED</span> / ${data.total}</div>
+              </div>
+              <div class="w-12 h-12 rounded border border-[#00FFCC] flex items-center justify-center text-sm font-bold text-white shadow-[0_0_10px_#00FFCC]">
+                ${data.percent}%
+              </div>
+            </div>
+          </div>
+
+          <!-- Queue Streams Grid -->
+          <div class="relative z-10 flex-1 grid ${cols} gap-5 overflow-hidden content-start">
+            ${Object.entries(data.groups).map(([grp, items]) => `
+              <div class="bg-[#060D1A]/80 border border-[#00FFCC]/30 p-3 shadow-inner flex flex-col">
+                <div class="text-xs font-bold text-[#FF0055] pb-1.5 mb-2 border-b border-[#00FFCC]/20 flex justify-between">
+                  <span>>> NODE: [${grp}]</span>
+                  <span class="text-[#00FFCC]">${items.filter(i=>i.completed).length}/${items.length}</span>
+                </div>
+                <div class="space-y-${isDense ? '1.5' : '3'} flex-1">
+                  ${items.map(item => `
+                    <div class="p-1.5 border border-[#00FFCC]/15 rounded bg-[#030712]/70 flex items-start gap-2 ${item.completed ? 'opacity-70' : 'opacity-100'}">
+                      <span class="text-xs font-bold mt-0.5 ${item.completed ? 'text-[#00FFCC]' : 'text-slate-600'}">
+                        ${item.completed ? '[DONE]' : '[WAIT]'}
+                      </span>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-xs sm:text-[13px] ${item.completed ? 'line-through text-slate-400' : 'text-white font-medium'}">
+                          ${item.title}
+                        </div>
+                        ${item.note && !isDense ? `
+                          <div class="text-[10px] text-[#00FFCC]/60 mt-0.5">> log: ${item.note}</div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Cyber Scan Footer -->
+          <div class="relative z-10 mt-4 pt-2 border-t border-[#00FFCC]/30 flex justify-between text-[11px] text-[#00FFCC]/60">
+            <span>SOCKET://2026.ANNUAL.CHECKLIST:8080 CONNECTED</span>
+            <span>ENCRYPTED VIA SHA-256</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 7. 手账 bullet journal 跨页
+    function renderBulletJournal(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-2') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full paper-texture text-[#2D2A26] p-10 sm:p-14 flex flex-col justify-between font-serif-sc select-none relative overflow-hidden">
+          <!-- Bujo Spine in center for 16:9 -->
+          <div class="absolute inset-y-0 left-1/2 w-8 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#E2DAC8]/50 to-transparent pointer-events-none hidden md:block"></div>
+
+          <!-- Washi Tapes -->
+          <div class="absolute -top-2 left-24 w-36 h-7 bg-[#E8B4B8]/70 rotate-1 shadow-sm border-t border-b border-[#D49B9F]"></div>
+          <div class="absolute -top-2 right-28 w-32 h-7 bg-[#A2B9BC]/70 -rotate-2 shadow-sm border-t border-b border-[#8CA5A8]"></div>
+
+          <!-- Bujo Header -->
+          <div class="relative z-10 border-b-2 border-dashed border-[#8C827A]/40 pb-4 mb-6 flex flex-wrap items-baseline justify-between gap-4">
+            <div>
+              <span class="font-cinzel text-xs tracking-widest text-[#8C827A] uppercase">BULLET JOURNAL SPREAD // ${data.year}</span>
+              <h1 class="text-3xl sm:text-4xl font-bold text-[#1F1E1B] font-xiaowei tracking-wider">${data.title}</h1>
+              <p class="text-xs text-[#7A746E] mt-1 font-sans">“日日是好日，每一处笔迹都是与生活交手的证据。”</p>
+            </div>
+            
+            <div class="flex items-center gap-3 bg-[#EFE9DC] px-4 py-2 rounded-xl border border-[#D5CCB8] shadow-sm">
+              <span class="text-sm font-bold text-[#9E3D2A]">KEY: • 待办 | × 完成</span>
+              <span class="text-xs font-mono font-bold text-[#2A2825] ml-2">(${data.completed}/${data.total})</span>
+            </div>
+          </div>
+
+          <!-- Bujo Task Lists -->
+          <div class="relative z-10 flex-1 grid ${cols} gap-x-12 gap-y-6 overflow-hidden content-start">
+            ${Object.entries(data.groups).map(([grp, items]) => `
+              <div class="flex flex-col">
+                <div class="flex items-center gap-2 mb-2 pb-1 border-b border-[#2D2A26]/20">
+                  <span class="text-xs font-bold tracking-widest text-[#9E3D2A] uppercase font-sans">◆ ${grp}</span>
+                  <span class="text-[10px] text-[#8C827A] ml-auto font-mono">${items.filter(i=>i.completed).length}/${items.length}</span>
+                </div>
+                <div class="space-y-${isDense ? '1.5' : '3'} flex-1">
+                  ${items.map(item => `
+                    <div class="flex items-start gap-2.5">
+                      <span class="font-mono font-bold text-sm shrink-0 ${item.completed ? 'text-[#9E3D2A]' : 'text-[#8C827A]'}">
+                        ${item.completed ? '×' : '•'}
+                      </span>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-[13px] sm:text-sm font-medium ${item.completed ? 'line-through decoration-[#9E3D2A] text-[#666]' : 'text-[#2D2A26]'}">
+                          ${item.title}
+                        </div>
+                        ${item.note && !isDense ? `
+                          <div class="text-[11px] text-[#7A746E] font-sans mt-0.5 leading-snug">${item.note}</div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Bottom Margin Notes -->
+          <div class="relative z-10 pt-4 border-t border-[#8C827A]/30 flex justify-between text-xs text-[#8C827A] font-serif-sc">
+            <span>记录于四季轮转之间</span>
+            <span>BUJO VER. 2026 // HANDCRAFTED LOG</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 8. 新粗野抗议海报式清单
+    function renderNeoBrutalist(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-2') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full bg-[#FFE600] text-black p-10 sm:p-14 flex flex-col justify-between font-sans select-none relative border-[12px] border-black">
+          <!-- Brutalist Header -->
+          <div class="bg-black text-white p-5 border-4 border-black shadow-[8px_8px_0px_#000] mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-mono font-bold tracking-widest text-[#FFE600] uppercase">MANIFESTO CHECKLIST // ${data.year}</div>
+              <h1 class="text-3xl sm:text-5xl font-black tracking-tighter uppercase text-white">${data.title}</h1>
+            </div>
+            
+            <div class="bg-[#FFE600] text-black px-5 py-2.5 border-4 border-black font-mono font-black text-2xl rotate-2 shadow-[4px_4px_0px_#fff]">
+              DONE ${data.completed} / ${data.total}
+            </div>
+          </div>
+
+          <!-- Bold Task Grid -->
+          <div class="flex-1 grid ${cols} gap-5 overflow-hidden content-start">
+            ${Object.entries(data.groups).map(([grp, items]) => `
+              <div class="bg-white border-4 border-black p-3.5 shadow-[6px_6px_0px_#000] flex flex-col">
+                <div class="bg-black text-white px-2 py-1 text-xs font-black uppercase tracking-wider mb-2 flex justify-between">
+                  <span>${grp}</span>
+                  <span class="text-[#FFE600]">${items.filter(i=>i.completed).length}/${items.length}</span>
+                </div>
+                <div class="space-y-${isDense ? '1.5' : '3'} flex-1">
+                  ${items.map(item => `
+                    <div class="p-1.5 border-2 border-black flex items-start gap-2 ${item.completed ? 'bg-[#A3E635]' : 'bg-white'}">
+                      <div class="w-4 h-4 mt-0.5 border-2 border-black bg-white flex items-center justify-center font-bold text-xs shrink-0">
+                        ${item.completed ? 'X' : ''}
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-xs sm:text-[13px] font-black uppercase leading-tight ${item.completed ? 'line-through text-black' : 'text-black'}">
+                          ${item.title}
+                        </div>
+                        ${item.note && !isDense ? `
+                          <div class="text-[10px] font-mono text-black mt-0.5 font-bold">${item.note}</div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Bottom Warning Bar -->
+          <div class="mt-4 bg-black text-[#FFE600] p-2 font-mono font-bold text-xs flex justify-between tracking-wider uppercase">
+            <span>NO EXCUSES · ONLY EXECUTION · 2026</span>
+            <span>SCORE: ${data.percent}% COMPLETED</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 9. 终端 todo --year 2026 输出
+    function renderTerminalCli(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-2') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full bg-[#0D1117] text-[#C9D1D9] p-10 sm:p-14 flex flex-col justify-between font-mono-code select-none relative border border-[#30363D]">
+          <!-- Terminal Titlebar -->
+          <div class="bg-[#161B22] border-b border-[#30363D] p-3 -mx-10 -mt-10 sm:-mx-14 sm:-mt-14 mb-6 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-[#FF5F56] inline-block"></span>
+              <span class="w-3 h-3 rounded-full bg-[#FFBD2E] inline-block"></span>
+              <span class="w-3 h-3 rounded-full bg-[#27C93F] inline-block"></span>
+              <span class="text-xs text-[#8B949E] ml-2">bash - usr@macbook: ~/todo --year ${data.year}</span>
+            </div>
+            <span class="text-xs text-[#58A6FF] font-bold">STATUS: OK (exit code 0)</span>
+          </div>
+
+          <!-- CLI Prompt and Output -->
+          <div class="mb-4">
+            <div class="text-xs text-[#8B949E] mb-1">$ todo list --target annual-review --year ${data.year}</div>
+            <h1 class="text-xl sm:text-2xl font-bold text-[#58A6FF]">${data.title}</h1>
+            <div class="text-xs text-[#8B949E] mt-1">Found ${data.total} tasks (${data.completed} completed, ${data.total - data.completed} pending) - [Progress: ${data.percent}%]</div>
+          </div>
+
+          <!-- Terminal Items Stream -->
+          <div class="flex-1 grid ${cols} gap-x-8 gap-y-4 overflow-hidden content-start">
+            ${Object.entries(data.groups).map(([grp, items]) => `
+              <div class="border border-[#30363D] bg-[#0D1117]/60 p-3 rounded">
+                <div class="text-xs font-bold text-[#FFA657] border-b border-[#30363D] pb-1 mb-2">
+                  // Group: ${grp} [${items.filter(i=>i.completed).length}/${items.length}]
+                </div>
+                <div class="space-y-${isDense ? '1' : '2'}">
+                  ${items.map(item => `
+                    <div class="text-xs flex items-start gap-2">
+                      <span class="${item.completed ? 'text-[#3FB950] font-bold' : 'text-[#8B949E]'}">[${item.completed ? 'x' : ' '}]</span>
+                      <div class="flex-1 min-w-0">
+                        <span class="${item.completed ? 'line-through text-[#8B949E]' : 'text-[#C9D1D9]'}">${item.title}</span>
+                        ${item.note && !isDense ? `
+                          <div class="text-[10px] text-[#7EE787] opacity-80 pl-2"># ${item.note}</div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Terminal Prompt Footer -->
+          <div class="mt-4 pt-3 border-t border-[#30363D] flex items-center justify-between text-xs text-[#8B949E]">
+            <div class="flex items-center gap-1">
+              <span>usr@retro:~$</span>
+              <span class="w-2 h-4 bg-[#58A6FF] inline-block animate-pulse"></span>
+            </div>
+            <span>2026 RUNTIME COMPLETED</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 10. Y2K千禧桌面待办窗口
+    function renderY2KDesktop(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-2') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full bg-[#008080] p-8 sm:p-12 flex flex-col justify-between font-sans select-none relative overflow-hidden">
+          <!-- Win98 Window Box -->
+          <div class="w-full h-full bg-[#C0C0C0] border-t-2 border-l-2 border-white border-b-2 border-r-2 border-black shadow-[4px_4px_0px_#000] p-2 flex flex-col">
+            
+            <!-- Window Title Bar -->
+            <div class="bg-gradient-to-r from-[#000080] to-[#1084D0] text-white px-2 py-1 flex items-center justify-between font-bold text-xs mb-2">
+              <div class="flex items-center gap-1.5">
+                <i class="ph ph-notepad text-yellow-300"></i>
+                <span>${data.title} - [Year ${data.year} Checklist.exe]</span>
+              </div>
+              <div class="flex items-center gap-1 text-black text-[10px]">
+                <button class="w-4 h-4 bg-[#C0C0C0] border border-white border-b-black border-r-black font-bold flex items-center justify-center">_</button>
+                <button class="w-4 h-4 bg-[#C0C0C0] border border-white border-b-black border-r-black font-bold flex items-center justify-center">□</button>
+                <button class="w-4 h-4 bg-[#C0C0C0] border border-white border-b-black border-r-black font-bold flex items-center justify-center">×</button>
+              </div>
+            </div>
+
+            <!-- Toolbar Menu -->
+            <div class="flex items-center gap-4 text-xs text-black border-b border-[#808080] pb-1 px-1 mb-3">
+              <span class="underline">F</span>ile
+              <span class="underline">E</span>dit
+              <span class="underline">V</span>iew
+              <span class="underline">H</span>elp
+              <span class="ml-auto font-mono text-blue-900 font-bold">Progress: ${data.completed}/${data.total} (${data.percent}%)</span>
+            </div>
+
+            <!-- Inner White Workspace -->
+            <div class="flex-1 bg-white border-2 border-t-black border-l-black border-b-white border-r-white p-4 overflow-hidden grid ${cols} gap-4 content-start">
+              ${Object.entries(data.groups).map(([grp, items]) => `
+                <div class="border border-gray-300 p-2.5 bg-gray-50 flex flex-col">
+                  <div class="text-xs font-bold text-blue-800 pb-1 mb-2 border-b border-blue-200 flex justify-between">
+                    <span>📁 ${grp}</span>
+                    <span class="text-gray-500 font-mono">${items.filter(i=>i.completed).length}/${items.length}</span>
+                  </div>
+                  <div class="space-y-${isDense ? '1.5' : '2.5'} flex-1">
+                    ${items.map(item => `
+                      <div class="flex items-start gap-2 text-xs">
+                        <input type="checkbox" ${item.completed ? 'checked' : ''} class="mt-0.5 accent-blue-700 pointer-events-none" />
+                        <div class="flex-1 min-w-0">
+                          <div class="${item.completed ? 'line-through text-gray-500' : 'text-black font-medium'}">${item.title}</div>
+                          ${item.note && !isDense ? `
+                            <div class="text-[11px] text-gray-400">${item.note}</div>
+                          ` : ''}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Statusbar at bottom -->
+            <div class="mt-2 pt-1 border-t border-[#808080] flex items-center justify-between text-[11px] text-gray-700 font-mono px-1">
+              <span>Ready</span>
+              <span>100% Y2K COMPATIBLE</span>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    // 11. 电影拍摄日程 / Call Sheet
+    function renderCallSheet(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-2') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full bg-[#F4F4F6] text-[#1A1A1A] p-10 sm:p-14 flex flex-col justify-between font-mono-code select-none relative border-4 border-black">
+          <!-- Call Sheet Header -->
+          <div class="border-b-4 border-black pb-4 mb-4 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-bold tracking-widest text-red-600 uppercase">OFFICIAL PRODUCTION CALL SHEET</div>
+              <h1 class="text-2xl sm:text-4xl font-black uppercase text-black">${data.title}</h1>
+              <div class="text-xs text-gray-600 mt-1">SHOOT DATE: ANNUAL DAY 365 // WRAP STATUS: ${data.percent}%</div>
+            </div>
+            
+            <div class="border-2 border-black p-2 text-right bg-white">
+              <div class="text-[10px] font-bold text-gray-500 uppercase">SCENES COMPLETED</div>
+              <div class="text-2xl font-black text-black">${data.completed} / ${data.total}</div>
+            </div>
+          </div>
+
+          <!-- Scenes Grid -->
+          <div class="flex-1 grid ${cols} gap-4 overflow-hidden content-start">
+            ${Object.entries(data.groups).map(([grp, items], gIdx) => `
+              <div class="border-2 border-black bg-white p-3 flex flex-col">
+                <div class="bg-black text-white px-2 py-1 text-xs font-bold uppercase mb-2 flex justify-between">
+                  <span>DAY 0${gIdx+1}: ${grp}</span>
+                  <span class="text-amber-300 font-mono">${items.filter(i=>i.completed).length}/${items.length} WRAPPED</span>
+                </div>
+                <div class="space-y-${isDense ? '1.5' : '2.5'} flex-1">
+                  ${items.map(item => `
+                    <div class="text-xs border-b border-gray-200 pb-1 flex items-start gap-2">
+                      <span class="font-bold ${item.completed ? 'text-green-600' : 'text-gray-400'}">[${item.completed ? 'SLATE' : 'HOLD'}]</span>
+                      <div class="flex-1 min-w-0">
+                        <div class="font-semibold ${item.completed ? 'line-through text-gray-500' : 'text-black'}">${item.title}</div>
+                        ${item.note && !isDense ? `
+                          <div class="text-[10px] text-gray-500">${item.note}</div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Call Sheet Footer -->
+          <div class="mt-4 pt-2 border-t-2 border-black flex justify-between text-xs text-gray-600">
+            <span>DIRECTOR & CREW CONFIDENTIAL</span>
+            <span>CALL TIME: 06:00 AM // ALL RIGHTS RESERVED</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 12. 报纸分类广告版
+    function renderClassifiedAds(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-3') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full newsprint text-[#1C1917] p-10 sm:p-14 flex flex-col justify-between font-serif-sc select-none relative border border-[#A8A29E]">
+          <!-- Newspaper Masthead -->
+          <div class="border-b-2 border-black pb-3 mb-4 text-center">
+            <div class="text-[10px] tracking-[0.3em] uppercase font-cinzel text-stone-600 mb-1">THE ANNUAL CHRONICLE · CLASSIFIED SECTION</div>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-black">${data.title}</h1>
+            <div class="border-t border-b border-stone-400 py-0.5 mt-2 flex justify-between text-[11px] font-cinzel text-stone-700">
+              <span>VOL. ${data.year} NO. 365</span>
+              <span>SPECIAL AUDIT: ${data.completed} ARCHIVED / ${data.total} TOTAL</span>
+              <span>PRICE: ONE YEAR OF TIME</span>
+            </div>
+          </div>
+
+          <!-- Classified Columns -->
+          <div class="flex-1 grid ${cols} gap-x-6 gap-y-4 overflow-hidden content-start">
+            ${Object.entries(data.groups).map(([grp, items]) => `
+              <div class="border border-stone-400 p-2 bg-[#F9F6EE] flex flex-col">
+                <div class="bg-black text-white text-center text-xs font-bold py-0.5 mb-2 tracking-widest uppercase">
+                  SECTION · ${grp}
+                </div>
+                <div class="space-y-${isDense ? '1.5' : '2.5'} flex-1">
+                  ${items.map(item => `
+                    <div class="text-xs border-b border-dashed border-stone-300 pb-1">
+                      <div class="flex items-start gap-1.5 font-medium ${item.completed ? 'line-through text-stone-500' : 'text-black'}">
+                        <span class="font-bold ${item.completed ? 'text-red-700' : 'text-stone-400'}">[√]</span>
+                        <span>${item.title}</span>
+                      </div>
+                      ${item.note && !isDense ? `
+                        <div class="text-[10px] text-stone-600 pl-4 italic">${item.note}</div>
+                      ` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Classified Disclaimer -->
+          <div class="mt-4 pt-2 border-t border-black text-center text-[10px] text-stone-600 font-cinzel">
+            CLASSIFIED ADS VERIFIED BY LIFE DISPATCH EDITORIAL BOARD // ${data.year}
+          </div>
+        </div>
+      `;
+    }
+
+    // 13. 热敏小票原生小票清单
+    function renderThermalReceipt(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-2') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full bg-[#E5E5E5] p-6 sm:p-10 flex items-center justify-center select-none font-mono-code relative">
+          <!-- Actual Receipt Paper Centered -->
+          <div class="w-full max-w-5xl h-full bg-[#FAF9F5] shadow-xl p-8 sm:p-12 flex flex-col justify-between text-black relative border-t-4 border-dashed border-gray-400">
+            
+            <!-- Receipt Header -->
+            <div class="text-center border-b-2 border-dashed border-black pb-4 mb-4">
+              <div class="text-xs tracking-widest font-bold uppercase mb-1">*** OFFICIAL STORE RECEIPT ***</div>
+              <h1 class="text-2xl sm:text-3xl font-black">${data.title}</h1>
+              <div class="text-xs text-gray-600 mt-1">DATE: 2026-12-31 // CASHIER: TIME // TERMINAL: #01</div>
+            </div>
+
+            <!-- Receipt Items Grid -->
+            <div class="flex-1 grid ${cols} gap-x-8 gap-y-4 overflow-hidden content-start">
+              ${Object.entries(data.groups).map(([grp, items]) => `
+                <div>
+                  <div class="font-bold text-xs uppercase border-b border-black pb-1 mb-2">>> DEPT: ${grp}</div>
+                  <div class="space-y-${isDense ? '1.5' : '2.5'}">
+                    ${items.map(item => `
+                      <div class="flex items-start justify-between gap-2 text-xs">
+                        <div class="flex-1 min-w-0">
+                          <div class="${item.completed ? 'line-through text-gray-500' : 'font-bold text-black'}">
+                            ${item.completed ? '[DONE] ' : '[    ] '}${item.title}
+                          </div>
+                          ${item.note && !isDense ? `
+                            <div class="text-[10px] text-gray-500 pl-4">* ${item.note}</div>
+                          ` : ''}
+                        </div>
+                        <span class="font-bold shrink-0 text-right">${item.completed ? '$1.00' : '$0.00'}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Receipt Summary -->
+            <div class="border-t-2 border-dashed border-black pt-4 mt-4 text-xs font-bold">
+              <div class="flex justify-between text-sm">
+                <span>SUBTOTAL (${data.total} ITEMS)</span>
+                <span>$${data.total}.00</span>
+              </div>
+              <div class="flex justify-between text-base text-red-600 mt-1">
+                <span>COMPLETED (${data.completed} ITEMS)</span>
+                <span>$${data.completed}.00 (${data.percent}%)</span>
+              </div>
+              <div class="text-center text-[10px] text-gray-500 mt-3 tracking-widest uppercase">
+                THANK YOU FOR SPENDING 365 DAYS WITH US! PLEASE COME AGAIN!
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    // 14. 待办便签原生便利贴
+    function renderStickyNotes(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-4' : 'grid-cols-2') : (isDense ? 'grid-cols-2' : 'grid-cols-1');
+
+      return `
+        <div class="w-full h-full bg-[#E2E8F0] p-6 sm:p-12 flex items-center justify-center select-none font-handwrite relative">
+          <!-- Giant Yellow Sticky Note -->
+          <div class="w-full max-w-5xl h-full sticky-paper p-8 sm:p-14 flex flex-col justify-between text-[#2D2A26] rounded-sm relative border-t-8 border-[#F5E663]">
+            
+            <!-- Pin Tape at top center -->
+            <div class="absolute -top-4 left-1/2 -translate-x-1/2 w-40 h-8 bg-white/70 shadow-sm border border-gray-300"></div>
+
+            <!-- Sticky Header -->
+            <div class="border-b-2 border-[#D97706]/40 pb-3 mb-4 flex items-center justify-between">
+              <div>
+                <span class="text-xs text-[#B45309] font-bold">📌 贴在冰箱上的年度便利贴</span>
+                <h1 class="text-3xl sm:text-4xl font-bold text-[#78350F]">${data.title}</h1>
+              </div>
+              <div class="text-xl font-bold text-[#B45309] font-sans">
+                ✓ ${data.completed} / ${data.total}
+              </div>
+            </div>
+
+            <!-- Sticky Tasks List -->
+            <div class="flex-1 grid ${cols} gap-x-8 gap-y-4 overflow-hidden content-start">
+              ${Object.entries(data.groups).map(([grp, items]) => `
+                <div>
+                  <div class="text-base font-bold text-[#B45309] border-b border-[#D97706]/30 pb-1 mb-2 flex justify-between">
+                    <span>${grp}</span>
+                    <span class="text-xs font-sans">${items.filter(i=>i.completed).length}/${items.length}</span>
+                  </div>
+                  <div class="space-y-${isDense ? '1.5' : '3'}">
+                    ${items.map(item => `
+                      <div class="flex items-start gap-2 text-sm sm:text-base">
+                        <span class="font-sans font-bold text-lg mt-[-2px] ${item.completed ? 'text-[#059669]' : 'text-gray-400'}">
+                          ${item.completed ? '☑' : '☐'}
+                        </span>
+                        <div class="flex-1 min-w-0">
+                          <div class="${item.completed ? 'line-through text-gray-500' : 'text-[#2D2A26] font-semibold'}">${item.title}</div>
+                          ${item.note && !isDense ? `
+                            <div class="text-xs text-[#92400E] font-sans">${item.note}</div>
+                          ` : ''}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Sticky Footer Signature -->
+            <div class="mt-4 pt-2 border-t border-[#D97706]/30 flex justify-between text-xs text-[#92400E] font-sans">
+              <span>撕下即生效 · 永不遗忘</span>
+              <span>STICKY NOTE EDITION · ${data.year}</span>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    // 15. 封面墙画廊任务卡
+    function renderAlbumCards(data) {
+      const isDense = currentDensity === 60;
+      const cols = currentRatio === '16:9' ? (isDense ? 'grid-cols-6' : 'grid-cols-4') : (isDense ? 'grid-cols-3' : 'grid-cols-2');
+
+      return `
+        <div class="w-full h-full bg-[#0F172A] text-white p-10 sm:p-14 flex flex-col justify-between font-sans select-none relative overflow-hidden">
+          <!-- Album Header -->
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-5">
+            <div>
+              <span class="text-xs font-mono text-indigo-400 tracking-widest uppercase">GALLERY ARCHIVE // CARDS</span>
+              <h1 class="text-2xl sm:text-3xl font-bold text-white">${data.title}</h1>
+            </div>
+            <div class="bg-indigo-600/30 border border-indigo-500/50 px-4 py-2 rounded-xl text-right">
+              <span class="text-xs text-indigo-300 font-mono block">CARDS UNLOCKED</span>
+              <span class="text-xl font-bold font-mono text-white">${data.completed} / ${data.total} (${data.percent}%)</span>
+            </div>
+          </div>
+
+          <!-- Cards Matrix -->
+          <div class="flex-1 grid ${cols} gap-3 overflow-hidden content-start">
+            ${data.rawItems.map(item => `
+              <div class="rounded-xl p-3 border flex flex-col justify-between relative transition-all ${
+                item.completed 
+                  ? 'bg-slate-800/90 border-emerald-500/60 shadow-lg shadow-emerald-950/20' 
+                  : 'bg-slate-900/60 border-slate-700/80 opacity-80'
+              }">
+                <!-- Top Badge -->
+                <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1.5">
+                  <span class="truncate pr-1">${item.group}</span>
+                  <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                    item.completed ? 'bg-emerald-500 text-slate-950' : 'border border-slate-600 text-transparent'
+                  }">✓</span>
+                </div>
+                
+                <!-- Card Title -->
+                <div class="text-xs sm:text-sm font-semibold leading-snug ${item.completed ? 'text-white' : 'text-slate-300'} mb-2">
+                  ${item.title}
+                </div>
+
+                <!-- Footer Note -->
+                ${item.note && !isDense ? `
+                  <div class="text-[10px] text-slate-400 border-t border-slate-700/50 pt-1 line-clamp-2">
+                    ${item.note}
+                  </div>
+                ` : `
+                  <div class="text-[9px] font-mono text-slate-500 uppercase mt-auto">
+                    ${item.completed ? 'COMPLETED' : 'IN PROGRESS'}
+                  </div>
+                `}
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Gallery Footer -->
+          <div class="mt-4 pt-2 border-t border-slate-800 flex justify-between text-xs text-slate-500 font-mono">
+            <span>SHOWCASE OF 2026 LIFE ACHIEVEMENTS</span>
+            <span>GRID VIEW MODE</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 16. 书脊货架已完成与未完成
+    function renderBookshelf(data) {
+      const isDense = currentDensity === 60;
+      const completedItems = data.rawItems.filter(i => i.completed);
+      const pendingItems = data.rawItems.filter(i => !i.completed);
+
+      return `
+        <div class="w-full h-full bg-[#1C1613] text-[#EDE0D4] p-10 sm:p-14 flex flex-col justify-between font-serif-sc select-none relative overflow-hidden">
+          <!-- Bookshelf Header -->
+          <div class="flex items-center justify-between border-b border-[#4A3B32] pb-4 mb-4">
+            <div>
+              <span class="text-xs font-cinzel text-amber-500 tracking-widest uppercase">THE LIBRARY OF THE YEAR // VOL. ${data.year}</span>
+              <h1 class="text-2xl sm:text-3xl font-bold text-[#E6CCB2]">${data.title}</h1>
+            </div>
+            <div class="text-right font-cinzel">
+              <span class="text-xs text-stone-400 block">SHELVED VOLUMES</span>
+              <span class="text-2xl font-bold text-amber-400">${data.completed} <span class="text-sm font-normal text-stone-500">/ ${data.total}</span></span>
+            </div>
+          </div>
+
+          <!-- Dual Shelves (Top Shelf: Completed, Bottom Shelf: Ongoing) -->
+          <div class="flex-1 flex flex-col justify-around gap-6 overflow-hidden">
+            
+            <!-- Shelf 1: Completed Spine Books -->
+            <div class="flex flex-col flex-1 min-h-0">
+              <div class="flex items-center justify-between text-xs font-cinzel text-emerald-400 mb-1">
+                <span>SHELF I: MASTERED & ARCHIVED (${completedItems.length} BOOKS)</span>
+                <span class="text-[11px] text-stone-500">TAKEN OFF THE SHELF</span>
+              </div>
+              <div class="flex-1 flex gap-2 overflow-hidden items-end border-b-8 border-[#3A2E26] pb-1 bg-black/20 p-2 rounded">
+                ${completedItems.map(item => `
+                  <div class="flex-1 min-w-[28px] max-w-[80px] h-[90%] bg-gradient-to-t from-[#2D5A27] to-[#4E8D3F] border border-[#6BB358] rounded-t-sm p-1.5 flex flex-col justify-between text-white shadow-md transition hover:-translate-y-2">
+                    <span class="text-[10px] font-mono text-emerald-200">★</span>
+                    <span class="text-[11px] font-bold [writing-mode:vertical-rl] tracking-wider truncate">${item.title}</span>
+                    <span class="text-[9px] font-mono text-emerald-300">DONE</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Shelf 2: In-Progress Spine Books -->
+            <div class="flex flex-col flex-1 min-h-0">
+              <div class="flex items-center justify-between text-xs font-cinzel text-amber-500 mb-1">
+                <span>SHELF II: READING IN PROGRESS (${pendingItems.length} BOOKS)</span>
+                <span class="text-[11px] text-stone-500">CURRENTLY ON READING DESK</span>
+              </div>
+              <div class="flex-1 flex gap-2 overflow-hidden items-end border-b-8 border-[#3A2E26] pb-1 bg-black/20 p-2 rounded">
+                ${pendingItems.map(item => `
+                  <div class="flex-1 min-w-[28px] max-w-[80px] h-[80%] bg-gradient-to-t from-[#4A3B32] to-[#6E584B] border border-[#8C7362] rounded-t-sm p-1.5 flex flex-col justify-between text-[#E6CCB2] shadow-md transition hover:-translate-y-2">
+                    <span class="text-[10px] font-mono text-stone-400">📖</span>
+                    <span class="text-[11px] font-medium [writing-mode:vertical-rl] tracking-wider truncate">${item.title}</span>
+                    <span class="text-[9px] font-mono text-stone-400">TODO</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bookshelf Footer -->
+          <div class="mt-4 pt-2 border-t border-[#4A3B32] flex justify-between text-xs text-stone-500 font-cinzel">
+            <span>COLLECTED WORKS OF ${data.year}</span>
+            <span>EX LIBRIS PERSONAL ARCHIVE</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Compute scale factor to fit current viewport neatly without distortion or scrolling
+     */
+    function autoScalePoster() {
+      const container = document.getElementById('poster-container');
+      const wrapper = document.getElementById('poster-scale-wrapper');
+      const main = document.querySelector('main');
+      if (!container || !wrapper || !main) return;
+
+      const res = RESOLUTIONS[currentRatio];
+      const availableW = main.clientWidth - 48; // padding margin
+      const availableH = main.clientHeight - 48;
+
+      const scaleX = availableW / res.w;
+      const scaleY = availableH / res.h;
+      const finalScale = Math.min(scaleX, scaleY, 0.95);
+
+      wrapper.style.transform = `scale(${finalScale})`;
+      wrapper.style.width = res.w + 'px';
+      wrapper.style.height = res.h + 'px';
+    }
+
+    /**
+     * Handle Fullscreen view
+     */
+    function setupFullscreen() {
+      const modal = document.getElementById('fullscreen-modal');
+      const modalWrapper = document.getElementById('modal-poster-wrapper');
+      const openBtn = document.getElementById('fullscreen-btn');
+      const closeBtn = document.getElementById('close-fullscreen-btn');
+
+      function openModal() {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        
+        // Clone poster inside modal
+        const container = document.getElementById('poster-container');
+        modalWrapper.innerHTML = container.outerHTML;
+        const cloned = modalWrapper.firstElementChild;
+        cloned.id = 'modal-poster-cloned';
+
+        // Scale cloned container to fit modal window
+        const res = RESOLUTIONS[currentRatio];
+        const modalArea = document.getElementById('modal-content-area');
+        const availW = modalArea.clientWidth - 32;
+        const availH = modalArea.clientHeight - 32;
+        const scale = Math.min(availW / res.w, availH / res.h, 0.98);
+
+        modalWrapper.style.transform = `scale(${scale})`;
+        modalWrapper.style.transformOrigin = 'center center';
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modalWrapper.innerHTML = '';
+      }
+
+      openBtn.onclick = openModal;
+      closeBtn.onclick = closeModal;
+      modal.onclick = (e) => {
+        if (e.target === modal || e.target.id === 'modal-content-area') closeModal();
+      };
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+      });
+    }
+
+    /**
+     * UI Events & Initialization
+     */
+    function setupEventListeners() {
+      // Aspect Ratio buttons
+      document.querySelectorAll('.ratio-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.ratio-btn').forEach(b => {
+            b.className = 'ratio-btn px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition';
+          });
+          btn.className = 'ratio-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition';
+          currentRatio = btn.getAttribute('data-ratio');
+          renderAll();
+        };
+      });
+
+      // Density buttons (3 / 20 / 60)
+      document.querySelectorAll('.density-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.density-btn').forEach(b => {
+            b.className = 'density-btn px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition';
+          });
+          btn.className = 'density-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition';
+          currentDensity = parseInt(btn.getAttribute('data-density'), 10);
+          renderAll();
+        };
+      });
+
+      // Toggle Variant A/B
+      document.getElementById('toggle-variant-btn').onclick = () => {
+        currentVariant = currentVariant === 'A' ? 'B' : 'A';
+        renderPosterContent();
+      };
+
+      // Zoom Fit
+      document.getElementById('zoom-fit-btn').onclick = () => {
+        autoScalePoster();
+      };
+
+      // Window Resize auto rescale
+      window.addEventListener('resize', () => {
+        autoScalePoster();
+      });
+    }
+
+    function renderAll() {
+      renderStyleTabs();
+      renderPosterContent();
+    }
+
+    // Launch Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      setupEventListeners();
+      setupFullscreen();
+      setTimeout(autoScalePoster, 100);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 我的年度片单 · 交互式海报生成器</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & Lucide Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DotGothic16&family=Fira+Code:wght@400;600&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Rubik+Glitch&family=Space+Grotesk:wght@500;700&family=ZCOOL+KuaiLe&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* 基础重置与字体设置 */
+    :root {
+      --poster-w: 1200px;
+      --poster-h: 675px; /* 默认 16:9 比例基准 */
+    }
+
+    body {
+      background-color: #0f1115;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 保证海报一屏展示完全，内部不滚动 */
+    .poster-viewport {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 海报比例容器尺寸 */
+    .aspect-16-9 {
+      width: 1120px;
+      height: 630px;
+      max-width: 95vw;
+      max-height: 80vh;
+    }
+    .aspect-4-5 {
+      width: 680px;
+      height: 850px;
+      max-width: 95vw;
+      max-height: 82vh;
+    }
+    .aspect-9-16 {
+      width: 500px;
+      height: 888px;
+      max-width: 95vw;
+      max-height: 85vh;
+    }
+
+    /* 全屏展示模式 */
+    body.is-fullscreen {
+      overflow: hidden;
+    }
+    body.is-fullscreen .sidebar-panel {
+      display: none !important;
+    }
+    body.is-fullscreen .stage-container {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000000;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.is-fullscreen .poster-box {
+      max-width: 96vw !important;
+      max-height: 96vh !important;
+      box-shadow: 0 0 50px rgba(0,0,0,0.8);
+    }
+
+    /* 样式风格特殊规则 */
+    /* 1. 雅致电影节手册 */
+    .theme-festival {
+      background-color: #faf6f0;
+      color: #242220;
+      font-family: "Noto Serif SC", "Playfair Display", serif;
+    }
+    .theme-festival .border-decor { border-color: rgba(36,34,32,0.18); }
+    
+    /* 2. 8-Bit 像素录像厅 */
+    .theme-pixel {
+      background-color: #120d2b;
+      color: #70f3ff;
+      font-family: "DotGothic16", monospace;
+    }
+    .theme-pixel .pixel-box {
+      border: 3px solid #ff2a85;
+      box-shadow: 4px 4px 0px #ffe600;
+    }
+
+    /* 3. 可爱贴纸手帐 */
+    .theme-cute {
+      background-color: #fff9e6;
+      background-image: radial-gradient(#ffd6e0 15%, transparent 16%), radial-gradient(#d8f3dc 15%, transparent 16%);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: #4a3e3d;
+      font-family: "ZCOOL KuaiLe", "PingFang SC", cursive, sans-serif;
+    }
+
+    /* 4. 杂志特刊 */
+    .theme-magazine {
+      background-color: #ffffff;
+      color: #111111;
+      font-family: "Playfair Display", "Noto Serif SC", serif;
+    }
+
+    /* 5. 极简 contact sheet */
+    .theme-contact {
+      background-color: #18181b;
+      color: #e4e4e7;
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    /* 6. 赛博终端档案 */
+    .theme-cyber {
+      background-color: #070913;
+      color: #00ffcc;
+      font-family: "Fira Code", monospace;
+      background-image: linear-gradient(rgba(0, 255, 204, 0.04) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0, 255, 204, 0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* 7. 电影票根手帐 */
+    .theme-ticket-scrapbook {
+      background-color: #e9e4d9;
+      color: #38302e;
+      font-family: "Courier Prime", "Noto Serif SC", monospace;
+    }
+
+    /* 8. 新粗野主义 */
+    .theme-brutalist {
+      background-color: #f5ff71;
+      color: #000000;
+      font-family: "Space Grotesk", "PingFang SC", sans-serif;
+    }
+
+    /* 9. 命令行终端 */
+    .theme-terminal {
+      background-color: #0c100c;
+      color: #39ff14;
+      font-family: "Courier Prime", monospace;
+    }
+
+    /* 10. Y2K DVD 播放器 */
+    .theme-y2k {
+      background: linear-gradient(135deg, #1f274a 0%, #3e1b54 50%, #150930 100%);
+      color: #00ffff;
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    /* 11. 宽银幕片尾字幕 */
+    .theme-credits {
+      background-color: #050505;
+      color: #ededed;
+      font-family: "Cinzel", "Noto Serif SC", serif;
+    }
+
+    /* 12. 报纸影评副刊 */
+    .theme-newspaper {
+      background-color: #f4eee1;
+      color: #1f1d1a;
+      font-family: "Noto Serif SC", Georgia, serif;
+    }
+
+    /* 13. 热敏收银小票 */
+    .theme-thermal {
+      background-color: #22252a;
+      color: #1a1a1a;
+      font-family: "Courier Prime", monospace;
+    }
+
+    /* 14. 灵感便利贴墙 */
+    .theme-notes {
+      background-color: #2b333e;
+      color: #2a2a2a;
+      font-family: "ZCOOL XiaoWei", "PingFang SC", serif;
+    }
+
+    /* 15. 原生海报长廊 */
+    .theme-gallery {
+      background-color: #0a0c10;
+      color: #f1f5f9;
+      font-family: "Space Grotesk", "PingFang SC", sans-serif;
+    }
+
+    /* 16. 录像带货架书脊 */
+    .theme-vhs-spine {
+      background-color: #1e1b18;
+      color: #f5ede0;
+      font-family: "Space Grotesk", "Noto Serif SC", sans-serif;
+    }
+
+    /* 保证 2:3 纵横比不拉伸，缺图体面占位 */
+    .poster-thumb {
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      width: 100%;
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    .placeholder-cover {
+      aspect-ratio: 2 / 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #16181d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e3440;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #434c5e;
+    }
+
+    /* 打印/导出海报专用样式 */
+    @media print {
+      body { background: white !important; }
+      .sidebar-panel, .top-bar-controls { display: none !important; }
+      .poster-box { width: 100% !important; height: 100% !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b0c10]">
+
+  <!-- 顶部状态与主控制栏 -->
+  <header class="border-b border-[#202530] bg-[#12141a]/95 backdrop-blur px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
+        <i data-lucide="clapperboard" class="w-4 h-4 text-white"></i>
+      </div>
+      <div>
+        <h1 class="text-sm font-bold text-white tracking-wide flex items-center gap-2">
+          我的年度片单 · 海报生成器
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-mono border border-amber-500/30">2026 EDITION</span>
+        </h1>
+        <p class="text-[11px] text-gray-400">一屏即一海报 · 16 种排版版式 · 零拉伸自适应</p>
+      </div>
+    </div>
+
+    <!-- 顶部快速画幅与规模切换 -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <!-- 画幅切换 -->
+      <div class="bg-[#1b1f28] p-0.5 rounded-lg border border-[#2b3240] flex items-center text-xs">
+        <button onclick="setAspect('16-9')" id="btn-aspect-16-9" class="px-2.5 py-1 rounded font-medium transition-all bg-amber-500 text-black shadow-sm flex items-center gap-1.5">
+          <i data-lucide="monitor" class="w-3.5 h-3.5"></i> 16:9 横版
+        </button>
+        <button onclick="setAspect('4-5')" id="btn-aspect-4-5" class="px-2.5 py-1 rounded font-medium text-gray-300 hover:text-white transition-all flex items-center gap-1.5">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> 4:5 肖像
+        </button>
+        <button onclick="setAspect('9-16')" id="btn-aspect-9-16" class="px-2.5 py-1 rounded font-medium text-gray-300 hover:text-white transition-all flex items-center gap-1.5">
+          <i data-lucide="tablet" class="w-3.5 h-3.5"></i> 9:16 故事屏
+        </button>
+      </div>
+
+      <!-- 数据量规模切换 -->
+      <div class="bg-[#1b1f28] p-0.5 rounded-lg border border-[#2b3240] flex items-center text-xs">
+        <button onclick="setCount(3)" id="btn-count-3" class="px-2.5 py-1 rounded text-gray-300 hover:text-white transition-all">
+          3 部 (极简)
+        </button>
+        <button onclick="setCount(20)" id="btn-count-20" class="px-2.5 py-1 rounded bg-amber-500 text-black font-semibold shadow-sm transition-all">
+          20 部 (标准)
+        </button>
+        <button onclick="setCount(60)" id="btn-count-60" class="px-2.5 py-1 rounded text-gray-300 hover:text-white transition-all">
+          60 部 (高密)
+        </button>
+      </div>
+
+      <!-- 全屏查看与主/备版式切换 -->
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleVariant()" id="btn-variant" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#242b38] hover:bg-[#2e3747] text-amber-300 border border-amber-400/20 flex items-center gap-1 transition" title="切换当前风格的主版式与结构不同的备选方向">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+          <span id="variant-text">版式 A</span>
+        </button>
+
+        <button onclick="toggleFullscreen()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500 hover:bg-amber-400 text-black flex items-center gap-1 transition shadow-lg shadow-amber-500/20">
+          <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
+          <span>全屏查看海报</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主体工作区：左侧 16 种风格抽屉/网格，右侧海报画布区 -->
+  <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+    
+    <!-- 左侧风格选择面板 (响应式折叠) -->
+    <aside class="sidebar-panel w-full md:w-72 lg:w-80 bg-[#13161d] border-r border-[#202530] flex flex-col flex-shrink-0 z-20">
+      <div class="p-3 border-b border-[#202530] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="palette" class="w-4 h-4 text-amber-400"></i>
+          <span class="text-xs font-bold text-gray-200 uppercase tracking-wider">16 种独立排版风格</span>
+        </div>
+        <span class="text-[10px] text-gray-400 bg-[#1e232e] px-2 py-0.5 rounded-full" id="active-style-label">1/16 雅致手册</span>
+      </div>
+
+      <!-- 风格列表选项 -->
+      <div class="flex-1 overflow-y-auto p-2 space-y-1" id="styles-container">
+        <!-- 动态通过 JS 填充 16 个风格按钮 -->
+      </div>
+
+      <!-- 底部控制提示与数据信息 -->
+      <div class="p-3 bg-[#0d0f14] border-t border-[#202530] text-[11px] text-gray-400 space-y-1.5">
+        <div class="flex justify-between items-center text-gray-300">
+          <span class="flex items-center gap-1"><i data-lucide="database" class="w-3 h-3 text-amber-400"></i> 演示数据集:</span>
+          <span id="data-stats" class="text-amber-400 font-mono">20 部 · 3 分组</span>
+        </div>
+        <div class="text-[10px] leading-relaxed text-gray-400">
+          * 包含超长片名(20+字)、长导演名及缺图体面占位。文字大方清晰，无模糊遮挡。
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧：海报舞台舞台居中展示区 -->
+    <main class="stage-container flex-1 bg-[#090a0d] p-3 md:p-6 flex flex-col items-center justify-center overflow-auto relative">
+      
+      <!-- 海报外框包裹器 (绝对尺寸维持，零滚动) -->
+      <div id="poster-box" class="poster-box aspect-16-9 bg-neutral-900 rounded-xl shadow-2xl transition-all duration-300 border border-white/10 relative overflow-hidden flex flex-col">
+        <!-- 海报渲染容器 -->
+        <div id="poster-render-target" class="poster-viewport theme-festival">
+          <!-- 动态注入海报 HTML 内容 -->
+        </div>
+      </div>
+
+      <!-- 浮动退出全屏按钮 (仅全屏时可见) -->
+      <button id="btn-exit-fullscreen" onclick="toggleFullscreen()" class="hidden fixed top-6 right-6 z-[10000] px-4 py-2 bg-white/90 hover:bg-white text-black font-semibold rounded-full shadow-2xl backdrop-blur flex items-center gap-2 text-xs transition">
+        <i data-lucide="minimize-2" class="w-4 h-4"></i> 退出全屏展示
+      </button>
+
+      <!-- 底部信息标尺条 -->
+      <div class="mt-3 text-[11px] text-gray-400 flex items-center gap-4">
+        <span class="flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i> 海报单屏零滚动</span>
+        <span class="flex items-center gap-1"><i data-lucide="ratio" class="w-3.5 h-3.5 text-sky-400"></i> 2:3 竖版封面比例严苛锁定</span>
+        <span class="flex items-center gap-1"><i data-lucide="eye" class="w-3.5 h-3.5 text-amber-400"></i> 一句话观点核心导向</span>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 演示数据模型构建
+       涵盖：普通、无封面占位、20+字超长片名、超长导演名、精简短评
+       ========================================================================== */
+    const MOVIES_DATABASE = [
+      {
+        id: "m1",
+        title: "奥本海默",
+        director: "克里斯托弗·诺兰",
+        group: "院线沉浸",
+        rating: "9.2",
+        stars: 5,
+        quote: "连锁反应从裂变开始，也在沉默的人性中无声震颤。",
+        cover: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&auto=format&fit=crop&q=80",
+        color: "from-amber-700 to-stone-900"
+      },
+      {
+        id: "m2",
+        title: "坠落的审判",
+        director: "茹斯汀·特里耶",
+        group: "院线沉浸",
+        rating: "8.8",
+        stars: 4,
+        quote: "婚姻在冰雪木屋的解剖台上，真相比虚构更加摇摇欲坠。",
+        cover: "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&auto=format&fit=crop&q=80",
+        color: "from-sky-800 to-slate-900"
+      },
+      {
+        id: "m3",
+        title: "关于我和鬼变成家人的那件事：爱与救赎的超长奇幻爆笑旅程", // 超长片名 25 字
+        director: "程伟豪",
+        group: "院线沉浸",
+        rating: "8.1",
+        stars: 4,
+        quote: "在荒诞幽默与传统冥婚的外壳下，藏着最动容的亲情接纳。",
+        cover: null, // 故意缺失封面测试体面占位
+        color: "from-rose-800 to-stone-900"
+      },
+      {
+        id: "m4",
+        title: "完美的日子",
+        director: "维姆·文德斯",
+        group: "流媒体精选",
+        rating: "8.9",
+        stars: 5,
+        quote: "阳光穿过树叶的光斑叫木漏日，东京公厕里的诗意晨光。",
+        cover: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500&auto=format&fit=crop&q=80",
+        color: "from-emerald-800 to-teal-950"
+      },
+      {
+        id: "m5",
+        title: "周处除三害",
+        director: "黄精甫",
+        group: "院线沉浸",
+        rating: "8.2",
+        stars: 4,
+        quote: "礼堂枪声响起那一刻，善恶与自我救赎都成了狂暴的诗。",
+        cover: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=500&auto=format&fit=crop&q=80",
+        color: "from-red-900 to-zinc-950"
+      },
+      {
+        id: "m6",
+        title: "机器人之梦",
+        director: "巴勃罗·贝格尔",
+        group: "流媒体精选",
+        rating: "9.1",
+        stars: 5,
+        quote: "爱是隔空跳完最后一支舞，然后各自走向新的阳光与未来。",
+        cover: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&auto=format&fit=crop&q=80",
+        color: "from-cyan-800 to-blue-950"
+      },
+      {
+        id: "m7",
+        title: "花月杀手",
+        director: "马丁·斯科塞斯与多位联合剧作大师", // 长导演名
+        group: "流媒体精选",
+        rating: "8.0",
+        stars: 4,
+        quote: "缓慢流淌的欧塞奇血与石油，沉默是历史最残酷的帮凶。",
+        cover: null, // 故意缺失封面
+        color: "from-amber-900 to-stone-900"
+      },
+      {
+        id: "m8",
+        title: "沙丘2",
+        director: "丹尼斯·维伦纽瓦",
+        group: "院线沉浸",
+        rating: "8.7",
+        stars: 4,
+        quote: "沙虫长啸卷起金色圣战，宿命与宗教狂热在风暴中轰鸣。",
+        cover: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&auto=format&fit=crop&q=80",
+        color: "from-yellow-800 to-orange-950"
+      },
+      {
+        id: "m9",
+        title: "一一",
+        director: "杨德昌",
+        group: "年度重看",
+        rating: "9.5",
+        stars: 5,
+        quote: "你看到的我看不到，我看到的你也看不到，所以我拍给你看。",
+        cover: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=500&auto=format&fit=crop&q=80",
+        color: "from-stone-700 to-zinc-900"
+      },
+      {
+        id: "m10",
+        title: "你想活出怎样的人生",
+        director: "宫崎骏",
+        group: "院线沉浸",
+        rating: "8.0",
+        stars: 4,
+        quote: "即使世界充斥残缺与火海，我仍愿拥抱属于自己的真实朋友。",
+        cover: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=500&auto=format&fit=crop&q=80",
+        color: "from-blue-900 to-indigo-950"
+      },
+      {
+        id: "m11",
+        title: "银翼杀手 2049",
+        director: "丹尼斯·维伦纽瓦",
+        group: "年度重看",
+        rating: "9.0",
+        stars: 5,
+        quote: "雪落在人造人的指尖，有些记忆即使虚构也胜过真实一生。",
+        cover: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500&auto=format&fit=crop&q=80",
+        color: "from-violet-900 to-purple-950"
+      },
+      {
+        id: "m12",
+        title: "芭比",
+        director: "格蕾塔·葛韦格",
+        group: "流媒体精选",
+        rating: "8.3",
+        stars: 4,
+        quote: "粉色塑料世界的觉醒，从脚后跟第一次踏上泥土的真实开始。",
+        cover: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&auto=format&fit=crop&q=80",
+        color: "from-pink-700 to-rose-950"
+      }
+    ];
+
+    // 辅助生成 20 部与 60 部测试数据
+    function getMovieDataset(count) {
+      if (count === 3) {
+        return MOVIES_DATABASE.slice(0, 3);
+      }
+      if (count === 20) {
+        // 补充至 20 部
+        const extra = [
+          { title: "可怜的东西", director: "欧格斯·兰斯莫斯", group: "流媒体精选", rating: "8.4", stars: 4, quote: "疯狂的维多利亚幻想，女性自决与知识的狂飙生长。", cover: "https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500&auto=format&fit=crop&q=80", color: "from-purple-800 to-stone-900" },
+          { title: "利益区域", director: "乔纳森·格雷泽", group: "流媒体精选", rating: "8.3", stars: 4, quote: "高墙内花园的花香，与墙外烟囱永不停歇的轰鸣白噪声。", cover: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500&auto=format&fit=crop&q=80", color: "from-stone-700 to-emerald-950" },
+          { title: "红辣椒", director: "今敏", group: "年度重看", rating: "9.3", stars: 5, quote: "梦境与现实如莫比乌斯环般无限交融的巅峰杰作。", cover: null, color: "from-rose-900 to-amber-950" },
+          { title: "蜘蛛侠：纵横宇宙", director: "乔伊姆·多斯·桑托斯", group: "流媒体精选", rating: "8.9", stars: 5, quote: "每一帧都是会动的先锋波普艺术漫画狂欢。", cover: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=500&auto=format&fit=crop&q=80", color: "from-blue-700 to-fuchsia-950" },
+          { title: "热辣滚烫", director: "贾玲", group: "院线沉浸", rating: "7.8", stars: 4, quote: "赢一次不是赢了比赛，而是学会爱护完整的自己。", cover: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=500&auto=format&fit=crop&q=80", color: "from-orange-800 to-red-950" },
+          { title: "波西米亚狂想曲", director: "布莱恩·辛格", group: "年度重看", rating: "8.7", stars: 4, quote: "Live Aid 舞台响彻温布利，献给所有特立独行的不羁灵魂。", cover: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=500&auto=format&fit=crop&q=80", color: "from-yellow-700 to-amber-950" },
+          { title: "千寻的神隐", director: "宫崎骏", group: "年度重看", rating: "9.4", stars: 5, quote: "不要回头，走过隧道的风声会记住你的名字。", cover: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=500&auto=format&fit=crop&q=80", color: "from-teal-800 to-slate-950" },
+          { title: "黑客帝国", director: "沃卓斯基姐妹", group: "年度重看", rating: "9.1", stars: 5, quote: "吞下红色药丸，去面对没有滤镜的真相与自由代码。", cover: null, color: "from-emerald-900 to-black" }
+        ];
+        return [...MOVIES_DATABASE, ...extra];
+      }
+      if (count === 60) {
+        // 扩展生成 60 部高密场景数据
+        const base = getMovieDataset(20);
+        let expanded = [];
+        for (let i = 0; i < 3; i++) {
+          base.forEach((m, idx) => {
+            expanded.push({
+              ...m,
+              id: `m_${i}_${idx}`,
+              title: i > 0 ? `${m.title} [Vol.${i+1}]` : m.title,
+              group: i === 0 ? "院线精选" : i === 1 ? "流媒体独播" : "典藏重看"
+            });
+          });
+        }
+        return expanded.slice(0, 60);
+      }
+      return MOVIES_DATABASE;
+    }
+
+    /* ==========================================================================
+       2. 16 种独具特色排版风格定义
+       每种风格配有：主版式 A 与 结构不同的备选方向 B
+       ========================================================================== */
+    const STYLES_CONFIG = [
+      {
+        id: "festival",
+        name: "雅致手册",
+        desc: "影展排片表与影评细线，大方留白",
+        icon: "book-open",
+        themeClass: "theme-festival",
+        variantA: "排片表式三栏栅格",
+        variantB: "策展人评述长轴"
+      },
+      {
+        id: "pixel",
+        name: "像素录像厅",
+        desc: "8-bit 复古像素、游戏选片、血条评分",
+        icon: "gamepad-2",
+        themeClass: "theme-pixel",
+        variantA: "街机选卡框",
+        variantB: "卡带插槽货柜"
+      },
+      {
+        id: "cute",
+        name: "可爱贴纸墙",
+        desc: "电影之夜、爆米花贴纸与手写小札",
+        icon: "sparkles",
+        themeClass: "theme-cute",
+        variantA: "手帐拼贴拍立得",
+        variantB: "手绘便利贴卡册"
+      },
+      {
+        id: "magazine",
+        name: "杂志特刊",
+        desc: "大字报头、导演访谈与目录排版",
+        icon: "newspaper",
+        themeClass: "theme-magazine",
+        variantA: "特刊目次 Editorial",
+        variantB: "年度焦点画报"
+      },
+      {
+        id: "contact",
+        name: "极简印样",
+        desc: "Contact Sheet 底片板、白边编号",
+        icon: "film",
+        themeClass: "theme-contact",
+        variantA: "暗房底片索引板",
+        variantB: "极简大版心编号册"
+      },
+      {
+        id: "cyber",
+        name: "赛博档案",
+        desc: "霓虹扫描线、未来影院终端数据格",
+        icon: "terminal-square",
+        themeClass: "theme-cyber",
+        variantA: "神经漫游终端",
+        variantB: "全息全息数据矩阵"
+      },
+      {
+        id: "ticket-scrapbook",
+        name: "票根手帐",
+        desc: "胶带封存票根与拍立得，温情手写",
+        icon: "ticket",
+        themeClass: "theme-ticket-scrapbook",
+        variantA: "双排错落票夹",
+        variantB: "电影院撕票册"
+      },
+      {
+        id: "brutalist",
+        name: "新粗野主义",
+        desc: "粗黑描边、强对比荧光与极具张力字号",
+        icon: "flame",
+        themeClass: "theme-brutalist",
+        variantA: "粗黑工业网格",
+        variantB: "斜切张力海报墙"
+      },
+      {
+        id: "terminal",
+        name: "终端指令",
+        desc: "CLI films --2026 文件结构树与字符条目",
+        icon: "code",
+        themeClass: "theme-terminal",
+        variantA: "ls -la 属性流",
+        variantB: "ASCII 字符框矩阵"
+      },
+      {
+        id: "y2k",
+        name: "千禧 DVD",
+        desc: "Y2K 镀铬菜单、圆润按键、播放器面板",
+        icon: "disc",
+        themeClass: "theme-y2k",
+        variantA: "DVD Title 选单",
+        variantB: "Winamp 风格播放器"
+      },
+      {
+        id: "credits",
+        name: "片尾字幕",
+        desc: "宽银幕电影滚轴、演职员表式典雅排版",
+        icon: "align-center",
+        themeClass: "theme-credits",
+        variantA: "典雅双列主创表",
+        variantB: "居中史诗致敬屏"
+      },
+      {
+        id: "newspaper",
+        name: "报纸影评",
+        desc: "新闻纸质感、通栏报头、影评专栏",
+        icon: "scroll",
+        themeClass: "theme-newspaper",
+        variantA: "四栏副刊特版",
+        variantB: "头条焦点评述"
+      },
+      {
+        id: "thermal",
+        name: "热敏小票",
+        desc: "长条影院票根串、点阵字体、收银联排",
+        icon: "receipt",
+        themeClass: "theme-thermal",
+        variantA: "连打小票卡带",
+        variantB: "三联票根收纳"
+      },
+      {
+        id: "notes",
+        name: "便签软木板",
+        desc: "图钉与彩色便签纸、随笔手记、真实质感",
+        icon: "sticky-note",
+        themeClass: "theme-notes",
+        variantA: "彩色四色便签墙",
+        variantB: "白板磁吸观影卡"
+      },
+      {
+        id: "gallery",
+        name: "原生封面墙",
+        desc: "经典 2:3 海报阵列、信息沉底、纯粹张力",
+        icon: "layout",
+        themeClass: "theme-gallery",
+        variantA: "画廊灯箱陈列",
+        variantB: "浮空阴影矩阵"
+      },
+      {
+        id: "vhs-spine",
+        name: "录像带书脊",
+        desc: "录像带盒脊侧标排布、标签条码、老店情怀",
+        icon: "library",
+        themeClass: "theme-vhs-spine",
+        variantA: "货架立式排列",
+        variantB: "出租屋叠放盒带"
+      }
+    ];
+
+    /* ==========================================================================
+       3. 状态管理
+       ========================================================================== */
+    let currentStyleIndex = 0; // 0..15
+    let currentAspect = "16-9"; // '16-9', '4-5', '9-16'
+    let currentCount = 20;     // 3, 20, 60
+    let currentVariant = "A";   // 'A' 或 'B'
+    let isFullscreen = false;
+
+    /* 初始化风格侧边栏列表 */
+    function initSidebar() {
+      const container = document.getElementById("styles-container");
+      container.innerHTML = "";
+
+      STYLES_CONFIG.forEach((style, idx) => {
+        const btn = document.createElement("button");
+        btn.className = `w-full text-left p-2.5 rounded-lg border transition-all flex items-center justify-between group ${
+          idx === currentStyleIndex 
+            ? "bg-amber-500/15 border-amber-500/40 text-amber-300" 
+            : "bg-[#181c24] border-transparent text-gray-300 hover:bg-[#1f2430] hover:text-white"
+        }`;
+        btn.onclick = () => selectStyle(idx);
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5 overflow-hidden">
+            <span class="text-xs font-mono w-5 text-gray-400 group-hover:text-amber-400 font-bold">${String(idx+1).padStart(2, '0')}</span>
+            <div class="truncate">
+              <div class="text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="${style.icon}" class="w-3.5 h-3.5 text-amber-400/80"></i>
+                <span>${style.name}</span>
+              </div>
+              <div class="text-[10px] text-gray-400 truncate mt-0.5">${style.desc}</div>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity ${idx === currentStyleIndex ? 'opacity-100 text-amber-400' : 'text-gray-400'}"></i>
+        `;
+        container.appendChild(btn);
+      });
+      lucide.createIcons();
+    }
+
+    function selectStyle(idx) {
+      currentStyleIndex = idx;
+      initSidebar();
+      updateStyleLabel();
+      renderPoster();
+    }
+
+    function setAspect(aspect) {
+      currentAspect = aspect;
+      
+      // 更新按钮高亮
+      ['16-9', '4-5', '9-16'].forEach(a => {
+        const btn = document.getElementById(`btn-aspect-${a}`);
+        if (a === aspect) {
+          btn.className = "px-2.5 py-1 rounded font-medium transition-all bg-amber-500 text-black shadow-sm flex items-center gap-1.5";
+        } else {
+          btn.className = "px-2.5 py-1 rounded font-medium text-gray-300 hover:text-white transition-all flex items-center gap-1.5";
+        }
+      });
+
+      // 更新海报外框 class
+      const box = document.getElementById("poster-box");
+      box.classList.remove("aspect-16-9", "aspect-4-5", "aspect-9-16");
+      box.classList.add(`aspect-${aspect}`);
+
+      renderPoster();
+    }
+
+    function setCount(cnt) {
+      currentCount = cnt;
+      [3, 20, 60].forEach(c => {
+        const btn = document.getElementById(`btn-count-${c}`);
+        if (c === cnt) {
+          btn.className = "px-2.5 py-1 rounded bg-amber-500 text-black font-semibold shadow-sm transition-all";
+        } else {
+          btn.className = "px-2.5 py-1 rounded text-gray-300 hover:text-white transition-all";
+        }
+      });
+
+      document.getElementById("data-stats").innerText = `${cnt} 部 · 3 分组`;
+      renderPoster();
+    }
+
+    function toggleVariant() {
+      currentVariant = currentVariant === "A" ? "B" : "A";
+      const style = STYLES_CONFIG[currentStyleIndex];
+      const label = currentVariant === "A" ? `版式 A: ${style.variantA}` : `版式 B: ${style.variantB}`;
+      document.getElementById("variant-text").innerText = currentVariant === "A" ? "版式 A" : "版式 B";
+      renderPoster();
+    }
+
+    function updateStyleLabel() {
+      const style = STYLES_CONFIG[currentStyleIndex];
+      document.getElementById("active-style-label").innerText = `${currentStyleIndex + 1}/16 ${style.name}`;
+      document.getElementById("variant-text").innerText = currentVariant === "A" ? "版式 A" : "版式 B";
+    }
+
+    function toggleFullscreen() {
+      isFullscreen = !isFullscreen;
+      if (isFullscreen) {
+        document.body.classList.add("is-fullscreen");
+        document.getElementById("btn-exit-fullscreen").classList.remove("hidden");
+      } else {
+        document.body.classList.remove("is-fullscreen");
+        document.getElementById("btn-exit-fullscreen").classList.add("hidden");
+      }
+    }
+
+    /* 监听 ESC 键退出全屏 */
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isFullscreen) {
+        toggleFullscreen();
+      }
+    });
+
+    /* ==========================================================================
+       4. 海报模板排版引擎 (核心实现)
+       包含 16 种不同版式的主构架，全部支持 3 / 20 / 60 部与 3 种画幅零破版展示
+       ========================================================================== */
+
+    // 辅助生成封面或体面占位
+    function renderCoverImage(movie, customClass = "") {
+      if (movie.cover) {
+        return `<img src="${movie.cover}" alt="${movie.title}" class="poster-thumb ${customClass}" loading="lazy" onerror="this.outerHTML=getFallbackHtml('${movie.title}', '${movie.director}', '${movie.color}')" />`;
+      }
+      return getFallbackHtml(movie.title, movie.director, movie.color, customClass);
+    }
+
+    function getFallbackHtml(title, director, bgGradient, customClass = "") {
+      const grad = bgGradient || "from-neutral-800 to-zinc-900";
+      return `
+        <div class="placeholder-cover bg-gradient-to-br ${grad} text-white/90 border border-white/10 ${customClass}">
+          <div class="text-[9px] uppercase tracking-widest text-amber-300/80 mb-1 font-mono">CINEMA 2026</div>
+          <div class="text-[12px] font-bold leading-tight px-1 break-words line-clamp-3">${title}</div>
+          <div class="text-[9px] text-gray-300 mt-1 truncate max-w-full font-serif italic">${director}</div>
+          <div class="absolute bottom-1 right-1 opacity-20 text-[18px]"><i data-lucide="film"></i></div>
+        </div>
+      `;
+    }
+
+    // 辅助生成星星或评分徽标
+    function renderRatingBadge(movie, type = "star") {
+      if (type === "star") {
+        return `
+          <div class="flex items-center gap-0.5 text-amber-400 text-[10px]">
+            ${'★'.repeat(movie.stars)}${'☆'.repeat(5 - movie.stars)}
+            <span class="ml-1 text-[11px] font-mono font-bold opacity-80">${movie.rating}</span>
+          </div>
+        `;
+      }
+      if (type === "health") {
+        const pct = (parseFloat(movie.rating) / 10) * 100;
+        return `
+          <div class="flex items-center gap-1.5 text-[10px] font-mono">
+            <span class="text-pink-400">HP</span>
+            <div class="w-12 h-2 bg-black/50 border border-pink-500/50 p-0.5 flex">
+              <div class="h-full bg-gradient-to-r from-amber-400 to-pink-500" style="width: ${pct}%"></div>
+            </div>
+            <span class="text-white text-[9px]">${movie.rating}</span>
+          </div>
+        `;
+      }
+      return `<span class="font-mono font-bold text-[11px]">${movie.rating}</span>`;
+    }
+
+    /* 渲染主入口 */
+    function renderPoster() {
+      const target = document.getElementById("poster-render-target");
+      const style = STYLES_CONFIG[currentStyleIndex];
+      const movies = getMovieDataset(currentCount);
+
+      // 清除旧主题样式 class
+      target.className = `poster-viewport ${style.themeClass}`;
+
+      let html = "";
+      switch (style.id) {
+        case "festival":
+          html = renderFestivalTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "pixel":
+          html = renderPixelTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "cute":
+          html = renderCuteTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "magazine":
+          html = renderMagazineTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "contact":
+          html = renderContactTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "cyber":
+          html = renderCyberTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "ticket-scrapbook":
+          html = renderTicketTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "brutalist":
+          html = renderBrutalistTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "terminal":
+          html = renderTerminalTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "y2k":
+          html = renderY2KTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "credits":
+          html = renderCreditsTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "newspaper":
+          html = renderNewspaperTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "thermal":
+          html = renderThermalTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "notes":
+          html = renderNotesTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "gallery":
+          html = renderGalleryTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        case "vhs-spine":
+          html = renderVhsTheme(movies, currentVariant, currentCount, currentAspect);
+          break;
+        default:
+          html = renderFestivalTheme(movies, currentVariant, currentCount, currentAspect);
+      }
+
+      target.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    /* --------------------------------------------------------------------------
+       1. 雅致电影节手册 (Festival)
+       -------------------------------------------------------------------------- */
+    function renderFestivalTheme(movies, variant, count, aspect) {
+      const isSparse = count === 3;
+      const isDense = count === 60;
+      
+      // 分组聚合
+      const groups = {};
+      movies.forEach(m => {
+        if (!groups[m.group]) groups[m.group] = [];
+        groups[m.group].push(m);
+      });
+
+      return `
+        <div class="h-full flex flex-col p-5 md:p-7 justify-between overflow-hidden">
+          <!-- 头部报头：电影节细线与排片规范 -->
+          <header class="border-b border-decor pb-3 flex items-end justify-between">
+            <div>
+              <div class="text-[10px] tracking-[0.25em] uppercase text-neutral-500 font-sans font-semibold">
+                ANNUAL FILM SELECTION · PROGRAMME 2026
+              </div>
+              <h1 class="text-2xl md:text-3xl font-black tracking-tight mt-0.5 font-serif text-neutral-900">
+                2026 年我的年度片单
+              </h1>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-serif italic text-neutral-600 block">策展视角 · ${movies.length} 部选集</span>
+              <span class="text-[10px] font-mono text-neutral-400">VOL. XXIV / FESTIVAL EDITION</span>
+            </div>
+          </header>
+
+          <!-- 核心内容区域 (零滚动自适应) -->
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            ${isSparse ? `
+              <!-- 稀疏场景 (3部)：气派策展展签式排版 -->
+              <div class="grid grid-cols-3 gap-6 h-full max-h-[85%] items-center">
+                ${movies.map((m, idx) => `
+                  <div class="h-full flex flex-col justify-between border-l border-decor pl-4 py-2">
+                    <div class="text-[10px] font-mono text-neutral-400">#0${idx+1} · [${m.group}]</div>
+                    <div class="w-full max-w-[170px] mx-auto my-2 shadow-md">
+                      ${renderCoverImage(m, "rounded-sm")}
+                    </div>
+                    <div>
+                      <h2 class="text-base font-bold text-neutral-900 line-clamp-2 leading-snug font-serif">${m.title}</h2>
+                      <div class="text-xs text-neutral-600 font-sans mt-0.5">导演: ${m.director}</div>
+                      <div class="my-1.5">${renderRatingBadge(m, 'star')}</div>
+                      <p class="text-xs text-neutral-700 italic border-t border-decor/60 pt-1.5 leading-relaxed line-clamp-3">“${m.quote}”</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : isDense ? `
+              <!-- 60 部高密场景：微型网格紧凑排列，无溢出，清晰可见 -->
+              <div class="grid ${aspect === '16-9' ? 'grid-cols-10' : aspect === '4-5' ? 'grid-cols-6' : 'grid-cols-5'} gap-2 h-full items-center">
+                ${movies.map(m => `
+                  <div class="flex flex-col h-full justify-between bg-neutral-900/5 p-1 rounded border border-decor/40">
+                    <div class="h-[60%] w-full overflow-hidden">
+                      ${renderCoverImage(m, "rounded-none")}
+                    </div>
+                    <div class="h-[38%] flex flex-col justify-between overflow-hidden">
+                      <div class="text-[10px] font-bold text-neutral-900 truncate leading-tight font-serif">${m.title}</div>
+                      <div class="text-[8px] text-neutral-600 truncate">${m.director}</div>
+                      <div class="text-[8px] text-amber-600 font-mono font-bold leading-none">★ ${m.rating}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <!-- 20 部标准场景：排片表与影评格 -->
+              <div class="grid ${aspect === '16-9' ? 'grid-cols-5' : aspect === '4-5' ? 'grid-cols-4' : 'grid-cols-2'} gap-3 h-full items-center">
+                ${movies.map((m, idx) => `
+                  <div class="flex gap-2.5 h-full max-h-[120px] bg-white/60 p-2 rounded border border-decor/60 items-center">
+                    <div class="w-14 flex-shrink-0 h-full max-h-[96px] shadow-sm">
+                      ${renderCoverImage(m, "rounded-sm")}
+                    </div>
+                    <div class="flex-1 min-w-0 flex flex-col justify-between h-full py-0.5">
+                      <div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-[9px] px-1 py-0.2 bg-neutral-200 text-neutral-700 rounded text-scale-down">${m.group}</span>
+                          <span class="text-[9px] font-mono font-bold text-amber-700">★ ${m.rating}</span>
+                        </div>
+                        <h3 class="text-xs font-bold text-neutral-900 truncate mt-0.5 font-serif">${m.title}</h3>
+                        <p class="text-[10px] text-neutral-600 truncate">${m.director}</p>
+                      </div>
+                      <p class="text-[10px] text-neutral-700 italic line-clamp-2 leading-tight bg-neutral-100/70 p-1 rounded">
+                        “${m.quote}”
+                      </p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- 页脚评述与标尺 -->
+          <footer class="border-t border-decor pt-2 flex items-center justify-between text-[10px] font-mono text-neutral-500">
+            <span>OFFICIAL SELECTION · CURATED WITH RESPECT</span>
+            <span>JURY AWARD & AUDIENCE CHOICE · 2026</span>
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       2. 8-Bit 像素录像厅 (Pixel)
+       -------------------------------------------------------------------------- */
+    function renderPixelTheme(movies, variant, count, aspect) {
+      const isSparse = count === 3;
+      const isDense = count === 60;
+
+      return `
+        <div class="h-full flex flex-col p-4 md:p-6 justify-between bg-[#0e0a24] text-[#4af2ff] font-mono select-none">
+          <!-- 像素顶栏 -->
+          <div class="border-b-2 border-[#ff2a85] pb-2 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] text-[#ffe600] flex items-center gap-1">
+                <span>[STAGE 2026]</span>
+                <span>INSERT COIN TO REPLAY</span>
+              </div>
+              <h1 class="text-xl md:text-2xl font-black text-[#ffe600] tracking-wider mt-0.5">
+                ★ 2026 年度片单关卡通关录 ★
+              </h1>
+            </div>
+            <div class="text-right">
+              <span class="px-2 py-0.5 bg-[#ff2a85] text-black text-xs font-bold">TOTAL: ${movies.length} FILMS</span>
+            </div>
+          </div>
+
+          <!-- 选片区域 -->
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            ${isSparse ? `
+              <div class="grid grid-cols-3 gap-6 h-full items-center">
+                ${movies.map(m => `
+                  <div class="pixel-box p-3 bg-[#1d1544] h-full max-h-[85%] flex flex-col justify-between">
+                    <div class="text-xs text-[#ffe600]">[PLAYER 1: ${m.group}]</div>
+                    <div class="w-36 mx-auto my-2 border-2 border-white">
+                      ${renderCoverImage(m)}
+                    </div>
+                    <div class="space-y-1">
+                      <div class="text-sm font-bold text-white truncate">${m.title}</div>
+                      <div class="text-xs text-[#00ffc8]">DIR: ${m.director}</div>
+                      ${renderRatingBadge(m, 'health')}
+                      <div class="text-xs text-yellow-200 border-t border-purple-500 pt-1 line-clamp-2">
+                        "${m.quote}"
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : isDense ? `
+              <div class="grid ${aspect === '16-9' ? 'grid-cols-10' : 'grid-cols-6'} gap-1.5 h-full items-center">
+                ${movies.map(m => `
+                  <div class="bg-[#19113d] border border-[#ff2a85] p-1 flex flex-col h-full justify-between">
+                    <div class="h-[60%] overflow-hidden">${renderCoverImage(m)}</div>
+                    <div class="text-[9px] text-white truncate font-bold">${m.title}</div>
+                    <div class="text-[8px] text-[#00ffc8] leading-none">${m.rating} PTS</div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="grid ${aspect === '16-9' ? 'grid-cols-5' : aspect === '4-5' ? 'grid-cols-4' : 'grid-cols-2'} gap-3 h-full items-center">
+                ${movies.map(m => `
+                  <div class="bg-[#17113a] border border-[#ff2a85]/70 p-2 flex gap-2 h-full max-h-[120px] items-center">
+                    <div class="w-14 h-full flex-shrink-0 border border-[#00ffc8]">
+                      ${renderCoverImage(m)}
+                    </div>
+                    <div class="flex-1 min-w-0 flex flex-col justify-between h-full py-0.5">
+                      <div>
+                        <div class="text-[9px] text-[#ffe600] truncate">${m.group}</div>
+                        <div class="text-xs font-bold text-white truncate">${m.title}</div>
+                        <div class="text-[10px] text-gray-400 truncate">${m.director}</div>
+                      </div>
+                      ${renderRatingBadge(m, 'health')}
+                      <div class="text-[9px] text-[#4af2ff] truncate">“${m.quote}”</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- 底栏状态机 -->
+          <div class="border-t-2 border-[#ff2a85] pt-1.5 flex justify-between text-[10px] text-[#ffe600]">
+            <span>SCORE: 999990</span>
+            <span>PRESS START TO WATCH AGAIN</span>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       3. 可爱电影之夜贴纸墙 (Cute)
+       -------------------------------------------------------------------------- */
+    function renderCuteTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-5 md:p-6 justify-between relative overflow-hidden">
+          <!-- 贴纸元素 -->
+          <div class="absolute top-2 right-4 text-2xl rotate-12 select-none">🍿✨</div>
+          <div class="absolute bottom-2 left-4 text-2xl -rotate-12 select-none">🎬🎈</div>
+
+          <header class="text-center pb-2">
+            <span class="inline-block px-3 py-0.5 bg-rose-400 text-white rounded-full text-[11px] font-bold shadow-sm">
+              💛 2026 MOVIE NIGHT DIARY 💛
+            </span>
+            <h1 class="text-2xl md:text-3xl font-black text-rose-950 mt-1 tracking-wider">
+              今年看完的心动电影小札
+            </h1>
+          </header>
+
+          <div class="flex-1 my-2 overflow-hidden flex flex-col justify-center">
+            ${count === 3 ? `
+              <div class="grid grid-cols-3 gap-6 h-full items-center">
+                ${movies.map(m => `
+                  <div class="bg-white p-3 rounded-2xl shadow-lg border-2 border-rose-200 rotate-[-1deg] flex flex-col justify-between h-full max-h-[88%]">
+                    <div class="w-full h-[60%] overflow-hidden rounded-xl">
+                      ${renderCoverImage(m, "rounded-xl")}
+                    </div>
+                    <div class="mt-2 space-y-1">
+                      <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">🏷️ ${m.group}</span>
+                      <h3 class="text-sm font-bold text-gray-800 truncate">${m.title}</h3>
+                      <div class="text-xs text-rose-500 font-bold">推荐指数：${'⭐'.repeat(m.stars)}</div>
+                      <p class="text-xs text-gray-600 bg-rose-50/70 p-2 rounded-xl italic leading-relaxed line-clamp-2">“${m.quote}”</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="grid ${aspect === '16-9' ? (count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 60 ? 'grid-cols-5' : 'grid-cols-3')} gap-2.5 h-full items-center">
+                ${movies.map(m => `
+                  <div class="bg-white/90 p-2 rounded-xl shadow-sm border border-rose-200 flex ${count === 60 ? 'flex-col' : 'gap-2'} h-full max-h-[110px] items-center">
+                    <div class="${count === 60 ? 'h-[60%] w-full' : 'w-12 h-full flex-shrink-0'} overflow-hidden rounded-lg">
+                      ${renderCoverImage(m, "rounded-lg")}
+                    </div>
+                    <div class="flex-1 min-w-0 flex flex-col justify-between h-full">
+                      <div>
+                        <div class="text-[9px] text-rose-400 font-bold truncate">${m.group}</div>
+                        <div class="text-[11px] font-bold text-gray-900 truncate leading-tight">${m.title}</div>
+                      </div>
+                      <div class="text-[9px] text-amber-500 font-bold">★ ${m.rating}</div>
+                      ${count < 60 ? `<div class="text-[9px] text-gray-500 truncate italic">“${m.quote}”</div>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <footer class="text-center text-xs text-rose-800/80 font-bold">
+            生活原本沉闷，但跑起来有风，看电影也是 (๑•̀ㅂ•́)و✧
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       4. 杂志特刊封面与目录 (Magazine)
+       -------------------------------------------------------------------------- */
+    function renderMagazineTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-6 justify-between bg-white text-black font-serif overflow-hidden">
+          <header class="border-b-4 border-black pb-2 flex items-baseline justify-between">
+            <h1 class="text-4xl md:text-5xl font-black tracking-tighter uppercase font-sans">
+              FILM CULT.
+            </h1>
+            <div class="text-right font-sans">
+              <span class="text-xs font-bold tracking-widest block">SPECIAL ISSUE 2026</span>
+              <span class="text-[10px] text-gray-500">THE ANNUAL WATCHLIST ARCHIVE</span>
+            </div>
+          </header>
+
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            ${count === 3 ? `
+              <div class="grid grid-cols-3 gap-6 h-full items-center">
+                ${movies.map((m, i) => `
+                  <div class="h-full max-h-[85%] border-t-2 border-black pt-2 flex flex-col justify-between">
+                    <span class="font-sans text-xs font-black">VOL. 0${i+1}</span>
+                    <div class="w-full max-w-[170px] mx-auto my-2">
+                      ${renderCoverImage(m)}
+                    </div>
+                    <div class="space-y-1">
+                      <h2 class="text-base font-bold leading-tight font-serif">${m.title}</h2>
+                      <div class="text-xs text-gray-600 font-sans">DIRECTED BY ${m.director}</div>
+                      <div class="text-xs font-bold text-amber-700">CRITIC SCORE: ${m.rating}</div>
+                      <p class="text-xs text-gray-800 italic line-clamp-3 leading-relaxed">"${m.quote}"</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="grid ${aspect === '16-9' ? (count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 60 ? 'grid-cols-6' : 'grid-cols-3')} gap-3 h-full items-center">
+                ${movies.map((m, i) => `
+                  <div class="border-t border-black pt-1.5 flex gap-2 h-full max-h-[110px] items-center">
+                    <div class="w-12 h-full flex-shrink-0">
+                      ${renderCoverImage(m)}
+                    </div>
+                    <div class="flex-1 min-w-0 flex flex-col justify-between h-full font-sans">
+                      <div>
+                        <span class="text-[9px] font-black block leading-none">NO. ${String(i+1).padStart(2, '0')}</span>
+                        <h4 class="text-xs font-bold truncate leading-tight mt-0.5 font-serif">${m.title}</h4>
+                        <div class="text-[10px] text-gray-600 truncate">${m.director}</div>
+                      </div>
+                      <div class="text-[10px] text-amber-800 font-bold">SCORE ${m.rating}</div>
+                      ${count < 60 ? `<div class="text-[9px] text-gray-700 italic truncate font-serif">“${m.quote}”</div>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <footer class="border-t border-black pt-2 flex justify-between font-sans text-xs font-bold">
+            <span>EDITORIAL SELECTION · ALL RIGHTS RESERVED</span>
+            <span>PRINTED IN BEIJING / HONG KONG</span>
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       5. 极简 contact sheet 底片印样 (Contact Sheet)
+       -------------------------------------------------------------------------- */
+    function renderContactTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-4 md:p-6 justify-between bg-[#141416] text-[#dedede] font-mono">
+          <header class="flex justify-between items-center border-b border-white/20 pb-2">
+            <div>
+              <div class="text-[10px] text-amber-400">KODAK TRI-X 400 · ROLL #2026</div>
+              <h1 class="text-lg md:text-xl font-bold tracking-widest text-white uppercase">
+                CONTACT SHEET // 年度底片总览
+              </h1>
+            </div>
+            <div class="text-xs text-white/50">[FRAME COUNT: ${movies.length}]</div>
+          </header>
+
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            <div class="grid ${aspect === '16-9' ? (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-6' : 'grid-cols-3')} gap-2.5 h-full items-center">
+              ${movies.map((m, idx) => `
+                <div class="bg-black p-2 border border-white/20 flex flex-col justify-between h-full max-h-[${count === 3 ? '85%' : '120px'}]">
+                  <div class="flex justify-between text-[9px] text-neutral-400 mb-1">
+                    <span>${String(idx+1).padStart(2, '0')}A</span>
+                    <span class="text-amber-400">★ ${m.rating}</span>
+                  </div>
+                  <div class="flex-1 w-full overflow-hidden my-0.5">
+                    ${renderCoverImage(m, "grayscale hover:grayscale-0 transition-all")}
+                  </div>
+                  <div class="mt-1">
+                    <div class="text-[11px] font-bold text-white truncate">${m.title}</div>
+                    ${count < 60 ? `<div class="text-[9px] text-neutral-400 truncate">${m.director}</div>` : ''}
+                    ${count === 3 ? `<div class="text-[10px] text-neutral-300 italic mt-1 line-clamp-2">“${m.quote}”</div>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <footer class="border-t border-white/20 pt-1.5 flex justify-between text-[10px] text-neutral-500">
+            <span>PROOFED ON 35MM SYSTEM</span>
+            <span>DEVELOPED FOR CINEMA LOVERS ONLY</span>
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       6. 赛博电影档案 (Cyber)
+       -------------------------------------------------------------------------- */
+    function renderCyberTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-5 md:p-6 justify-between relative overflow-hidden">
+          <header class="border-b border-[#00ffcc]/40 pb-2 flex justify-between items-center">
+            <div>
+              <span class="text-[9px] text-[#ff0055] tracking-widest block font-bold">CYBERNETIC ARCHIVE // MATRIX 2026</span>
+              <h1 class="text-xl md:text-2xl font-black text-[#00ffcc] tracking-wide mt-0.5">
+                NEURAL CINEMA LOG // 终端片单
+              </h1>
+            </div>
+            <div class="text-right font-mono text-xs text-[#00ffcc]">
+              SYS.OK // STATUS: LOADED
+            </div>
+          </header>
+
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            <div class="grid ${aspect === '16-9' ? (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-5' : 'grid-cols-3')} gap-2.5 h-full items-center">
+              ${movies.map(m => `
+                <div class="bg-[#0b1220]/80 border border-[#00ffcc]/30 p-2 flex ${count === 60 ? 'flex-col' : 'gap-2'} h-full max-h-[${count === 3 ? '85%' : '120px'}] items-center relative group">
+                  <div class="${count === 60 ? 'h-[60%] w-full' : 'w-14 h-full flex-shrink-0'} border border-[#ff0055]/50 overflow-hidden">
+                    ${renderCoverImage(m)}
+                  </div>
+                  <div class="flex-1 min-w-0 flex flex-col justify-between h-full font-mono">
+                    <div>
+                      <div class="text-[9px] text-[#ff0055] truncate">&gt; ${m.group}</div>
+                      <div class="text-xs font-bold text-white truncate">${m.title}</div>
+                      <div class="text-[9px] text-[#00ffcc]/80 truncate">${m.director}</div>
+                    </div>
+                    <div class="text-[10px] text-amber-400 font-bold">PWR: ${m.rating}/10</div>
+                    ${count < 60 ? `<div class="text-[9px] text-cyan-200/70 truncate">"${m.quote}"</div>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <footer class="border-t border-[#00ffcc]/40 pt-1.5 flex justify-between text-[10px] font-mono text-[#00ffcc]/70">
+            <span>MEM: 64TB // ENCRYPTED</span>
+            <span>END OF TRANSMISSION · 2026</span>
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       7. 电影票根手帐 (Ticket Scrapbook)
+       -------------------------------------------------------------------------- */
+    function renderTicketTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-5 md:p-6 justify-between overflow-hidden">
+          <header class="border-b border-[#38302e]/30 pb-2 flex justify-between items-center">
+            <div>
+              <span class="text-[10px] uppercase font-mono tracking-widest text-[#705e59]">STUB COLLECTION BOOK</span>
+              <h1 class="text-2xl md:text-3xl font-black text-[#2e2624] tracking-tight">
+                光影留痕 · 2026 电影票根册
+              </h1>
+            </div>
+            <div class="text-xs font-mono font-bold bg-[#ded7c8] px-2 py-1 rounded">
+              COLLECTED: ${movies.length}
+            </div>
+          </header>
+
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            <div class="grid ${aspect === '16-9' ? (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-5' : 'grid-cols-2')} gap-3 h-full items-center">
+              ${movies.map(m => `
+                <div class="bg-[#f5f1e8] p-2 rounded shadow border-l-4 border-amber-800 flex gap-2 h-full max-h-[${count === 3 ? '85%' : '120px'}] items-center relative">
+                  <!-- 胶带效果 -->
+                  <div class="absolute -top-1.5 left-4 w-8 h-3 bg-amber-200/60 rotate-2 border border-amber-300/40"></div>
+                  <div class="w-14 h-full flex-shrink-0 shadow-sm">
+                    ${renderCoverImage(m, "rounded")}
+                  </div>
+                  <div class="flex-1 min-w-0 flex flex-col justify-between h-full font-serif">
+                    <div>
+                      <span class="text-[9px] text-[#705e59] font-mono block">NO. ADMIT ONE</span>
+                      <h4 class="text-xs font-bold text-[#2a2422] truncate">${m.title}</h4>
+                      <p class="text-[10px] text-gray-600 truncate">${m.director}</p>
+                    </div>
+                    <div class="text-[10px] font-mono font-bold text-amber-900">★ ${m.rating}</div>
+                    ${count < 60 ? `<p class="text-[9px] text-gray-700 italic truncate bg-white/50 p-1 rounded">“${m.quote}”</p>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <footer class="border-t border-[#38302e]/30 pt-1.5 flex justify-between text-xs font-mono text-[#705e59]">
+            <span>THE MEMORY STAYS FOREVER</span>
+            <span>ROW 08 · SEAT 12 · 2026</span>
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       8. 新粗野主义 (Brutalist)
+       -------------------------------------------------------------------------- */
+    function renderBrutalistTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-5 md:p-6 justify-between bg-[#f5ff71] text-black font-sans overflow-hidden">
+          <header class="border-4 border-black p-3 bg-white shadow-[5px_5px_0px_#000000] flex justify-between items-center">
+            <div>
+              <h1 class="text-2xl md:text-3xl font-black uppercase tracking-tight">
+                2026 BRUTALIST MOVIE WALL!!
+              </h1>
+              <div class="text-xs font-black uppercase tracking-widest mt-0.5">绝对主观 · 拒绝平庸 · 强烈推荐</div>
+            </div>
+            <div class="text-sm font-black bg-black text-[#f5ff71] px-3 py-1">
+              ${movies.length} FILMS
+            </div>
+          </header>
+
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            <div class="grid ${aspect === '16-9' ? (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-5' : 'grid-cols-3')} gap-2.5 h-full items-center">
+              ${movies.map(m => `
+                <div class="bg-white border-3 border-black p-2 shadow-[3px_3px_0px_#000000] flex ${count === 60 ? 'flex-col' : 'gap-2'} h-full max-h-[${count === 3 ? '85%' : '120px'}] items-center">
+                  <div class="${count === 60 ? 'h-[60%] w-full' : 'w-14 h-full flex-shrink-0'} border-2 border-black">
+                    ${renderCoverImage(m)}
+                  </div>
+                  <div class="flex-1 min-w-0 flex flex-col justify-between h-full">
+                    <div>
+                      <div class="text-[9px] font-black uppercase bg-black text-white px-1 w-max leading-tight">${m.group}</div>
+                      <div class="text-xs font-black truncate leading-tight mt-0.5">${m.title}</div>
+                      <div class="text-[10px] text-gray-700 truncate font-semibold">${m.director}</div>
+                    </div>
+                    <div class="text-[11px] font-black text-red-600 font-mono">${m.rating} / 10</div>
+                    ${count < 60 ? `<div class="text-[9px] font-bold text-gray-800 truncate">“${m.quote}”</div>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <footer class="border-t-4 border-black pt-1.5 flex justify-between text-xs font-black">
+            <span>NO COMPROMISE // HIGH IMPACT</span>
+            <span>PUBLISHED: 2026.12</span>
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       9. 命令行终端 (Terminal)
+       -------------------------------------------------------------------------- */
+    function renderTerminalTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-5 md:p-6 justify-between bg-[#0a0f0d] text-[#39ff14] font-mono overflow-hidden">
+          <header class="border-b border-[#39ff14]/30 pb-2">
+            <div class="text-xs text-[#00ff88]">user@cinema-station:~/watchlist-2026$ ls -la --sort=rating</div>
+            <h1 class="text-xl md:text-2xl font-bold tracking-wide mt-1 text-[#39ff14]">
+              &gt; FILMS_ANNUAL_REPORT_2026.EXE
+            </h1>
+          </header>
+
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            <div class="grid ${aspect === '16-9' ? (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-5' : 'grid-cols-3')} gap-2 h-full items-center">
+              ${movies.map(m => `
+                <div class="border border-[#39ff14]/40 bg-[#0d1a12] p-2 flex ${count === 60 ? 'flex-col' : 'gap-2'} h-full max-h-[${count === 3 ? '85%' : '115px'}] items-center">
+                  <div class="${count === 60 ? 'h-[60%] w-full' : 'w-12 h-full flex-shrink-0'} border border-[#39ff14]/50">
+                    ${renderCoverImage(m)}
+                  </div>
+                  <div class="flex-1 min-w-0 flex flex-col justify-between h-full text-[10px]">
+                    <div>
+                      <div class="text-[9px] text-[#00ff88] truncate">[${m.group}]</div>
+                      <div class="text-xs font-bold text-white truncate">${m.title}</div>
+                      <div class="text-[9px] text-gray-400 truncate">${m.director}</div>
+                    </div>
+                    <div class="text-amber-400 font-bold">SCORE: ${m.rating}</div>
+                    ${count < 60 ? `<div class="text-[9px] text-[#39ff14]/80 truncate">"${m.quote}"</div>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <footer class="border-t border-[#39ff14]/30 pt-1 flex justify-between text-xs text-[#39ff14]/70">
+            <span>TOTAL: ${movies.length} ENTRIES LOADED</span>
+            <span>PROCESS EXITED WITH STATUS 0</span>
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       10. Y2K DVD 菜单 (Y2K)
+       -------------------------------------------------------------------------- */
+    function renderY2KTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-5 md:p-6 justify-between relative overflow-hidden">
+          <header class="border-b border-cyan-400/40 pb-2 flex justify-between items-center">
+            <div>
+              <span class="text-[10px] text-pink-400 font-bold tracking-widest uppercase block">CYBER MEDIA PLAYER 2000</span>
+              <h1 class="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-pink-400 to-amber-300">
+                DVD TITLE MENU · 2026 片单
+              </h1>
+            </div>
+            <div class="flex items-center gap-1.5 bg-black/40 px-3 py-1 rounded-full border border-cyan-400/50 text-xs">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> PLAYING
+            </div>
+          </header>
+
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            <div class="grid ${aspect === '16-9' ? (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-5' : 'grid-cols-3')} gap-3 h-full items-center">
+              ${movies.map(m => `
+                <div class="bg-gradient-to-b from-white/10 to-white/5 backdrop-blur border border-cyan-300/40 rounded-xl p-2 flex ${count === 60 ? 'flex-col' : 'gap-2'} h-full max-h-[${count === 3 ? '85%' : '120px'}] items-center shadow-lg">
+                  <div class="${count === 60 ? 'h-[60%] w-full' : 'w-14 h-full flex-shrink-0'} rounded-lg overflow-hidden border border-pink-400/50">
+                    ${renderCoverImage(m, "rounded-lg")}
+                  </div>
+                  <div class="flex-1 min-w-0 flex flex-col justify-between h-full">
+                    <div>
+                      <span class="text-[9px] bg-pink-500/20 text-pink-300 px-1.5 py-0.2 rounded text-scale-down">${m.group}</span>
+                      <h4 class="text-xs font-bold text-white truncate mt-0.5">${m.title}</h4>
+                      <p class="text-[10px] text-cyan-200/80 truncate">${m.director}</p>
+                    </div>
+                    <div class="text-[10px] font-bold text-amber-300">★ ${m.rating}</div>
+                    ${count < 60 ? `<p class="text-[9px] text-gray-300 truncate italic">“${m.quote}”</p>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <footer class="border-t border-cyan-400/40 pt-1.5 flex justify-between text-xs text-cyan-300">
+            <span>[REW] [PAUSE] [FFWD] [EJECT]</span>
+            <span>DOLBY DIGITAL 5.1 SURROUND</span>
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       11. 宽银幕片尾字幕 (Credits)
+       -------------------------------------------------------------------------- */
+    function renderCreditsTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-6 justify-between bg-black text-[#e0e0e0] font-serif overflow-hidden">
+          <header class="text-center pb-2 border-b border-white/20">
+            <div class="text-xs tracking-[0.3em] uppercase text-amber-400/80 font-sans">A MOTION PICTURE SELECTION</div>
+            <h1 class="text-2xl md:text-3xl font-normal tracking-widest mt-1 text-white uppercase">
+              2026 · ANNUAL ROLL OF HONOUR
+            </h1>
+          </header>
+
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            <div class="grid ${aspect === '16-9' ? (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-5' : 'grid-cols-3')} gap-3 h-full items-center">
+              ${movies.map(m => `
+                <div class="flex gap-2.5 h-full max-h-[${count === 3 ? '85%' : '120px'}] items-center border-b border-white/10 pb-1">
+                  <div class="w-12 h-full flex-shrink-0 shadow-md">
+                    ${renderCoverImage(m)}
+                  </div>
+                  <div class="flex-1 min-w-0 flex flex-col justify-between h-full font-serif">
+                    <div>
+                      <div class="text-[9px] text-amber-300 uppercase tracking-wider">${m.group}</div>
+                      <h4 class="text-xs font-bold text-white truncate">${m.title}</h4>
+                      <div class="text-[10px] text-gray-400 italic truncate">${m.director}</div>
+                    </div>
+                    <div class="text-[10px] text-amber-400 font-sans">SCORE ${m.rating}</div>
+                    ${count < 60 ? `<div class="text-[9px] text-gray-300 truncate italic">“${m.quote}”</div>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <footer class="border-t border-white/20 pt-2 text-center text-xs tracking-widest text-neutral-500 uppercase font-sans">
+            THE END · ALL STORIES BELONG TO THE WATCHERS
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       12. 报纸年度电影评论版 (Newspaper)
+       -------------------------------------------------------------------------- */
+    function renderNewspaperTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-6 justify-between bg-[#f4eee1] text-[#1c1a17] font-serif overflow-hidden">
+          <header class="border-b-2 border-black pb-2">
+            <div class="flex justify-between items-center text-xs border-b border-black/40 pb-1 font-sans">
+              <span>VOL. XXVI NO. 365</span>
+              <span class="font-bold">2026 年度文艺电影特辑</span>
+              <span>PRICE: ONE TICKET</span>
+            </div>
+            <div class="text-center pt-2">
+              <h1 class="text-3xl md:text-4xl font-black uppercase tracking-tight">
+                光影副刊 · 2026 年度影评推荐特版
+              </h1>
+            </div>
+          </header>
+
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            <div class="grid ${aspect === '16-9' ? (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-5' : 'grid-cols-3')} gap-3 h-full items-center">
+              ${movies.map(m => `
+                <div class="border-r border-black/30 pr-2 flex gap-2 h-full max-h-[${count === 3 ? '85%' : '120px'}] items-center">
+                  <div class="w-12 h-full flex-shrink-0">
+                    ${renderCoverImage(m)}
+                  </div>
+                  <div class="flex-1 min-w-0 flex flex-col justify-between h-full">
+                    <div>
+                      <span class="text-[9px] bg-black text-white px-1 font-sans">${m.group}</span>
+                      <h4 class="text-xs font-bold text-black truncate mt-0.5">${m.title}</h4>
+                      <p class="text-[10px] text-gray-700 italic truncate">${m.director} / 导</p>
+                    </div>
+                    <div class="text-[10px] text-red-900 font-sans font-bold">★ ${m.rating}</div>
+                    ${count < 60 ? `<p class="text-[9px] text-neutral-800 leading-snug line-clamp-2">“${m.quote}”</p>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <footer class="border-t-2 border-black pt-1.5 flex justify-between text-xs font-sans font-bold">
+            <span>CINEMA REVIEW SECTION · DAILY DISPATCH</span>
+            <span>READERS ARE ENCOURAGED TO REVISIT</span>
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       13. 热敏小票电影院票根串 (Thermal Receipt)
+       -------------------------------------------------------------------------- */
+    function renderThermalTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-4 md:p-6 justify-between bg-[#1e222a] text-[#111] font-mono items-center overflow-hidden">
+          <div class="w-full max-w-[950px] h-full bg-[#fdfcf7] p-4 md:p-6 shadow-2xl flex flex-col justify-between border-t-8 border-b-8 border-dashed border-[#dcd7cb]">
+            <header class="text-center pb-2 border-b-2 border-dashed border-black">
+              <div class="text-xs tracking-widest font-bold">*** CINEMA TICKET RECEIPT ***</div>
+              <h1 class="text-xl md:text-2xl font-black mt-0.5">2026 年度观影消费明细单</h1>
+              <div class="text-[10px] text-gray-600">STORE ID: #88092 · CLERK: SELF</div>
+            </header>
+
+            <div class="flex-1 my-2 overflow-hidden flex flex-col justify-center">
+              <div class="grid ${aspect === '16-9' ? (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-5' : 'grid-cols-3')} gap-2 h-full items-center">
+                ${movies.map(m => `
+                  <div class="border-b border-dashed border-black/40 pb-1 flex gap-2 h-full max-h-[${count === 3 ? '85%' : '110px'}] items-center">
+                    <div class="w-12 h-full flex-shrink-0">
+                      ${renderCoverImage(m)}
+                    </div>
+                    <div class="flex-1 min-w-0 flex flex-col justify-between h-full text-[10px]">
+                      <div>
+                        <div class="text-[9px] text-gray-500 truncate">${m.group}</div>
+                        <div class="text-xs font-bold text-black truncate leading-tight">${m.title}</div>
+                        <div class="text-[9px] text-gray-600 truncate">${m.director}</div>
+                      </div>
+                      <div class="font-bold text-black">PTS: ${m.rating}</div>
+                      ${count < 60 ? `<div class="text-[9px] text-gray-700 italic truncate">"${m.quote}"</div>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <footer class="border-t-2 border-dashed border-black pt-2 flex justify-between text-xs font-bold">
+              <span>ITEMS: ${movies.length} FILMS</span>
+              <span>THANK YOU FOR WATCHING!</span>
+            </footer>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       14. 灵感便利贴墙 (Notes)
+       -------------------------------------------------------------------------- */
+    function renderNotesTheme(movies, variant, count, aspect) {
+      const colors = ['bg-yellow-200', 'bg-rose-200', 'bg-emerald-200', 'bg-sky-200', 'bg-amber-200'];
+      return `
+        <div class="h-full flex flex-col p-5 md:p-6 justify-between overflow-hidden">
+          <header class="text-center pb-2">
+            <span class="px-3 py-1 bg-white/20 backdrop-blur rounded-full text-xs font-bold text-white">
+              📌 2026 灵感手账便签墙
+            </span>
+            <h1 class="text-2xl md:text-3xl font-black text-amber-200 mt-1 font-serif">
+              写在便签上的电影记忆
+            </h1>
+          </header>
+
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            <div class="grid ${aspect === '16-9' ? (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-5' : 'grid-cols-3')} gap-3 h-full items-center">
+              ${movies.map((m, i) => {
+                const c = colors[i % colors.length];
+                return `
+                  <div class="${c} text-black p-2.5 rounded-lg shadow-md flex gap-2 h-full max-h-[${count === 3 ? '85%' : '120px'}] items-center rotate-[${(i%3 - 1)*1.5}deg] relative">
+                    <!-- 图钉 -->
+                    <div class="w-2.5 h-2.5 rounded-full bg-red-600 border border-white absolute -top-1 left-1/2 -translate-x-1/2 shadow-sm"></div>
+                    <div class="w-12 h-full flex-shrink-0 shadow-sm rounded overflow-hidden">
+                      ${renderCoverImage(m, "rounded")}
+                    </div>
+                    <div class="flex-1 min-w-0 flex flex-col justify-between h-full font-serif">
+                      <div>
+                        <span class="text-[9px] font-sans font-bold opacity-75">${m.group}</span>
+                        <h4 class="text-xs font-bold truncate leading-tight">${m.title}</h4>
+                        <div class="text-[10px] text-gray-700 truncate">${m.director}</div>
+                      </div>
+                      <div class="text-[10px] font-sans font-bold text-amber-900">★ ${m.rating}</div>
+                      ${count < 60 ? `<p class="text-[9px] italic line-clamp-2 leading-tight">“${m.quote}”</p>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <footer class="text-center text-xs text-gray-400 font-serif">
+            贴在墙上的不是光影，是走过这一年的心情坐标
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       15. 原生海报长廊 (Gallery)
+       -------------------------------------------------------------------------- */
+    function renderGalleryTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-5 md:p-6 justify-between bg-[#07080a] text-white overflow-hidden">
+          <header class="border-b border-white/10 pb-2 flex justify-between items-end">
+            <div>
+              <span class="text-[10px] text-amber-500 font-mono tracking-widest block">CURATED POSTER GALLERY</span>
+              <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">
+                2026 年度海报画廊
+              </h1>
+            </div>
+            <div class="text-xs font-mono text-gray-400">TOTAL: ${movies.length} FILMS</div>
+          </header>
+
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            <div class="grid ${aspect === '16-9' ? (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-5' : 'grid-cols-3')} gap-2.5 h-full items-center">
+              ${movies.map(m => `
+                <div class="bg-[#11141c] border border-white/10 rounded-lg p-1.5 flex flex-col justify-between h-full max-h-[${count === 3 ? '90%' : '135px'}] group hover:border-amber-500/50 transition">
+                  <div class="flex-1 w-full overflow-hidden rounded shadow">
+                    ${renderCoverImage(m, "rounded")}
+                  </div>
+                  <div class="mt-1">
+                    <div class="flex justify-between items-center text-[9px] text-gray-400">
+                      <span class="truncate">${m.director}</span>
+                      <span class="text-amber-400 font-bold ml-1">★ ${m.rating}</span>
+                    </div>
+                    <div class="text-xs font-bold text-white truncate mt-0.5">${m.title}</div>
+                    ${count === 3 ? `<p class="text-[10px] text-gray-300 italic mt-1 line-clamp-2">“${m.quote}”</p>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <footer class="border-t border-white/10 pt-1.5 flex justify-between text-xs text-gray-500">
+            <span>HIGH FIDELITY POSTER EXHIBITION</span>
+            <span>2026 FILM SELECTION</span>
+          </footer>
+        </div>
+      `;
+    }
+
+    /* --------------------------------------------------------------------------
+       16. 录像带货架书脊 (VHS Spine)
+       -------------------------------------------------------------------------- */
+    function renderVhsTheme(movies, variant, count, aspect) {
+      return `
+        <div class="h-full flex flex-col p-5 md:p-6 justify-between bg-[#191614] text-[#f7ede2] overflow-hidden">
+          <header class="border-b-2 border-[#5c4033] pb-2 flex justify-between items-center">
+            <div>
+              <span class="text-[10px] text-amber-500 font-mono tracking-widest block">RENTAL STORE COLLECTION</span>
+              <h1 class="text-2xl md:text-3xl font-black text-amber-200 tracking-wide font-serif">
+                午夜录像带店 · 2026 货架
+              </h1>
+            </div>
+            <div class="text-xs font-mono bg-[#3d2b1f] text-amber-300 px-2 py-1 rounded">
+              TAPES: ${movies.length}
+            </div>
+          </header>
+
+          <div class="flex-1 my-3 overflow-hidden flex flex-col justify-center">
+            <div class="grid ${aspect === '16-9' ? (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-10' : 'grid-cols-5') : (count === 3 ? 'grid-cols-3' : count === 60 ? 'grid-cols-5' : 'grid-cols-3')} gap-2 h-full items-center">
+              ${movies.map(m => `
+                <div class="bg-[#2a2420] border-l-4 border-amber-600 p-2 flex gap-2 h-full max-h-[${count === 3 ? '85%' : '120px'}] items-center shadow-md">
+                  <div class="w-12 h-full flex-shrink-0">
+                    ${renderCoverImage(m, "rounded-none")}
+                  </div>
+                  <div class="flex-1 min-w-0 flex flex-col justify-between h-full font-sans">
+                    <div>
+                      <span class="text-[9px] font-mono text-amber-400 block">${m.group}</span>
+                      <h4 class="text-xs font-bold text-white truncate font-serif">${m.title}</h4>
+                      <div class="text-[10px] text-gray-400 truncate">${m.director}</div>
+                    </div>
+                    <div class="text-[10px] font-mono font-bold text-amber-500">★ ${m.rating}</div>
+                    ${count < 60 ? `<div class="text-[9px] text-gray-300 truncate italic">“${m.quote}”</div>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <footer class="border-t-2 border-[#5c4033] pt-1.5 flex justify-between text-xs font-mono text-gray-400">
+            <span>BE KIND, REWIND // 押金已付</span>
+            <span>MEMBERSHIP ID: 2026-VIP</span>
+          </footer>
+        </div>
+      `;
+    }
+
+    // 初始启动执行
+    initSidebar();
+    renderPoster();
+  </script>
+</body>
+</html>
