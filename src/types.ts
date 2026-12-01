@@ -16,15 +16,16 @@ export type TemplateId =
   | 'newspaper'
   | 'receipt'
   | 'todo'
+  | 'coverWall'
+  | 'shelf'
 
 export type ExportFormat = 'png' | 'jpg' | 'webp'
 
 /**
  * 内容类型：这张海报在讲什么。
- * P1 先落地三类——年度软件、AI 创作者与信息源、榜单；
- * 电影 / 书 / 歌曲等按 docs/content-model.md 的路线图在 P3 接入。
+ * P1 落地软件 / 名录 / 榜单 / 清单；P3 接入作品类——电影、书、音乐。
  */
-export type ContentKind = 'apps' | 'creators' | 'tier' | 'list'
+export type ContentKind = 'apps' | 'creators' | 'tier' | 'list' | 'films' | 'books' | 'music'
 
 export type AppItem = {
   id: string
@@ -36,6 +37,13 @@ export type AppItem = {
   note: string
   rating: number
   tags: string[]
+  /** 作品类内容：导演 / 作者 / 歌手 */
+  subtitle?: string
+  /** 作品发布年，留空表示不标 */
+  year?: number | null
+  /** 封面裁切焦点（0–100，50 为居中） */
+  focusX?: number
+  focusY?: number
   /** 清单类内容：是否已完成（D5，勾选状态可进导出图） */
   done?: boolean
 }
@@ -144,6 +152,9 @@ export type CategoryView = {
     note: string
     rating: number
     tags: string[]
+    subtitle: string
+    focusX: number
+    focusY: number
     done: boolean
   }[]
 }

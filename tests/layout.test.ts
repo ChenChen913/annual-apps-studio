@@ -197,8 +197,8 @@ describe('内置素材引用', () => {
 })
 
 describe('模板与图标数据', () => {
-  it('15 套模板都有完整的默认排版参数', () => {
-    expect(TEMPLATES).toHaveLength(15)
+  it('17 套模板都有完整的默认排版参数', () => {
+    expect(TEMPLATES).toHaveLength(17)
     for (const template of TEMPLATES) {
       expect(getTemplate(template.id).defaults.iconSize).toBeGreaterThan(0)
     }

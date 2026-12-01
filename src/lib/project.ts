@@ -70,6 +70,13 @@ function sanitizeApp(input: unknown): AppItem | null {
     note: text(app.note, '').slice(0, 90),
     rating: Math.round(rating),
     tags,
+    subtitle: text(app.subtitle, '').slice(0, 30),
+    year:
+      typeof app.year === 'number' && Number.isFinite(app.year)
+        ? Math.round(clampNumber(app.year, 0, 0, 2999)) || null
+        : null,
+    focusX: Math.round(clampNumber(app.focusX, 50, 0, 100)),
+    focusY: Math.round(clampNumber(app.focusY, 50, 0, 100)),
     done: app.done === true,
   }
 }
@@ -128,7 +135,13 @@ export function sanitizeDoc(input: unknown): PosterDoc {
     : 'elegant'
   // v3 及更早的文档没有 kind：名录按 templateId === 'index' 推导，其余都是软件
   const declaredKind: ContentKind | null =
-    raw.kind === 'apps' || raw.kind === 'creators' || raw.kind === 'tier' || raw.kind === 'list'
+    raw.kind === 'apps' ||
+    raw.kind === 'creators' ||
+    raw.kind === 'tier' ||
+    raw.kind === 'list' ||
+    raw.kind === 'films' ||
+    raw.kind === 'books' ||
+    raw.kind === 'music'
       ? (raw.kind as ContentKind)
       : null
   const kind: ContentKind = declaredKind ?? (baseTemplateId === 'index' ? 'creators' : 'apps')

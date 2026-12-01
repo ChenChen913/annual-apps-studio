@@ -37,7 +37,7 @@ type PosterStore = {
   updateAppMeta: (
     categoryId: string,
     appId: string,
-    patch: Partial<Pick<AppItem, 'note' | 'rating' | 'tags' | 'done'>>,
+    patch: Partial<Pick<AppItem, 'note' | 'rating' | 'tags' | 'done' | 'subtitle' | 'focusX' | 'focusY'>>,
     historyKey?: string,
   ) => void
   moveApp: (categoryId: string, appId: string, direction: -1 | 1) => void
@@ -178,6 +178,9 @@ export const usePosterStore = create<PosterStore>()(
                   note: '',
                   rating: 0,
                   tags: [],
+                  subtitle: '',
+                  focusX: 50,
+                  focusY: 50,
                 },
               ],
             })),

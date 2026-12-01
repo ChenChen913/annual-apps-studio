@@ -2,7 +2,7 @@
  * 预览排版校验脚本。
  *
  * 目的：把「模板 × 画幅」的排版问题变成可复现的检查，而不是靠肉眼一张张看。
- * 对 15 个模板 × 6 种画幅逐个切换，再单独检查名录、榜单、清单与热敏小票，检查三件事：
+ * 对 17 个模板 × 6 种画幅逐个切换，再单独检查名录、榜单、清单、作品三类与热敏小票，检查三件事：
  *   1. 画布内没有条目越过海报边界（此前 9:16 下像素/可爱等模板会被裁切）；
  *   2. 没有重复的渲染错误（ErrorBoundary 的兜底 DOM 不应出现）；
  *   3. 切换过程中浏览器控制台没有 error。
@@ -89,7 +89,7 @@ try {
       const box = poster.getBoundingClientRect()
       const crashed = !!poster.querySelector('.poster-crash')
       const escapees = []
-      poster.querySelectorAll('.app, .tm-app, .idx2-cell, .jp-item, .tier-item, .todo-item, .receipt-row').forEach((node) => {
+      poster.querySelectorAll('.app, .tm-app, .idx2-cell, .jp-item, .tier-item, .todo-item, .receipt-row, .cover-card, .shelf-book').forEach((node) => {
         const rect = node.getBoundingClientRect()
         if (rect.height === 0 && rect.width === 0) return
         if (rect.bottom > box.bottom + 1 || rect.right > box.right + 1 || rect.left < box.left - 1) {
@@ -226,9 +226,38 @@ try {
     }
   }
 
+  // 作品类：片单 / 书单 / 音乐，各载入一次示例，检查封面格与书脊是否越界
+  for (const [kind, selector, expected, label] of [
+    ['films', '.cover-card', 12, '片单'],
+    ['books', '.shelf-book', 30, '书单'],
+    ['music', '.cover-card', 12, '音乐'],
+  ]) {
+    await page.click('[data-tab="content"]')
+    await sleep(150)
+    await page.click(`.content-type-card[data-content-kind="${kind}"] button`)
+    await sleep(900)
+    for (const ratio of ratios) {
+      await page.click(`button[data-ratio="${ratio}"]`)
+      await sleep(150)
+      const result = await inspect()
+      const count = await page.$$eval(selector, (nodes) => nodes.length)
+      checked += 1
+      if (result.missing) problems.push({ kind: 'layout', text: `${kind} × ${ratio}: 没有渲染出海报` })
+      if (result.crashed) problems.push({ kind: 'layout', text: `${kind} × ${ratio}: 触发了错误兜底` })
+      if (count !== expected) {
+        problems.push({ kind: 'layout', text: `${kind} × ${ratio}: ${label}条目为 ${count}，应为 ${expected}` })
+      }
+      if (result.escaped) {
+        problems.push({
+          kind: 'layout',
+          text: `${kind} × ${ratio}: ${result.escaped} 个条目越界（${result.escapees.join(', ')}）`,
+        })
+      }
+    }
+  }
+
   await browser.close()
-  console.log(`已检查 ${checked} 个「模板 × 画幅」组合`)} finally {
-  server.kill()
+  console.log(`已检查 ${checked} 个「模板 × 画幅」组合`)} finally {  server.kill()
 }
 
 if (problems.length) {

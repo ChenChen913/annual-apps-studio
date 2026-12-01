@@ -29,6 +29,10 @@ type IconPickerProps = {
   /** replace 模式下当前应用的内置图标 id，用于「恢复默认」 */
   currentLibraryId?: string | null
   canReset?: boolean
+  /** 上传按钮与文案里的素材名：默认「图标」，封面场景传「封面」 */
+  assetLabel?: string
+  /** 上传处理函数：图标走方形圆角裁切，封面走原比例压缩 */
+  processFile?: (file: File) => Promise<string>
   onClose: () => void
   onPick: (icon: IconPick, name?: string) => void
   onReset?: () => void
@@ -56,6 +60,8 @@ export function IconPicker({
   title,
   currentLibraryId,
   canReset,
+  assetLabel = '图标',
+  processFile = processIconFile,
   onClose,
   onPick,
   onReset,
@@ -239,7 +245,7 @@ export function IconPicker({
     setBusy(true)
     setError(null)
     try {
-      const dataUrl = await processIconFile(file)
+      const dataUrl = await processFile(file)
       if (mode === 'replace') {
         onPick({ libraryId: null, iconSrc: dataUrl })
         onClose()
@@ -577,7 +583,7 @@ export function IconPicker({
         <footer className="modal-foot">
           <button className="btn" type="button" onClick={() => fileRef.current?.click()} disabled={busy}>
             {busy ? <Loader2 className="animate-spin" size={14} /> : <Upload size={14} />}
-            {busy ? '处理中…' : '上传本地图标'}
+            {busy ? '处理中…' : `上传本地${assetLabel}`}
           </button>
           {resetVisible && onReset && (
             <button

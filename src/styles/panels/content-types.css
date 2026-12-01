@@ -23,8 +23,8 @@
   box-shadow: inset 0 0 0 1px rgba(47, 107, 88, 0.1);
 }
 
-/* 四张内容卡片按 2×2 排列；单张跨行留给以后类型变多时用 */
-.content-type-card.is-wide {
+/* 类型为奇数时，最后一张跨两列，避免右下角留空 */
+.content-type-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 

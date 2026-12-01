@@ -116,6 +116,23 @@ export async function processIconFile(file: File): Promise<string> {
   return target.toDataURL('image/webp', 0.92)
 }
 
+export async function processCoverFile(file: File): Promise<string> {
+  const image = await loadImage(file)
+  const maxSide = 1440
+  const ratio = Math.min(1, maxSide / Math.max(image.width, image.height))
+  const width = Math.max(1, Math.round(image.width * ratio))
+  const height = Math.max(1, Math.round(image.height * ratio))
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('无法处理封面图片')
+  context.imageSmoothingQuality = 'high'
+  // 封面保留原始比例，不裁方、不加圆角；裁切交给海报上的焦点
+  context.drawImage(image, 0, 0, width, height)
+  return canvas.toDataURL('image/webp', 0.9)
+}
+
 export async function processBackgroundFile(file: File): Promise<string> {
   const image = await loadImage(file)
   const maxWidth = 2400

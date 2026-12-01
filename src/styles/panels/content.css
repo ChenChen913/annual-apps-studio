@@ -350,3 +350,40 @@
   padding: 6px;
   font-size: 11px;
 }
+
+/* 封面焦点（P3）：作品类条目展开后出现 */
+.cover-focus {
+  padding: 9px 10px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+}
+
+.focus-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.focus-row span {
+  width: 30px;
+  flex: none;
+}
+
+.focus-row input[type="range"] {
+  flex: 1;
+  accent-color: #2f6b58;
+}
+
+.focus-row b {
+  width: 34px;
+  flex: none;
+  color: var(--muted);
+  font-family: "Consolas", monospace;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: right;
+}

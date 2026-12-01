@@ -3,6 +3,14 @@ import { createAiIndexDoc } from './aiIndex'
 import { createDefaultDoc } from './defaultProject'
 import { createTierBlankDoc, createTierDoc } from './tierSample'
 import { createListBlankDoc, createListDoc } from './listSample'
+import {
+  createBooksBlankDoc,
+  createBooksDoc,
+  createFilmsBlankDoc,
+  createFilmsDoc,
+  createMusicBlankDoc,
+  createMusicDoc,
+} from './workSample'
 import { uid } from '../lib/id'
 
 /**
@@ -29,6 +37,11 @@ export type ContentKindSpec = {
   showSiteUrl: boolean
   /** 清单类内容：条目带勾选框 */
   showChecklist: boolean
+  /** 作品类内容：条目带封面 */
+  showCover: boolean
+  /** 作品类内容：副标题字段（导演 / 作者 / 歌手） */
+  showSubtitle: boolean
+  subtitleLabel: string
   sampleLabel: string
   createSample: () => PosterDoc
   createBlank: () => PosterDoc
@@ -63,6 +76,9 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     showRating: true,
     showSiteUrl: false,
     showChecklist: false,
+    showCover: false,
+    showSubtitle: false,
+    subtitleLabel: '',
     sampleLabel: '新建软件海报',
     createSample: createDefaultDoc,
     createBlank: createBlankApps,
@@ -79,6 +95,9 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     showRating: false,
     showSiteUrl: true,
     showChecklist: false,
+    showCover: false,
+    showSubtitle: false,
+    subtitleLabel: '',
     sampleLabel: '载入示例',
     createSample: createAiIndexDoc,
     createBlank: createBlankCreators,
@@ -95,6 +114,9 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     showRating: false,
     showSiteUrl: false,
     showChecklist: false,
+    showCover: false,
+    showSubtitle: false,
+    subtitleLabel: '',
     sampleLabel: '载入示例',
     createSample: createTierDoc,
     createBlank: createTierBlankDoc,
@@ -111,9 +133,69 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     showRating: false,
     showSiteUrl: false,
     showChecklist: true,
+    showCover: false,
+    showSubtitle: false,
+    subtitleLabel: '',
     sampleLabel: '载入示例',
     createSample: createListDoc,
     createBlank: createListBlankDoc,
+  },
+  films: {
+    id: 'films',
+    name: '年度片单',
+    summary: '封面墙 · 海报 + 导演 / 评分',
+    sectionLabel: '分组',
+    entryLabel: '电影',
+    noteLabel: '一句话推荐',
+    noteMax: 60,
+    notePlaceholder: '为什么值得看？例如：声音比画面更让人不安',
+    showRating: true,
+    showSiteUrl: false,
+    showChecklist: false,
+    showCover: true,
+    showSubtitle: true,
+    subtitleLabel: '导演',
+    sampleLabel: '载入示例',
+    createSample: createFilmsDoc,
+    createBlank: createFilmsBlankDoc,
+  },
+  books: {
+    id: 'books',
+    name: '年度书单',
+    summary: '书脊货架 · 封面 + 作者 / 评分',
+    sectionLabel: '分组',
+    entryLabel: '书',
+    noteLabel: '一句话推荐',
+    noteMax: 60,
+    notePlaceholder: '为什么值得读？例如：短，但余味很长',
+    showRating: true,
+    showSiteUrl: false,
+    showChecklist: false,
+    showCover: true,
+    showSubtitle: true,
+    subtitleLabel: '作者',
+    sampleLabel: '载入示例',
+    createSample: createBooksDoc,
+    createBlank: createBooksBlankDoc,
+  },
+  music: {
+    id: 'music',
+    name: '年度音乐',
+    summary: '封面墙 · 专辑 + 歌手',
+    sectionLabel: '分组',
+    entryLabel: '专辑',
+    noteLabel: '一句话推荐',
+    noteMax: 60,
+    notePlaceholder: '适合什么时候听？例如：适合深夜，也适合长途',
+    showRating: false,
+    showSiteUrl: false,
+    showChecklist: false,
+    showCover: true,
+    showSubtitle: true,
+    subtitleLabel: '歌手',
+    sampleLabel: '载入示例',
+    createSample: createMusicDoc,
+    createBlank: createMusicBlankDoc,
   },
 }
 
@@ -122,6 +204,9 @@ export const CONTENT_KIND_LIST: ContentKindSpec[] = [
   CONTENT_KINDS.creators,
   CONTENT_KINDS.tier,
   CONTENT_KINDS.list,
+  CONTENT_KINDS.films,
+  CONTENT_KINDS.books,
+  CONTENT_KINDS.music,
 ]
 
 export function contentKind(kind: ContentKind): ContentKindSpec {

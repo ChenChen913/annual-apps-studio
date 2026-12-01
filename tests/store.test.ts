@@ -195,6 +195,14 @@ describe('模板与画幅', () => {
     expect(store().doc.categories.flatMap((category) => category.apps)).toHaveLength(12)
   })
 
+  it('载入书单示例得到 30 本书与货架版式', () => {
+    store().loadKindSample('books')
+    expect(store().doc.kind).toBe('books')
+    expect(store().doc.templateId).toBe('shelf')
+    expect(store().doc.categories.map((category) => category.name)).toEqual(['文学', '传记', '社科'])
+    expect(store().doc.categories.flatMap((category) => category.apps)).toHaveLength(30)
+  })
+
   it('清单示例可勾选，撤销能回退完成状态', () => {
     store().loadKindSample('list')
     expect(store().doc.kind).toBe('list')

@@ -180,6 +180,26 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     columnsLocked: true,
     recommendedRatio: '4:5',
   },
+  coverWall: {
+    layout: 'flow',
+    top: 180,
+    bottom: 90,
+    labelGap: 12,
+    paper: false,
+    supportsMeta: true,
+    columnsLocked: true,
+    recommendedRatio: '4:5',
+  },
+  shelf: {
+    layout: 'flow',
+    top: 190,
+    bottom: 90,
+    labelGap: 12,
+    paper: true,
+    supportsMeta: true,
+    columnsLocked: true,
+    recommendedRatio: '16:9',
+  },
 }
 
 export function templateChrome(id: TemplateId): TemplateChrome {

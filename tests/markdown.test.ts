@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultCategories, createDefaultDoc } from '../src/data/defaultProject'
 import { createListDoc } from '../src/data/listSample'
+import { createFilmsDoc, createMusicDoc } from '../src/data/workSample'
 import type { Category, ContentKind, PosterDoc } from '../src/types'
 import {
   buildMarkdown,
@@ -62,6 +63,18 @@ describe('Markdown 导出', () => {
     expect(md).toContain('| # | 名称 | 理由 |')
     expect(md).toContain('| 1 | ChatGPT | 默认入口 |')
     expect(md).toContain('## S')
+  })
+
+  it('作品类导出导演 / 作者 / 歌手列', () => {
+    const film = createFilmsDoc()
+    const md = buildMarkdown(film, { generatedAt })
+    expect(md).toContain('| # | 名称 | 导演 | 评分 | 一句话推荐 |')
+    expect(md).toContain('| 1 | 沙丘：第二部 | 丹尼斯·维伦纽瓦 | ★★★★★ |')
+
+    const music = createMusicDoc()
+    const musicMd = buildMarkdown(music, { generatedAt })
+    expect(musicMd).toContain('| # | 名称 | 歌手 | 一句话推荐 |')
+    expect(musicMd).not.toContain('评分')
   })
 
   it('清单输出任务列表，保留勾选状态且不受评分影响', () => {

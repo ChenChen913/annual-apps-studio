@@ -22,6 +22,19 @@ const NOTE_HEADER: Record<ContentKind, string> = {
   creators: '备注 / 网址',
   tier: '理由',
   list: '备注',
+  films: '一句话推荐',
+  books: '一句话推荐',
+  music: '一句话推荐',
+}
+
+const SUBTITLE_HEADER: Record<ContentKind, string> = {
+  apps: '副标题',
+  creators: '副标题',
+  tier: '副标题',
+  list: '副标题',
+  films: '导演',
+  books: '作者',
+  music: '歌手',
 }
 
 export function ratingStars(rating: number): string {
@@ -89,6 +102,7 @@ export function buildMarkdown(doc: PosterDoc, options: MarkdownOptions = {}): st
   const apps = doc.categories.flatMap((category) => category.apps)
   const hasRating = apps.some((app) => app.rating > 0)
   const hasNote = apps.some((app) => app.note.trim())
+  const hasSubtitle = apps.some((app) => app.subtitle?.trim())
   const hasTags = apps.some((app) => app.tags.length > 0)
 
   for (const category of doc.categories) {
@@ -106,6 +120,7 @@ export function buildMarkdown(doc: PosterDoc, options: MarkdownOptions = {}): st
     }
 
     const headers = ['#', '名称']
+    if (hasSubtitle) headers.push(SUBTITLE_HEADER[doc.kind])
     if (hasRating) headers.push('评分')
     if (hasNote) headers.push(NOTE_HEADER[doc.kind])
     if (hasTags) headers.push('标签')
@@ -114,6 +129,7 @@ export function buildMarkdown(doc: PosterDoc, options: MarkdownOptions = {}): st
 
     category.apps.forEach((app, index) => {
       const cells = [String(index + 1), cell(app.name)]
+      if (hasSubtitle) cells.push(cell(app.subtitle ?? '') || '—')
       if (hasRating) cells.push(ratingStars(app.rating) || '—')
       if (hasNote) cells.push(cell(app.note) || '—')
       if (hasTags) cells.push(cell(app.tags.map((tag) => `#${tag}`).join(' ')) || '—')
@@ -139,8 +155,9 @@ export function buildPlainText(doc: PosterDoc): string {
     lines.push(`【${category.name || '未命名'}】`)
     for (const app of category.apps) {
       const check = app.done ? '[x]' : '[ ]'
+      const subtitle = app.subtitle?.trim() ? `（${app.subtitle.trim()}）` : ''
       const note = app.note.trim() ? ` —— ${app.note.trim()}` : ''
-      lines.push(`- ${check} ${app.name}${note}`)
+      lines.push(`- ${check} ${app.name}${subtitle}${note}`)
     }
     lines.push('')
   }

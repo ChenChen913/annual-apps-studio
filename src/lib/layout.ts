@@ -59,8 +59,13 @@ export function computeFit(doc: PosterDoc): LayoutFit {
   const chrome = templateChrome(doc.templateId)
   const absolute = chrome.layout === 'absolute'
 
-  // 清单类版式按行排版，不用图标尺寸推导；行数再多也不做「溢出」提示
-  if (doc.templateId === 'receipt' || doc.templateId === 'todo') {
+  // 清单类与作品版式按自身规则排版，不用图标尺寸推导；行数再多也不做「溢出」提示
+  if (
+    doc.templateId === 'receipt' ||
+    doc.templateId === 'todo' ||
+    doc.templateId === 'coverWall' ||
+    doc.templateId === 'shelf'
+  ) {
     return {
       columns: 1,
       rows,

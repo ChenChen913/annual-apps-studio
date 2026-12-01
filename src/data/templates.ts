@@ -379,6 +379,52 @@ const TEMPLATE_SEEDS: TemplateSeed[] = [
       startY: 230,
     },
   },
+  {
+    id: 'coverWall',
+    name: '封面墙',
+    english: 'COVER WALL',
+    description: '2:3 封面等格排列，自动计算行列与留白；封面可设裁切焦点，缺图时用渐变占位。',
+    tags: ['作品', '封面'],
+    recommendBg: 'midnight',
+    recommendBgName: '午夜蓝',
+    defaults: {
+      columns: 5,
+      color: '#f4f0e6',
+      dim: 0,
+      shadow: false,
+      titleSize: 78,
+      catSize: 20,
+      nameSize: 16,
+      iconSize: 120,
+      gapX: 240,
+      gapY: 340,
+      startX: 88,
+      startY: 180,
+    },
+  },
+  {
+    id: 'shelf',
+    name: '书脊货架',
+    english: 'SHELF',
+    description: '分组书架，书脊高低错落、底部对齐；书名竖排，封面作为书脊底图。',
+    tags: ['作品', '书'],
+    recommendBg: 'paper',
+    recommendBgName: '米白纸',
+    defaults: {
+      columns: 5,
+      color: '#2a241c',
+      dim: 0,
+      shadow: false,
+      titleSize: 74,
+      catSize: 24,
+      nameSize: 14,
+      iconSize: 120,
+      gapX: 240,
+      gapY: 300,
+      startX: 90,
+      startY: 190,
+    },
+  },
 ]
 
 /** 模板元信息 = 模板自身的默认值 + 静态排版契约（chrome）。新增模板只需补一条 seed。 */
@@ -463,6 +509,16 @@ export function resolveTemplateLayout(
     startY,
   }
 
+  // 封面墙 / 书脊货架由组件自己算行列，间距与首行不参与通用网格收敛
+  if (id === 'coverWall' || id === 'shelf') {
+    return {
+      ...base,
+      iconSize: template.defaults.iconSize,
+      gapY: template.defaults.gapY,
+      startY: template.defaults.startY,
+    }
+  }
+
   if (!categories) return base
 
   const candidate = {
@@ -486,7 +542,11 @@ function createLayoutDoc(layout: TemplateDefaults, ratio: RatioId, templateId: T
         ? 'creators'
         : templateId === 'receipt' || templateId === 'todo'
           ? 'list'
-          : 'apps',
+          : templateId === 'shelf'
+            ? 'books'
+            : templateId === 'coverWall'
+              ? 'films'
+              : 'apps',
     ...layout,
     title: '',
     year: currentYear(),

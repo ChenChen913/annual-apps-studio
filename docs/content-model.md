@@ -64,7 +64,7 @@
 每加一类内容，就要为它补 12 套样式；每加一套风格，又要兼顾 12 类内容。分层之后，可维护单元变成：
 
 ```
-12 套风格 + 6 种版式 + 12 条内容注册表 ≈ 30 个单元
+风格 / 版式 / 内容注册表三条线，各自独立扩展
 ```
 
 组合由白名单控制，只维护「确实好看」的那些。
@@ -516,14 +516,38 @@ export type PosterProject = {
 
 **验证结果**：`npm run check` 全绿（lint 0 error / 0 warning、59 个测试、构建通过）；`npm run verify:layout` 108 个组合通过（15 套风格 × 6 画幅 + 清单载入 × 6 + 小票切换 × 6），4:5 1× 导出 1600×2000；无头浏览器实测清单示例 8 条、2 条预勾选、Markdown / 纯文本下载文件名与内容正确、4:5 PNG 导出可读。
 
-### P3 · 作品类内容（1–2 周）
+### P3 · 作品类内容（1–2 周）· ✅ 已完成 2026-12-01
 
-- [ ] `films` / `books` / `music` 三个 kind 与字段
-- [ ] `coverWall` / `shelf` 版式
-- [ ] 封面处理：上传、裁切焦点、缺图占位
-- [ ] 书籍子类（文学 / 传记 / 社科）分组
+- [x] `films` / `books` / `music` 三个 kind 与字段
+- [x] `coverWall` / `shelf` 版式
+- [x] 封面处理：上传、裁切焦点、缺图占位
+- [x] 书籍子类（文学 / 传记 / 社科）分组
 
-**验收**：30 本书自动分页或降字号不溢出；封面墙在 6 种画幅下不裁坏主体。
+**验收**：30 本书自动分页或降字号不溢出；封面墙在 6 种画幅下不裁坏主体。✅
+
+**实施记录（2026-12-01）**
+
+| 改动 | 文件 |
+|---|---|
+| `ContentKind` 增加 `films` / `books` / `music`；条目增加 `subtitle`（导演 / 作者 / 歌手）、`year`、`focusX` / `focusY` | `src/types.ts` |
+| 注册表增加三个作品类型：封面开关、副标题文案、备注 60 字；空白与示例工厂 | `src/data/contentKinds.ts` |
+| 作品示例：12 部片、30 本书（文学 / 传记 / 社科各 10）、12 张专辑；封面为本地生成的 SVG 抽象图，无第三方版权 | `src/data/workSample.ts` |
+| `coverWall` 封面墙：按画幅反推行列，标题区 / 页脚先扣高；封面 2:3（音乐 1:1） | `src/components/templates/CoverWall.tsx` |
+| `shelf` 书脊货架：分组书架、书脊高低错落、底部对齐、书名竖排，封面作为书脊底图 | `src/components/templates/Shelf.tsx` |
+| `CoverArt`：有图按焦点 `object-position` 裁切，缺图用名字派生渐变 + 首字占位 | `src/components/templates/CoverArt.tsx` |
+| 两套版式样式：封面墙标题 / 评分角标 / 页脚；书架木纹隔板、书脊高光与竖排文字 | `src/styles/templates/gallery.css` |
+| 模板注册：17 个模板 / 16 套风格；`computeFit` 与 `resolveTemplateLayout` 对作品版式直接返回，不参与网格收敛 | `src/data/templates.ts`、`src/data/templateChrome.ts`、`src/lib/layout.ts` |
+| 内容面板：封面上传入口、导演 / 作者 / 歌手输入、封面焦点双滑杆、移除封面 | `src/components/panels/ContentPanel.tsx` |
+| 封面上传保留原始比例、最长边 1440、WebP 0.9；图标上传仍是方形圆角 512 | `src/lib/icon.ts`、`src/components/IconPicker.tsx` |
+| 导入导出：`sanitizeApp` 保留并收敛 `subtitle` / `focus` / `year`；Markdown 增加导演 / 作者 / 歌手列 | `src/lib/project.ts`、`src/lib/markdown.ts` |
+| 新增作品渲染、焦点、缺图、迁移 4 例，书单加载 1 例，Markdown 作品列 1 例 | `tests/work.test.tsx` 等 |
+| `verify-layout` 增加片单 / 书单 / 音乐各 6 画幅，共 138 组合；越界检查加 `.cover-card` / `.shelf-book` | `scripts/verify-layout.mjs` |
+
+**分页取舍**：30 本书没有做多页，货架按「行高 → 书脊宽」两级收敛，30 本在 16:9 / 4:5 / 9:16 都装得下；再多会优先压窄书脊，书名裁切但不越界。多页留给 P4。
+
+**回滚点**：三个 kind 只是注册表条目，`coverWall` / `shelf` 只是模板末尾两条；删除它们与 `subtitle` / `focus` 字段即可回到 P2，旧 `.yearapps` 仍可打开。
+
+**验证结果**：`npm run check` 全绿（lint 0 error / 0 warning、65 个测试、构建通过）；`npm run verify:layout` 138 个组合通过（16 套风格 × 6 画幅 + 名录 / 榜单 / 清单 / 小票 / 片单 / 书单 / 音乐各 6）；无头浏览器实测封面上传保留 720×405 原比例、焦点从 50% 拖到 0% 生效、移除后回落到渐变占位；30 本书在 6 种画幅下无越界。
 
 ### P4 · 多海报工程（约 1 周）
 
@@ -595,13 +619,13 @@ export type PosterProject = {
 
 **验收**：开关两种状态下导出的 PNG 分别显示勾选与未勾选；Markdown 两种状态一致。
 
-> **P2 实际**：只做了「渲染勾选 + Markdown 保留状态」，`renderChecks` 开关与打印时隐藏勾选尚未实现；打印当前沿用画布上的勾选状态。开关留到 P3 书单 / 影单的「已看 / 未看」一起做。
+> **P2 实际**：只做了「渲染勾选 + Markdown 保留状态」，`renderChecks` 开关与打印时隐藏勾选尚未实现；打印当前沿用画布上的勾选状态。P3 的作品「已看」也未做，开关顺延到 P4 一起处理。
 
 ### 11.1 遗留待定
 
 | 编号 | 问题 | 当前默认 | 何时必须定 |
 |---|---|---|---|
-| O1 | 条目能否同属多个分组 | 单分组 + 多标签 | P3 书籍上线前，出现跨类需求再评估 |
+| O1 | 条目能否同属多个分组 | 单分组 + 多标签 | P3 已按单分组上线（文学 / 传记 / 社科）；出现跨类需求再评估 |
 | O2 | 榜单理由 30 字是否够 | 30 字 | P4 收集真实使用反馈后 |
 | O3 | 项目级共享范围（背景是否共享） | 画幅共享、背景每页独立 | P4 页签 UI 设计时 |
 | O4 | Markdown 是否默认带图片链接 | 默认不带，可开关 | 已定：P2 默认不带，暂未提供开关 |
@@ -615,10 +639,10 @@ export type PosterProject = {
 | 文件 | 现在 | 改造后 |
 |---|---|---|
 | `src/types.ts` | `TemplateId` + `PosterDoc` 单体 | `ThemeId` / `LayoutId` / `CollectionKind` + `PosterPage` / `PosterProject` |
-| `src/data/templates.ts` | 15 条 seed + `resolveTemplateLayout` | 拆成 `themes.ts`（12 套通用 + 2 套清单）与 `layouts/`（6 种版式） |
+| `src/data/templates.ts` | 17 条 seed + `resolveTemplateLayout` | 拆成 `themes.ts`（16 套风格）与 `layouts/`（网格 / 索引 / 榜单 / 清单 / 封面墙 / 货架） |
 | `src/data/templateChrome.ts` | 模板静态契约（top/bottom/labelGap/paper） | 并入 `themes.ts` 的装饰配置 |
 | `src/data/aiIndex.ts` | `createAiIndexDoc()` 生成整份文档 | `samples/creators.ts` 只返回条目数据 |
-| `src/components/templates/*.tsx` | 13 个整页组件 | 6 个版式组件 + 主题装饰组件 |
+| `src/components/templates/*.tsx` | 17 个整页组件 | 版式组件 + 主题装饰组件 |
 | `src/components/Poster.tsx` | 13 个 if 分支 | `LayoutRenderer`（按 `layout.id` 分发） |
 | `src/components/panels/TemplatePanel.tsx` | 风格 + 内容入口混排 | 拆成 `ContentPanel`（内容类型）与 `ThemePanel`（风格） |
 | `src/lib/layout.ts` | 按 templateId 推导排版 | 按 `layout.id` + 画布推导，风格不参与 |
@@ -642,3 +666,4 @@ export type PosterProject = {
 |---|---|---|
 | v0.1 | 2026-12-01 | 初稿：三层模型、13 类内容、6 种版式、5 套新增风格、导出规范、P0–P4 路线与四个待确认问题 |
 | v0.2 | 2026-12-01 | 四个问题定案并写入 §11 决策记录：项目多页（D1）、白名单 + 推荐不拦截（D2）、榜单理由可选 30 字（D3）、分组为主单分组归属（D4）、勾选进导出图带开关（D5）；补充 4 条遗留待定 |
+| v0.3 | 2026-12-01 | P3 完成：片单 / 书单 / 音乐三类内容、封面墙 / 书脊货架两套版式、封面上传与焦点裁切、30 本书三分组；模板 17 / 风格 16、测试 65、布局校验 138 组合 |

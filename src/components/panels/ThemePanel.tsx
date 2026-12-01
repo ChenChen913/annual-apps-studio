@@ -27,6 +27,7 @@ export function ThemePanel() {
   const current = getTemplate(doc.templateId)
   const isCreators = doc.templateId === 'index'
   const isTier = doc.kind === 'tier'
+  const isWorkLayout = doc.templateId === 'coverWall' || doc.templateId === 'shelf'
   const kindSpec = CONTENT_KINDS[doc.kind]
   const visibleTemplates = onlyFavorites
     ? THEMES.filter((template) => favorites.includes(template.id))
@@ -150,14 +151,16 @@ export function ThemePanel() {
             suffix=" 个"
           />
         )}
-        <RangeField
-          label="图标大小"
-          value={doc.iconSize}
-          min={bounds.iconSize.min}
-          max={bounds.iconSize.max}
-          onChange={(value) => setField('iconSize', value, 'iconSize')}
-          suffix="px"
-        />
+        {!(doc.templateId === 'coverWall' || doc.templateId === 'shelf') && (
+          <RangeField
+            label="图标大小"
+            value={doc.iconSize}
+            min={bounds.iconSize.min}
+            max={bounds.iconSize.max}
+            onChange={(value) => setField('iconSize', value, 'iconSize')}
+            suffix="px"
+          />
+        )}
         {chrome.layout === 'absolute' && doc.templateId === 'elegant' && (
           <>
             <RangeField
@@ -190,30 +193,34 @@ export function ThemePanel() {
             />
           </>
         )}
-        <RangeField
-          label="标题字号"
-          value={doc.titleSize}
-          min={bounds.titleSize.min}
-          max={bounds.titleSize.max}
-          onChange={(value) => setField('titleSize', value, 'titleSize')}
-          suffix="px"
-        />
-        <RangeField
-          label={`${kindSpec.sectionLabel}字号`}
-          value={doc.catSize}
-          min={bounds.catSize.min}
-          max={bounds.catSize.max}
-          onChange={(value) => setField('catSize', value, 'catSize')}
-          suffix="px"
-        />
-        <RangeField
-          label={`${kindSpec.entryLabel}名字号`}
-          value={doc.nameSize}
-          min={bounds.nameSize.min}
-          max={bounds.nameSize.max}
-          onChange={(value) => setField('nameSize', value, 'nameSize')}
-          suffix="px"
-        />
+        {!isWorkLayout && (
+          <>
+            <RangeField
+              label="标题字号"
+              value={doc.titleSize}
+              min={bounds.titleSize.min}
+              max={bounds.titleSize.max}
+              onChange={(value) => setField('titleSize', value, 'titleSize')}
+              suffix="px"
+            />
+            <RangeField
+              label={`${kindSpec.sectionLabel}字号`}
+              value={doc.catSize}
+              min={bounds.catSize.min}
+              max={bounds.catSize.max}
+              onChange={(value) => setField('catSize', value, 'catSize')}
+              suffix="px"
+            />
+            <RangeField
+              label={`${kindSpec.entryLabel}名字号`}
+              value={doc.nameSize}
+              min={bounds.nameSize.min}
+              max={bounds.nameSize.max}
+              onChange={(value) => setField('nameSize', value, 'nameSize')}
+              suffix="px"
+            />
+          </>
+        )}
 
         {fit.overflow && (
           <p className="panel-warning">
@@ -221,7 +228,7 @@ export function ThemePanel() {
           </p>
         )}
         {chrome.columnsLocked && (
-          <p className="panel-note mt-2">该模板按「两栏分类 + 竖排清单」排版，每行图标数不适用。</p>
+          <p className="panel-note mt-2">该模板按自身版式自动排版，字号、间距与图标开关不适用；封面裁切在「内容」面板调整。</p>
         )}
         {!fit.overflow && fit.shrunk && (
           <p className="panel-note">
@@ -229,48 +236,52 @@ export function ThemePanel() {
           </p>
         )}
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            className={`chip ${doc.names ? 'active' : ''}`}
-            type="button"
-            onClick={() => setField('names', !doc.names, 'names')}
-          >
-            {doc.names && <Check size={12} />}
-            显示应用名
-          </button>
-          <button
-            className={`chip ${doc.shadow ? 'active' : ''}`}
-            type="button"
-            onClick={() => setField('shadow', !doc.shadow, 'shadow')}
-          >
-            {doc.shadow && <Check size={12} />}
-            图标投影
-          </button>
-          <button
-            className={`chip ${doc.showMeta ? 'active' : ''}`}
-            type="button"
-            onClick={() => setField('showMeta', !doc.showMeta, 'showMeta')}
-          >
-            {doc.showMeta && <Check size={12} />}
-            评分与标签
-          </button>
-          <button
-            className={`chip ${doc.iconShape === 'circle' ? 'active' : ''}`}
-            type="button"
-            onClick={() =>
-              setField('iconShape', doc.iconShape === 'circle' ? 'squircle' : 'circle', 'iconShape')
-            }
-          >
-            {doc.iconShape === 'circle' && <Check size={12} />}
-            圆形图标
-          </button>
-        </div>
-        {doc.showMeta && (
-          <p className="panel-note mt-2">
-            {chrome.supportsMeta
-              ? '评分和首个标签会跟在名称后，备注也会一起展示。'
-              : '评分和首个标签会跟在名称后；当前模板不展示备注文字。'}
-          </p>
+        {!isWorkLayout && (
+          <>
+            <div className="flex flex-wrap gap-2">
+              <button
+                className={`chip ${doc.names ? 'active' : ''}`}
+                type="button"
+                onClick={() => setField('names', !doc.names, 'names')}
+              >
+                {doc.names && <Check size={12} />}
+                显示应用名
+              </button>
+              <button
+                className={`chip ${doc.shadow ? 'active' : ''}`}
+                type="button"
+                onClick={() => setField('shadow', !doc.shadow, 'shadow')}
+              >
+                {doc.shadow && <Check size={12} />}
+                图标投影
+              </button>
+              <button
+                className={`chip ${doc.showMeta ? 'active' : ''}`}
+                type="button"
+                onClick={() => setField('showMeta', !doc.showMeta, 'showMeta')}
+              >
+                {doc.showMeta && <Check size={12} />}
+                评分与标签
+              </button>
+              <button
+                className={`chip ${doc.iconShape === 'circle' ? 'active' : ''}`}
+                type="button"
+                onClick={() =>
+                  setField('iconShape', doc.iconShape === 'circle' ? 'squircle' : 'circle', 'iconShape')
+                }
+              >
+                {doc.iconShape === 'circle' && <Check size={12} />}
+                圆形图标
+              </button>
+            </div>
+            {doc.showMeta && (
+              <p className="panel-note mt-2">
+                {chrome.supportsMeta
+                  ? '评分和首个标签会跟在名称后，备注也会一起展示。'
+                  : '评分和首个标签会跟在名称后；当前模板不展示备注文字。'}
+              </p>
+            )}
+          </>
         )}
       </div>
 

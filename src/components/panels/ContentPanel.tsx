@@ -3,6 +3,7 @@ import { useState, type DragEvent } from 'react'
 import { ICON_MAP, getIconSrc } from '../../data/icons'
 import { CONTENT_KINDS } from '../../data/contentKinds'
 import { isSiteCategory } from '../../lib/category'
+import { processCoverFile } from '../../lib/icon'
 import { usePosterStore } from '../../store/posterStore'
 import { useUiStore } from '../../store/uiStore'
 import { IconPicker, type IconPick } from '../IconPicker'
@@ -127,7 +128,7 @@ export function ContentPanel() {
       showToast(`已添加${entryLabel}`)
     } else {
       setAppIcon(picker.categoryId, picker.appId, icon)
-      showToast('图标已更新')
+      showToast(spec.showCover ? '封面已更新' : '图标已更新')
     }
   }
 
@@ -391,8 +392,8 @@ export function ContentPanel() {
                               canReset: Boolean(app.iconSrc && app.libraryId),
                             })
                           }
-                          title="替换图标"
-                          aria-label={`替换 ${app.name} 的图标`}
+                          title={spec.showCover ? '替换封面' : '替换图标'}
+                          aria-label={`替换 ${app.name} 的${spec.showCover ? '封面' : '图标'}`}
                         >
                           {getIconSrc(app) ? (
                             <img src={getIconSrc(app) ?? ''} alt="" />
@@ -483,6 +484,86 @@ export function ContentPanel() {
                                 {app.rating ? `${app.rating}/5` : '未评分'}
                               </span>
                             </div>
+                          </div>
+                        )}
+
+                        {spec.showSubtitle && (
+                          <label className="field mb-0">
+                            <span className="field-label">
+                              <span>{spec.subtitleLabel}</span>
+                              <strong>{app.subtitle?.length ?? 0}/30</strong>
+                            </span>
+                            <input
+                              className="text-input"
+                              maxLength={30}
+                              value={app.subtitle ?? ''}
+                              placeholder={`${spec.subtitleLabel}，例如：${
+                                spec.id === 'books' ? '余华' : spec.id === 'music' ? '周杰伦' : '克里斯托弗·诺兰'
+                              }`}
+                              onChange={(event) =>
+                                updateAppMeta(
+                                  category.id,
+                                  app.id,
+                                  { subtitle: event.target.value },
+                                  `subtitle-${app.id}`,
+                                )
+                              }
+                            />
+                          </label>
+                        )}
+
+                        {spec.showCover && app.iconSrc && (
+                          <div className="cover-focus">
+                            <div className="field-label">
+                              <span>封面焦点</span>
+                              <strong>裁切位置会跟着变</strong>
+                            </div>
+                            <label className="focus-row">
+                              <span>水平</span>
+                              <input
+                                type="range"
+                                min={0}
+                                max={100}
+                                value={app.focusX ?? 50}
+                                onChange={(event) =>
+                                  updateAppMeta(
+                                    category.id,
+                                    app.id,
+                                    { focusX: Number(event.target.value) },
+                                    `focus-x-${app.id}`,
+                                  )
+                                }
+                              />
+                              <b>{app.focusX ?? 50}%</b>
+                            </label>
+                            <label className="focus-row">
+                              <span>垂直</span>
+                              <input
+                                type="range"
+                                min={0}
+                                max={100}
+                                value={app.focusY ?? 50}
+                                onChange={(event) =>
+                                  updateAppMeta(
+                                    category.id,
+                                    app.id,
+                                    { focusY: Number(event.target.value) },
+                                    `focus-y-${app.id}`,
+                                  )
+                                }
+                              />
+                              <b>{app.focusY ?? 50}%</b>
+                            </label>
+                            <button
+                              className="btn btn-sm mt-2"
+                              type="button"
+                              onClick={() => {
+                                setAppIcon(category.id, app.id, { libraryId: null, iconSrc: null })
+                                showToast('已移除封面，改用渐变占位')
+                              }}
+                            >
+                              移除封面
+                            </button>
                           </div>
                         )}
 
@@ -577,7 +658,13 @@ export function ContentPanel() {
         <IconPicker
           open
           mode={picker.mode}
-          title={picker.mode === 'replace' ? `替换「${picker.name}」的图标` : `添加${entryLabel}`}
+          title={
+            picker.mode === 'replace'
+              ? `替换「${picker.name}」的${spec.showCover ? '封面' : '图标'}`
+              : `添加${entryLabel}`
+          }
+          assetLabel={spec.showCover ? '封面' : '图标'}
+          processFile={spec.showCover ? processCoverFile : undefined}
           currentLibraryId={picker.mode === 'replace' ? picker.libraryId : null}
           canReset={picker.mode === 'replace' && picker.canReset}
           onClose={() => setPicker(null)}
