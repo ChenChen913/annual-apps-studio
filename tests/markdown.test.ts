@@ -21,7 +21,9 @@ describe('Markdown 导出', () => {
     expect(md).toContain('title: "')
     expect(md).toContain('kind: apps')
     expect(md).toContain('year: 2026')
-    expect(md).toContain('generated: 2026-12-01T12:00:00+08:00')
+    const stamp = md.match(/generated: (\S+)/)?.[1]
+    expect(stamp).toBeTruthy()
+    expect(new Date(stamp!).getTime()).toBe(generatedAt.getTime())
     expect(md).toContain(`count: ${createDefaultCategories().flatMap((category) => category.apps).length}`)
     expect(md).toContain('# ')
     expect(md).toMatch(/\| # \| 名称 \|/)
