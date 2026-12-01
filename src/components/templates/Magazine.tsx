@@ -2,11 +2,14 @@ import type { CSSProperties } from 'react'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
 
 export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
+  const totalApps = categories.reduce((total, category) => total + category.apps.length, 0)
+  const sparse = totalApps > 0 && totalApps <= 6
+  const iconSize = sparse ? 220 : Math.round(fit.iconSize * 0.72)
   const style = {
     '--ink': doc.color,
-    '--icon': `${Math.round(fit.iconSize * 0.72)}px`,
-    '--cols': doc.columns,
-    '--title': `${doc.titleSize}px`,
+    '--icon': `${iconSize}px`,
+    '--cols': fit.columns,
+    '--title': `${fit.titleSize}px`,
     '--cat': `${doc.catSize}px`,
     '--name': `${doc.nameSize}px`,
   } as CSSProperties
@@ -65,7 +68,7 @@ export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
                         className="mag-icon"
                         src={app.src}
                         name={app.name}
-                        size={Math.round(fit.iconSize * 0.72)}
+                        size={iconSize}
                       />
                       {doc.names && (
                         <AppCaption
@@ -93,3 +96,5 @@ export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
     </div>
   )
 }
+
+

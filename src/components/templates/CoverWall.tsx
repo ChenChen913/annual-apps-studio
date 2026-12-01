@@ -17,10 +17,17 @@ type WallMetrics = {
  * 按画幅和条目数反推封面格：先保证放大，再保证不高出可用区。
  * 12 部电影、30 本书都能算出合适列数；图片用 object-position 保住主体。
  */
-function wallMetrics(count: number, width: number, height: number, aspect: number, captionHeight: number): WallMetrics {
+function wallMetrics(
+  count: number,
+  width: number,
+  height: number,
+  aspect: number,
+  captionHeight: number,
+  maxColumns: number,
+): WallMetrics {
   const gap = Math.max(10, Math.round(width * 0.012))
   let best = { columns: Math.max(1, Math.min(6, count)), width: 0, scale: 0 }
-  for (let columns = 2; columns <= 10; columns++) {
+  for (let columns = 2; columns <= maxColumns; columns++) {
     const rows = Math.max(1, Math.ceil(count / columns))
     const tileWidth = (width - gap * (columns - 1)) / columns
     const rowHeight = tileWidth * aspect + captionHeight
@@ -45,7 +52,9 @@ export function CoverWallTemplate({ doc, categories }: TemplateProps) {
   const padTop = Math.round(canvas.height * 0.09)
   const padBottom = Math.round(canvas.height * 0.05)
   const aspect = doc.kind === 'music' ? 1 : 1.5
-  const captionHeight = Math.round(doc.nameSize * 2.6)
+  // 60 部作品塞进 16:9 时，标题、作者两行会把封面压到看不清；密集模式收掉副标题行高
+  const packed = items.length > 40 && canvas.height < 1200
+  const captionHeight = Math.round(doc.nameSize * (packed ? 2.1 : 2.6))
   const titleSize = Math.min(
     doc.titleSize,
     Math.round((canvas.width - padX * 2) / Math.max(6, doc.title.length * 0.98)),
@@ -58,11 +67,12 @@ export function CoverWallTemplate({ doc, categories }: TemplateProps) {
     canvas.height - padTop - padBottom - headHeight - 32,
     aspect,
     captionHeight,
+    packed ? 18 : 10,
   )
   const ratingVisible = doc.kind !== 'music'
 
   return (
-    <div className="tpl-coverwall" style={{ padding: `${padTop}px ${padX}px ${padBottom}px` }}>
+    <div className={`tpl-coverwall ${packed ? 'is-packed' : ''}`} style={{ padding: `${padTop}px ${padX}px ${padBottom}px` }}>
       <header className="cw-head">
         <span className="cw-kicker">{doc.kind === 'music' ? 'ANNUAL SOUNDTRACK' : 'ANNUAL SELECTION'}</span>
         <h1 className="cw-title" style={{ fontSize: titleSize, color: doc.color }}>
@@ -114,3 +124,4 @@ export function CoverWallTemplate({ doc, categories }: TemplateProps) {
     </div>
   )
 }
+

@@ -2,11 +2,14 @@ import type { CSSProperties } from 'react'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
 
 export function JournalTemplate({ doc, categories, fit }: TemplateProps) {
+  const totalApps = categories.reduce((total, category) => total + category.apps.length, 0)
+  const sparse = totalApps > 0 && totalApps <= 6
+  const iconSize = sparse ? 240 : fit.iconSize
   const style = {
     '--ink': doc.color,
-    '--icon': `${fit.iconSize}px`,
-    '--cols': doc.columns,
-    '--title': `${doc.titleSize}px`,
+    '--icon': `${iconSize}px`,
+    '--cols': fit.columns,
+    '--title': `${fit.titleSize}px`,
     '--cat': `${doc.catSize}px`,
     '--name': `${doc.nameSize}px`,
   } as CSSProperties
@@ -39,7 +42,7 @@ export function JournalTemplate({ doc, categories, fit }: TemplateProps) {
                   style={{ transform: `rotate(${(appIndex % 3) - 1}deg)` }}
                 >
                   <div className="jr-photo">
-                    <AppIconView src={app.src} name={app.name} size={fit.iconSize} />
+                    <AppIconView src={app.src} name={app.name} size={iconSize} />
                   </div>
                   {doc.names && (
                     <AppCaption
@@ -64,3 +67,5 @@ export function JournalTemplate({ doc, categories, fit }: TemplateProps) {
     </div>
   )
 }
+
+

@@ -2,11 +2,14 @@ import type { CSSProperties } from 'react'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
 
 export function MinimalTemplate({ doc, categories, fit }: TemplateProps) {
+  const totalApps = categories.reduce((total, category) => total + category.apps.length, 0)
+  const sparse = totalApps > 0 && totalApps <= 6
+  const iconSize = sparse ? 240 : Math.round(fit.iconSize * 0.8)
   const style = {
     '--ink': doc.color,
-    '--icon': `${Math.round(fit.iconSize * 0.8)}px`,
-    '--cols': doc.columns,
-    '--title': `${doc.titleSize}px`,
+    '--icon': `${iconSize}px`,
+    '--cols': fit.columns,
+    '--title': `${fit.titleSize}px`,
     '--cat': `${doc.catSize}px`,
     '--name': `${doc.nameSize}px`,
   } as CSSProperties
@@ -33,7 +36,7 @@ export function MinimalTemplate({ doc, categories, fit }: TemplateProps) {
                       className="min-icon"
                       src={app.src}
                       name={app.name}
-                      size={Math.round(fit.iconSize * 0.8)}
+                      size={iconSize}
                       style={doc.shadow ? { filter: 'drop-shadow(0 6px 10px rgba(0,0,0,.16))' } : undefined}
                     />
                     {doc.names && (
@@ -60,3 +63,5 @@ export function MinimalTemplate({ doc, categories, fit }: TemplateProps) {
     </div>
   )
 }
+
+

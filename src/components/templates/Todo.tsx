@@ -16,6 +16,9 @@ export function TodoTemplate({ doc, categories }: TemplateProps) {
     0,
   )
   const scale = listScale(doc)
+  const twoCol =
+    doc.ratio !== '9:16' &&
+    (total > (doc.ratio === '16:9' ? 16 : 30))
   const sheetWidth = Math.min(getCanvas(doc.ratio).width * 0.82, 980)
   const titleCap = (sheetWidth * 0.88) / Math.max(6, doc.title.length * 1.02)
   const style = {
@@ -26,7 +29,7 @@ export function TodoTemplate({ doc, categories }: TemplateProps) {
 
   return (
     <div className="todo-paper">
-      <div className="todo-sheet" style={style}>
+      <div className={`todo-sheet ${twoCol ? 'is-two-col' : ''}`} style={style}>
         <span className="todo-tape" aria-hidden="true" />
         <header className="todo-head">
           <h1 className="todo-title">{doc.title}</h1>
@@ -35,25 +38,27 @@ export function TodoTemplate({ doc, categories }: TemplateProps) {
           </p>
         </header>
 
-        {categories.map((category) => (
-          <section className="todo-group" key={category.id}>
-            <h2 className="todo-group-name">{category.name || '—'}</h2>
-            <ul className="todo-list">
-              {category.apps.map((app) => (
-                <li className={`todo-item ${app.done ? 'is-done' : ''}`} key={app.id}>
-                  <span className="todo-box" aria-hidden="true">
-                    {app.done ? '✓' : ''}
-                  </span>
-                  <span className="todo-text">
-                    <b className="todo-name">{app.name}</b>
-                    {app.note && <small className="todo-note">{app.note}</small>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {!category.apps.length && <p className="todo-empty">这一组还是空的</p>}
-          </section>
-        ))}
+        <div className="todo-groups">
+          {categories.map((category) => (
+            <section className="todo-group" key={category.id}>
+              <h2 className="todo-group-name">{category.name || '—'}</h2>
+              <ul className="todo-list">
+                {category.apps.map((app) => (
+                  <li className={`todo-item ${app.done ? 'is-done' : ''}`} key={app.id}>
+                    <span className="todo-box" aria-hidden="true">
+                      {app.done ? '✓' : ''}
+                    </span>
+                    <span className="todo-text">
+                      <b className="todo-name">{app.name}</b>
+                      {app.note && <small className="todo-note">{app.note}</small>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {!category.apps.length && <p className="todo-empty">这一组还是空的</p>}
+            </section>
+          ))}
+        </div>
 
         {(doc.footer.credit || doc.footer.promo) && (
           <footer className="todo-foot">

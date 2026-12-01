@@ -2,11 +2,14 @@ import { Fragment, type CSSProperties } from 'react'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
 
 export function NewspaperTemplate({ doc, categories, fit }: TemplateProps) {
+  const totalApps = categories.reduce((total, category) => total + category.apps.length, 0)
+  const sparse = totalApps > 0 && totalApps <= 6
+  const iconSize = sparse ? 220 : fit.iconSize
   const style = {
     '--ink': doc.color,
-    '--icon': `${fit.iconSize}px`,
-    '--cols': doc.columns,
-    '--title': `${doc.titleSize}px`,
+    '--icon': `${iconSize}px`,
+    '--cols': fit.columns,
+    '--title': `${fit.titleSize}px`,
     '--cat': `${doc.catSize}px`,
     '--name': `${doc.nameSize}px`,
   } as CSSProperties
@@ -48,7 +51,7 @@ export function NewspaperTemplate({ doc, categories, fit }: TemplateProps) {
                 <div className="np-apps">
                   {category.apps.map((app) => (
                     <div className="np-app" key={app.id}>
-                      <AppIconView src={app.src} name={app.name} size={fit.iconSize} />
+                      <AppIconView src={app.src} name={app.name} size={iconSize} />
                       {doc.names && (
                         <AppCaption
                           app={app}
@@ -80,3 +83,5 @@ export function NewspaperTemplate({ doc, categories, fit }: TemplateProps) {
     </div>
   )
 }
+
+

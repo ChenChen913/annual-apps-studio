@@ -12,6 +12,7 @@ import type { TemplateProps } from './shared'
 export function ReceiptTemplate({ doc, categories }: TemplateProps) {
   const total = categories.reduce((sum, category) => sum + category.apps.length, 0)
   const scale = listScale(doc)
+  const twoCol = doc.ratio === '16:9' && total > 30
   const sheetWidth = Math.min(getCanvas(doc.ratio).width * 0.76, 900)
   const titleCap = (sheetWidth * 0.86) / Math.max(6, doc.title.length * 1.02)
   const style = {
@@ -22,7 +23,7 @@ export function ReceiptTemplate({ doc, categories }: TemplateProps) {
 
   return (
     <div className="receipt-paper">
-      <div className="receipt-sheet" style={style}>
+      <div className={`receipt-sheet ${twoCol ? 'is-two-col' : ''}`} style={style}>
         <header className="receipt-head">
           <span className="receipt-kicker">ANNUAL RECEIPT</span>
           <h1 className="receipt-title">{doc.title}</h1>
@@ -33,19 +34,21 @@ export function ReceiptTemplate({ doc, categories }: TemplateProps) {
 
         <div className="receipt-rule" />
 
-        {categories.map((category) => (
-          <section className="receipt-group" key={category.id}>
-            <h2 className="receipt-group-name">{category.name || '—'}</h2>
-            {category.apps.map((app) => (
-              <div className="receipt-row" key={app.id}>
-                <span className="receipt-name">{app.name}</span>
-                <span className="receipt-leader" />
-                <span className="receipt-note">{app.note || '——'}</span>
-              </div>
-            ))}
-            {!category.apps.length && <p className="receipt-empty">— 空 —</p>}
-          </section>
-        ))}
+        <div className="receipt-groups">
+          {categories.map((category) => (
+            <section className="receipt-group" key={category.id}>
+              <h2 className="receipt-group-name">{category.name || '—'}</h2>
+              {category.apps.map((app) => (
+                <div className="receipt-row" key={app.id}>
+                  <span className="receipt-name">{app.name}</span>
+                  <span className="receipt-leader" />
+                  <span className="receipt-note">{app.note || '——'}</span>
+                </div>
+              ))}
+              {!category.apps.length && <p className="receipt-empty">— 空 —</p>}
+            </section>
+          ))}
+        </div>
 
         <div className="receipt-rule" />
 

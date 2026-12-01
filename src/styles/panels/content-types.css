@@ -10,6 +10,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
   padding: 9px 10px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -30,16 +31,19 @@
 
 .content-type-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 6px;
+  min-width: 0;
 }
 
 .content-type-head b {
+  min-width: 0;
   color: var(--ink);
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .content-type-badge {
@@ -57,6 +61,7 @@
   color: var(--muted);
   font-size: 10px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .content-type-hint {
@@ -67,14 +72,18 @@
 
 .content-type-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: auto;
 }
 
 .content-type-btn {
-  flex: 1;
+  flex: 1 1 72px;
+  min-width: 0;
   padding: 5px 6px;
+  overflow: hidden;
   font-size: 10px;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

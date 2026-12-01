@@ -5,8 +5,8 @@ export function CuteTemplate({ doc, categories, fit }: TemplateProps) {
   const style = {
     '--ink': doc.color,
     '--icon': `${fit.iconSize}px`,
-    '--cols': doc.columns,
-    '--title': `${doc.titleSize}px`,
+    '--cols': fit.columns,
+    '--title': `${fit.titleSize}px`,
     '--cat': `${doc.catSize}px`,
     '--name': `${doc.nameSize}px`,
   } as CSSProperties
@@ -54,3 +54,4 @@ export function CuteTemplate({ doc, categories, fit }: TemplateProps) {
     </div>
   )
 }
+

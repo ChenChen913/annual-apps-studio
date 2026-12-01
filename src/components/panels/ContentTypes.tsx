@@ -77,7 +77,7 @@ export function ContentTypes() {
                       type="button"
                       onClick={() => handleLoadBlank(spec)}
                     >
-                      空白{spec.name.split(' / ')[0]}
+                      新建空白
                     </button>
                   </div>
                 )

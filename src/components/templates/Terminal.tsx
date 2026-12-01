@@ -4,6 +4,8 @@ import { AppCaption, AppIconView, type TemplateProps } from './shared'
 
 export function TerminalTemplate({ doc, categories, fit }: TemplateProps) {
   const canvas = getCanvas(doc.ratio)
+  const totalApps = categories.reduce((total, category) => total + category.apps.length, 0)
+  const sparse = totalApps > 0 && totalApps <= 6
   // 两列分类，按列统计条目行数，据此决定图标大小，避免最后一行压到页脚
   const columnRows = [0, 1].map((column) =>
     categories
@@ -12,17 +14,19 @@ export function TerminalTemplate({ doc, categories, fit }: TemplateProps) {
   )
   const rowUnits = Math.max(1, ...columnRows)
   const chrome = canvas.height > 1200 ? 300 : 262
-  const rowHeight = (canvas.height - chrome) / rowUnits
-  const iconSize = Math.max(
-    24,
-    Math.min(Math.round(fit.iconSize), 56, Math.round(rowHeight - doc.nameSize * 1.4 - 8)),
-  )
+  const rowHeight = (canvas.height - chrome) / (sparse ? Math.max(1, totalApps) : rowUnits)
+  const iconSize = sparse
+    ? Math.min(96, Math.round(rowHeight - doc.nameSize * 1.4 - 8))
+    : Math.max(
+        24,
+        Math.min(Math.round(fit.iconSize), 56, Math.round(rowHeight - doc.nameSize * 1.4 - 8)),
+      )
 
   const style = {
     '--ink': doc.color,
     '--icon': `${iconSize}px`,
-    '--cols': doc.columns,
-    '--title': `${doc.titleSize}px`,
+    '--cols': fit.columns,
+    '--title': `${fit.titleSize}px`,
     '--cat': `${doc.catSize}px`,
     '--name': `${doc.nameSize}px`,
   } as CSSProperties
@@ -83,3 +87,4 @@ export function TerminalTemplate({ doc, categories, fit }: TemplateProps) {
     </div>
   )
 }
+

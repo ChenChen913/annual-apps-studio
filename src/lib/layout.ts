@@ -17,6 +17,8 @@ export type LayoutFit = {
   overflow: boolean
   /** 是否因为内容过多而自动缩小了图标 */
   shrunk: boolean
+  /** 条目过多时是否启用紧凑排版（列数 / 字号 / 间距一起收） */
+  dense: boolean
 }
 
 export function countRows(categories: Category[], columns: number): number {
@@ -28,6 +30,7 @@ export function countRows(categories: Category[], columns: number): number {
 }
 
 const MIN_ICON = 42
+const DENSE_ICON = 46
 
 /**
  * 清单类版式的字号缩放。
@@ -49,15 +52,22 @@ export function listScale(doc: PosterDoc): number {
 
 export function computeFit(doc: PosterDoc): LayoutFit {
   const canvas = getCanvas(doc.ratio)
-  const columns = doc.columns
+  const baseColumns = doc.columns
   const totalApps = doc.categories.reduce((total, category) => total + category.apps.length, 0)
   const isIndex = doc.templateId === 'index'
-  const rows = isIndex
-    ? Math.max(1, Math.ceil(totalApps / Math.max(1, columns)))
-    : countRows(doc.categories, columns)
+  const baseRows = isIndex
+    ? Math.max(1, Math.ceil(totalApps / Math.max(1, baseColumns)))
+    : countRows(doc.categories, baseColumns)
   const frame = RATIO_FRAME[doc.ratio]
   const chrome = templateChrome(doc.templateId)
   const absolute = chrome.layout === 'absolute'
+  // 标题按可用宽度收字号，避免 20–30 字的长标题在 16:9 上直接冲出画布
+  const titleRoom =
+    canvas.width * (doc.ratio === '16:9' ? 0.78 : doc.ratio === '9:16' ? 0.84 : 0.84)
+  const fittedTitleSize = Math.max(
+    26,
+    Math.min(doc.titleSize, Math.floor(titleRoom / Math.max(6, doc.title.length * 0.98))),
+  )
 
   // 清单类与作品版式按自身规则排版，不用图标尺寸推导；行数再多也不做「溢出」提示
   if (
@@ -68,40 +78,69 @@ export function computeFit(doc: PosterDoc): LayoutFit {
   ) {
     return {
       columns: 1,
-      rows,
+      rows: baseRows,
       iconSize: doc.iconSize,
-      titleSize: doc.titleSize,
+      titleSize: fittedTitleSize,
       catSize: doc.catSize,
       nameSize: doc.nameSize,
       gapY: 0,
       startY: 0,
       overflow: false,
       shrunk: false,
+      dense: false,
     }
   }
 
   if (doc.templateId === 'elegant') {
     const available = Math.max(120, canvas.height - doc.startY - frame.bottom)
-    const rowCount = Math.max(rows, 1)
-    const perRow = available / rowCount
-    // 先按行高反推图标大小，再让每行正好占满可用高度，避免底部越界或中段挤在一起
-    const iconSize = Math.max(
+    const metricsFor = (columns: number) => {
+      const rowCount = Math.max(countRows(doc.categories, columns), 1)
+      const perRow = available / rowCount
+      // 先按行高反推图标大小，再让每行正好占满可用高度，避免底部越界或中段挤在一起
+      const iconSize = Math.max(
+        MIN_ICON,
+        Math.min(doc.iconSize, Math.round(perRow - doc.nameSize * 2 - 30)),
+      )
+      const gapY = Math.max(80, Math.min(480, Math.round(perRow)))
+      return { rowCount, perRow, iconSize, gapY, used: gapY * rowCount }
+    }
+    let columns = doc.columns
+    let metrics = metricsFor(columns)
+    let tight = metrics.perRow < metrics.iconSize + doc.nameSize * 2 + 10
+    const maxColumns = canvas.width < 1200 ? 6 : 8
+    // 16:9 等矮画幅放 50–60 条时，6 列会被拆成十几行；先加宽到可用列数再评估
+    if (tight && columns < maxColumns) {
+      columns = maxColumns
+      metrics = metricsFor(columns)
+      tight = metrics.perRow < metrics.iconSize + doc.nameSize * 2 + 10
+    }
+    const dense = columns !== doc.columns || tight || metrics.rowCount >= 6
+    const safety = doc.ratio === '9:16' && totalApps >= 20 ? 0.82 : 1
+    const manyCategories = doc.categories.length >= 6 && totalApps >= 16
+    const sparse = totalApps > 0 && totalApps <= 6 && !['index', 'terminal', 'newspaper', 'receipt', 'todo', 'coverWall', 'shelf', 'tier'].includes(doc.templateId)
+    const baseIcon = Math.max(
       MIN_ICON,
-      Math.min(doc.iconSize, Math.round(perRow - doc.nameSize * 2 - 30)),
+      Math.min(
+        manyCategories ? (totalApps > 30 ? 40 : 56) : Infinity,
+        Math.round((dense ? Math.min(metrics.iconSize, DENSE_ICON) : metrics.iconSize) * safety),
+      ),
     )
-    const gapY = Math.max(80, Math.min(480, Math.round(perRow)))
-    const used = gapY * rowCount
+    const sparseCap = 220
+    const iconSize = sparse
+      ? Math.max(baseIcon, Math.min(sparseCap, Math.round((canvas.width / Math.max(totalApps, 2)) * 0.6)))
+      : baseIcon
     return {
       columns,
-      rows,
+      rows: metrics.rowCount,
       iconSize,
-      titleSize: doc.titleSize,
+      titleSize: fittedTitleSize,
       catSize: doc.catSize,
       nameSize: doc.nameSize,
-      gapY,
-      startY: Math.round(doc.startY + Math.max(0, (available - used) / 2)),
-      overflow: perRow < iconSize + doc.nameSize * 2 + 10,
-      shrunk: iconSize < doc.iconSize,
+      gapY: metrics.gapY,
+      startY: Math.round(doc.startY + Math.max(0, (available - metrics.used) / 2)),
+      overflow: tight,
+      shrunk: dense || metrics.iconSize < doc.iconSize,
+      dense,
     }
   }
 
@@ -109,8 +148,6 @@ export function computeFit(doc: PosterDoc): LayoutFit {
   const top = isIndex ? doc.startY : chrome.top
   const available = Math.max(120, canvas.height - top - chrome.bottom)
   const label = doc.names ? doc.nameSize + chrome.labelGap : 0
-  const perRow = available / Math.max(rows, 1)
-  const room = perRow - label - 14
   // 只对已经验证过「放大后仍能装下」的留白模板做 9:16 放大；
   // pixel / film / brutalist 等绝对定位模板保持原尺寸，避免底部分类被裁切。
   const PORTRAIT_BOOST: Partial<Record<TemplateId, number>> = {
@@ -122,22 +159,59 @@ export function computeFit(doc: PosterDoc): LayoutFit {
     pixel: 1.8,
     cyber: 1.8,
   }
-  const portraitBoost = doc.ratio === '9:16' ? (PORTRAIT_BOOST[doc.templateId] ?? 1) : 1
-  const columnCap = Math.round((canvas.width / Math.max(columns, 1)) * 0.68)
-  const preferred = Math.min(Math.round(doc.iconSize * portraitBoost), columnCap)
-  const iconSize = Math.max(MIN_ICON, Math.min(preferred, Math.round(room)))
-  const needHeight = rows * (iconSize + label + 14)
+  const metricsFor = (columns: number, allowBoost: boolean) => {
+    const rows = isIndex
+      ? Math.max(1, Math.ceil(totalApps / Math.max(1, columns)))
+      : countRows(doc.categories, columns)
+    const perRow = available / Math.max(rows, 1)
+    const room = perRow - label - 14
+    const portraitBoost = allowBoost && doc.ratio === '9:16' ? (PORTRAIT_BOOST[doc.templateId] ?? 1) : 1
+    const columnCap = Math.round((canvas.width / Math.max(columns, 1)) * 0.68)
+    const preferred = Math.min(Math.round(doc.iconSize * portraitBoost), columnCap)
+    const iconSize = Math.max(MIN_ICON, Math.min(preferred, Math.round(room)))
+    const needHeight = rows * (iconSize + label + 14)
+    return { rows, perRow, iconSize, needHeight, overflow: needHeight > available + 12 }
+  }
+
+  let columns = doc.columns
+  let metrics = metricsFor(columns, true)
+  const baseOverflow = metrics.overflow
+  const maxColumns = canvas.width < 1200 ? 6 : 8
+  // 条目过多时先加宽到可用列数，并取消 9:16 的放大，避免「越高的画幅反而越挤」
+  if (metrics.overflow && columns < maxColumns) {
+    columns = maxColumns
+    metrics = metricsFor(columns, false)
+  } else if (metrics.overflow) {
+    // 9:16 不加列，但要把「竖版放大」关掉，否则 60 条会被放大到裁切
+    metrics = metricsFor(columns, false)
+  }
+  const dense = baseOverflow || columns !== doc.columns || metrics.rows >= 6
+  const safety = doc.ratio === '9:16' && totalApps >= 20 ? 0.82 : 1
+  const manyCategories = doc.categories.length >= 6 && totalApps >= 16
+  const sparse = totalApps > 0 && totalApps <= 6 && !['index', 'terminal', 'newspaper', 'receipt', 'todo', 'coverWall', 'shelf', 'tier'].includes(doc.templateId)
+  const baseIcon = Math.max(
+    MIN_ICON,
+    Math.min(
+      manyCategories ? (totalApps > 30 ? 40 : 56) : Infinity,
+      Math.round((dense ? Math.min(metrics.iconSize, DENSE_ICON) : metrics.iconSize) * safety),
+    ),
+  )
+  const sparseCap = doc.templateId === 'magazine' ? 120 : 220
+  const iconSize = sparse
+    ? Math.max(baseIcon, Math.min(sparseCap, Math.round((canvas.width / Math.max(totalApps, 2)) * 0.6)))
+    : baseIcon
   return {
     columns,
-    rows,
+    rows: metrics.rows,
     iconSize,
-    titleSize: doc.titleSize,
+    titleSize: fittedTitleSize,
     catSize: doc.catSize,
     nameSize: doc.nameSize,
-    gapY: Math.round(perRow),
+    gapY: Math.round(metrics.perRow),
     startY: absolute ? doc.startY : chrome.top,
-    overflow: needHeight > available + 12,
-    shrunk: iconSize < doc.iconSize,
+    overflow: metrics.overflow,
+    shrunk: dense || metrics.iconSize < doc.iconSize,
+    dense,
   }
 }
 
@@ -156,4 +230,8 @@ export function sliderBounds(ratio: PosterDoc['ratio']) {
     nameSize: { min: bounds.nameSize[0], max: bounds.nameSize[1], step: 1 },
   }
 }
+
+
+
+
 

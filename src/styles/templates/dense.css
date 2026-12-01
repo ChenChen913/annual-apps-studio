@@ -1,0 +1,684 @@
+/* 条目极多（50–60）时启用：只压缩纵向留白与小字，不改变每套模板的视觉语言。 */
+.poster.is-dense :is(.film-note, .jr-note, .mag-note, .min-note, .np-note, .tm-note) {
+  display: none;
+}
+
+.poster.is-dense .idx2-name {
+  margin-top: 4px;
+  font-size: 12px !important;
+  line-height: 1.2;
+  -webkit-line-clamp: 1;
+}
+
+.poster.is-dense .idx2-cat-name {
+  font-size: 13px !important;
+}
+
+.poster.is-dense .px-cats {
+  top: 176px;
+  bottom: 46px;
+  gap: 6px;
+}
+
+.poster.is-dense .px-catbar {
+  height: 20px;
+}
+
+.poster.is-dense .px-apps {
+  gap: 2px 12px;
+  margin-top: 4px;
+}
+
+.poster.is-dense .px-app {
+  gap: 2px;
+}
+
+.poster.is-dense .px-name {
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+.poster.is-dense .cute-sheet {
+  inset: 24px;
+  padding: 22px 30px;
+}
+
+.poster.is-dense .cute-title {
+  font-size: calc(var(--title) * 0.78);
+}
+
+.poster.is-dense .cute-cats {
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.poster.is-dense .cute-cat-name {
+  margin-bottom: 2px;
+  font-size: 11px;
+}
+
+.poster.is-dense .cute-apps {
+  gap: 2px 6px;
+}
+
+.poster.is-dense .cute-app {
+  gap: 2px;
+}
+
+.poster.is-dense .cute-icon-ring {
+  padding: 2px;
+  border-width: 1px;
+}
+
+.poster.is-dense .cute-name {
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.poster.is-dense .cy-cats {
+  top: 174px;
+  bottom: 44px;
+  gap: 6px;
+}
+
+.poster.is-dense .cy-cat-head {
+  font-size: 12px;
+}
+
+.poster.is-dense .cy-apps {
+  gap: 2px 10px;
+  margin-top: 4px;
+}
+
+.poster.is-dense .cy-app {
+  gap: 2px;
+}
+
+.poster.is-dense .cy-icon-wrap {
+  padding: 2px;
+  border-radius: 6px;
+}
+
+.poster.is-dense .cy-name {
+  font-size: 10.5px;
+}
+
+.poster.is-dense .jr-cats {
+  gap: 1% 3%;
+  margin-top: 8px;
+}
+
+.poster.is-dense .jr-cat-head {
+  margin-bottom: 4px;
+}
+
+.poster.is-dense .jr-apps {
+  gap: 4px 6px;
+}
+
+.poster.is-dense .jr-photo {
+  padding: 3px 3px 8px;
+}
+
+.poster.is-dense .jr-name {
+  font-size: 10px;
+}
+
+.poster.is-dense .br-frame {
+  inset: 18px;
+  padding: 20px 26px 16px;
+}
+
+.poster.is-dense .br-title {
+  font-size: calc(var(--title) * 0.78);
+}
+
+.poster.is-dense .br-cats {
+  justify-content: space-between;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.poster.is-dense .br-cat-head {
+  padding-top: 2px;
+}
+
+.poster.is-dense .br-apps {
+  gap: 2px 8px;
+  margin-top: 3px;
+}
+
+.poster.is-dense .br-app {
+  gap: 2px;
+}
+
+.poster.is-dense .br-name {
+  font-size: 10px;
+}
+
+.poster.is-dense .br-foot {
+  padding-top: 4px;
+}
+
+.poster.is-dense .tm-screen {
+  inset: 22px;
+  padding: 14px 20px 12px;
+}
+
+.poster.is-dense .tm-head {
+  margin-top: 8px;
+}
+
+.poster.is-dense .tm-title {
+  font-size: calc(var(--title) * 0.8);
+}
+
+.poster.is-dense .tm-grid {
+  gap: 8px 18px;
+  margin-top: 8px;
+}
+
+.poster.is-dense .tm-cat-head {
+  padding-bottom: 2px;
+  font-size: 11px;
+}
+
+.poster.is-dense .tm-apps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px;
+  margin-top: 3px;
+}
+
+.poster.is-dense .tm-app {
+  gap: 4px;
+}
+
+.poster.is-dense .tm-name {
+  font-size: 9.5px;
+}
+
+.poster.is-dense .y2k-head {
+  top: 4.5%;
+}
+
+.poster.is-dense .y2k-title {
+  font-size: calc(var(--title) * 0.78);
+}
+
+.poster.is-dense .y2k-cats {
+  top: 19%;
+  bottom: 5%;
+  gap: 5px;
+}
+
+.poster.is-dense .y2k-cat {
+  padding: 4px 10px 5px;
+  border-radius: 12px;
+}
+
+.poster.is-dense .y2k-cat-head {
+  font-size: 11px;
+}
+
+.poster.is-dense .y2k-apps {
+  gap: 2px 6px;
+  margin-top: 3px;
+}
+
+.poster.is-dense .y2k-app {
+  gap: 2px;
+}
+
+.poster.is-dense .y2k-bubble {
+  padding: 2px;
+}
+
+.poster.is-dense .y2k-name {
+  font-size: 9.5px;
+}
+
+.poster.is-dense .film-body {
+  top: 23%;
+  bottom: 7%;
+  gap: 4px;
+}
+
+.poster.is-dense .film-apps {
+  gap: 2px 8px;
+  margin-top: 3px;
+}
+
+.poster.is-dense .film-app {
+  gap: 2px;
+}
+
+.poster.is-dense .film-name {
+  font-size: 10px;
+}
+
+.poster.is-dense .film-cat-head h2 {
+  font-size: calc(var(--cat) * 0.85);
+}
+
+/* 内容类型自带 6–8 个分组（如「AI 创作者与信息源」）时，16:9 横版改为
+   「分组名在左、条目一行」的目录带，避免 8 个分组纵向叠放后底部被裁掉。 */
+.ratio-16x9.is-many-cats :is(.px-cats, .cute-cats, .cy-cats, .jr-cats, .br-cats, .film-body, .y2k-cats) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ratio-16x9.is-many-cats :is(.px-cat, .cute-cat, .cy-cat, .jr-cat, .br-cat, .film-cat, .y2k-cat) {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.ratio-16x9.is-many-cats :is(.px-catbar, .cute-cat-name, .cy-cat-head, .jr-cat-head, .br-cat-head, .film-cat-head, .y2k-cat-head) {
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.ratio-16x9.is-many-cats :is(.px-catbar, .cute-cat-name, .cy-cat-head, .jr-cat-head, .br-cat-head, .film-cat-head, .y2k-cat-head) :is(b, h2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ratio-16x9.is-many-cats :is(.px-apps, .cute-apps, .cy-apps, .jr-apps, .br-apps, .film-apps, .y2k-apps) {
+  display: flex;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+
+.ratio-16x9.is-many-cats :is(.px-app, .cute-app, .cy-app, .jr-app, .br-app, .film-app, .y2k-app) {
+  width: 94px;
+  flex: 0 0 94px;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+}
+
+.ratio-16x9.is-many-cats :is(.px-bar, .cy-line, .cy-status, .jr-tape-strip, .br-cat-head i, .film-cat-head i, .y2k-cat-head i) {
+  display: none;
+}
+
+.ratio-16x9.is-many-cats :is(.px-name, .cute-name, .cy-name, .jr-name, .br-name, .film-name, .y2k-name) {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 1.15;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ratio-16x9.is-many-cats .cute-icon-ring {
+  padding: 2px;
+  border-width: 1px;
+}
+
+.ratio-16x9.is-many-cats .cy-icon-wrap,
+.ratio-16x9.is-many-cats .y2k-bubble {
+  padding: 2px;
+}
+
+.ratio-16x9.is-many-cats .jr-photo {
+  padding: 2px 2px 5px;
+}
+
+.ratio-16x9.is-many-cats .film-cat-head :is(span, i) {
+  display: none;
+}
+
+.ratio-16x9.is-many-cats .y2k-cat {
+  padding: 3px 9px;
+  border-radius: 10px;
+}
+
+.ratio-16x9.is-many-cats .br-cat-head {
+  padding-top: 0;
+}
+
+/* 只有 3–4 条内容时，图标放大并把内容放到画面中部，避免整张海报只剩顶部一小撮。 */
+.poster.is-sparse .px-cats {
+  top: 36%;
+  bottom: 16%;
+}
+
+.poster.is-sparse .px-apps,
+.poster.is-sparse .cy-apps,
+.poster.is-sparse .film-apps,
+.poster.is-sparse .y2k-apps,
+.poster.is-sparse .cute-apps,
+.poster.is-sparse .jr-apps,
+.poster.is-sparse .br-apps {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  justify-items: center;
+}
+
+.poster.is-sparse :is(.px-app, .cute-app, .jr-app, .br-app, .film-app, .y2k-app) {
+  align-items: center;
+}
+
+.poster.is-sparse :is(.px-name, .cute-name, .br-name, .film-name, .y2k-name) {
+  text-align: center;
+}
+
+.poster.is-sparse .cy-cats {
+  top: 36%;
+  bottom: 16%;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.poster.is-sparse .film-body {
+  top: 36%;
+  bottom: 14%;
+}
+
+.poster.is-sparse .y2k-cats {
+  top: 32%;
+  bottom: 12%;
+}
+
+.poster.is-sparse .cute-cats {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.poster.is-sparse .br-cats {
+  justify-content: center;
+}
+
+.poster.is-sparse .mag-body {
+  justify-content: center;
+}
+
+/* 只有几条时，雅致的绝对定位条目名允许两行，不必一上来就省略 */
+.poster.is-sparse .poster-label {
+  display: -webkit-box;
+  overflow: visible !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-overflow: clip !important;
+  white-space: normal !important;
+}
+/* 6–8 个分组、但总条目不多（约 24 条）时，横向铺成 2 列分组卡，
+   比「一条分组一行」更饱满，避免右侧大片空白。 */
+.ratio-16x9.is-many-cats:not(.is-cat-dense) :is(.px-cats, .cute-cats, .cy-cats, .jr-cats, .br-cats, .film-body, .y2k-cats) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: space-evenly;
+  gap: 8px 28px;
+}
+
+.ratio-16x9.is-many-cats:not(.is-cat-dense) :is(.px-cat, .cute-cat, .cy-cat, .jr-cat, .br-cat, .film-cat, .y2k-cat) {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ratio-16x9.is-many-cats:not(.is-cat-dense) :is(.px-apps, .cute-apps, .cy-apps, .jr-apps, .br-apps, .film-apps, .y2k-apps) {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-content: initial;
+  gap: 4px 8px;
+}
+
+.ratio-16x9.is-many-cats:not(.is-cat-dense) :is(.px-app, .cute-app, .cy-app, .jr-app, .br-app, .film-app, .y2k-app) {
+  width: auto;
+  min-width: 0;
+}
+
+.ratio-16x9.is-many-cats:not(.is-cat-dense) :is(.px-catbar, .cute-cat-name, .cy-cat-head, .jr-cat-head, .br-cat-head, .film-cat-head, .y2k-cat-head) {
+  width: 100%;
+  white-space: normal;
+}
+
+.ratio-16x9.is-many-cats:not(.is-cat-dense) .film-cat-head :is(span, i) {
+  display: inline;
+}
+
+/* 杂志风格：多分组时压缩封面索引，把高度让给右侧目录带 */
+.ratio-16x9.is-many-cats .mag-index-list {
+  margin-top: 12px;
+}
+
+.ratio-16x9.is-many-cats .mag-list-row {
+  padding: 2px 0;
+  font-size: 10px;
+}
+
+.ratio-16x9.is-many-cats .mag-hero {
+  height: 586px;
+}
+
+.ratio-16x9.is-many-cats.is-cat-dense .mag-body {
+  gap: 2px;
+}
+
+.ratio-16x9.is-many-cats.is-cat-dense .mag-cat {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.ratio-16x9.is-many-cats .mag-cat-head {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.ratio-16x9.is-many-cats .mag-cat-head h2 {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+
+.ratio-16x9.is-many-cats .mag-cat-head i {
+  display: none;
+}
+
+.ratio-16x9.is-many-cats.is-cat-dense .mag-apps {
+  display: flex;
+  justify-content: flex-start;
+  gap: 3px;
+  margin: 0;
+}
+
+.ratio-16x9.is-many-cats.is-cat-dense .mag-app {
+  width: 54px;
+  min-width: 0;
+  align-items: center;
+}
+
+.ratio-16x9.is-many-cats .mag-name {
+  max-width: 100%;
+  font-size: 9.5px;
+}
+
+/* 杂志正文改成多列分组卡：8 个分组在右栏内部横向铺开，不再一条一行 */
+.ratio-16x9.is-many-cats.is-cat-dense .mag-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: space-evenly;
+  gap: 8px 16px;
+}
+
+.ratio-16x9.is-many-cats.is-cat-dense .mag-cat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.ratio-16x9.is-many-cats.is-cat-dense .mag-apps {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px 6px;
+}
+
+.ratio-16x9.is-many-cats.is-cat-dense .mag-app {
+  width: auto;
+  min-width: 0;
+}
+
+
+
+
+
+
+
+
+
+/* ---------- 稀疏（1–6 条）：每套风格都要铺开，而不是缩在左上角 ---------- */
+.poster.is-sparse .jr-cats {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+
+.poster.is-sparse .jr-apps {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 28px;
+}
+
+.poster.is-sparse .min-sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.poster.is-sparse .min-cats {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  margin-top: 0;
+}
+
+.poster.is-sparse .min-cat {
+  width: 100%;
+  grid-template-columns: 120px minmax(0, 1fr);
+  border-bottom: 0;
+}
+
+.poster.is-sparse .min-apps {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 28px;
+}
+
+.poster.is-sparse .np-body {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+
+.poster.is-sparse .np-body::before {
+  display: none;
+}
+
+.poster.is-sparse .np-apps {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 26px;
+}
+
+.poster.is-sparse .tm-grid {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 20px;
+}
+
+.poster.is-sparse .tm-apps {
+  gap: 16px;
+}
+
+.poster.is-sparse .mag-frame {
+  display: flex;
+  flex-direction: column;
+}
+
+.poster.is-sparse .mag-hero {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.poster.is-sparse .mag-intro,
+.poster.is-sparse .mag-index-list,
+.poster.is-sparse .mag-stats {
+  display: none;
+}
+
+.poster.is-sparse .mag-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+
+.poster.is-sparse .mag-apps {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 26px;
+}
+
+.poster.is-sparse .shelf-books {
+  justify-content: center;
+  gap: 24px !important;
+}
+
+/* 4:5 的 60 条杂志：不再挤在右栏，整页改为四组纵向名单 */
+.ratio-4x5.is-cat-dense .mag-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ratio-4x5.is-cat-dense .mag-intro,
+.ratio-4x5.is-cat-dense .mag-index-list,
+.ratio-4x5.is-cat-dense .mag-stats {
+  display: none;
+}
+
+.ratio-4x5.is-cat-dense .mag-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  align-content: stretch;
+}
+
+.ratio-4x5.is-cat-dense .mag-cat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 8px;
+  border-top: 1px solid rgba(35, 42, 37, 0.16);
+}
+
+.ratio-4x5.is-cat-dense .mag-apps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* 4:5 / 9:16 报纸 60 条：两行分组居中，不再被 space-between 拉成上下两截 */
+.ratio-4x5.is-cat-dense .np-body,
+.ratio-9x16.is-cat-dense .np-body {
+  align-content: center;
+  row-gap: 20px;
+}

@@ -29,14 +29,37 @@ export function ElegantTemplate({ doc, categories, fit }: TemplateProps) {
   const labelRoom = Math.round(labelChars * doc.catSize * 1.02) + 20
   const startX = Math.max(doc.startX, padX + labelRoom)
   const contentWidth = canvas.width - startX - padX
-  const cell = Math.max(fit.iconSize + 18, Math.min(300, contentWidth / doc.columns))
+  const totalApps = categories.reduce((sum, category) => sum + category.apps.length, 0)
+  const sparse = totalApps > 0 && totalApps <= 6
+  // 3–6 条时按实际条数铺满可用宽度，避免只占左边几格、右侧空一半
+  const columns = sparse ? Math.max(1, Math.min(fit.columns, totalApps)) : fit.columns
+  const cell = Math.max(fit.iconSize + 18, Math.min(300, contentWidth / columns))
+  const gridWidth = columns * cell
+  const offsetX = sparse ? Math.max(0, (contentWidth - gridWidth) / 2) : 0
+  const totalRows = categories.reduce(
+    (sum, category) => sum + Math.max(1, Math.ceil(category.apps.length / columns)),
+    0,
+  )
+  // 60 条时最后一行会越过画布底边：按「图标 + 名称 + 底边留白」反算行距
+  const maxPitch = Math.floor(
+    (canvas.height - 16 - fit.startY - fit.iconSize / 2 - 12 - doc.nameSize) /
+      Math.max(1, totalRows - 1),
+  )
+  const pitch = Math.max(36, Math.min(fit.gapY, maxPitch))
+  const sparseOffset = sparse
+    ? Math.max(
+        0,
+        Math.round(canvas.height * (doc.ratio === '16:9' ? 0.52 : 0.55) - fit.startY),
+      )
+    : 0
 
   // 每个分类的起始 Y 由前面所有分类的行数累加得出，避免在渲染中修改可变游标
   const categoryTop = (index: number) =>
     fit.startY +
+    sparseOffset +
     categories
       .slice(0, index)
-      .reduce((sum, category) => sum + Math.max(1, Math.ceil(category.apps.length / doc.columns)) * fit.gapY, 0)
+      .reduce((sum, category) => sum + Math.max(1, Math.ceil(category.apps.length / columns)) * pitch, 0)
 
   return (
     <>
@@ -65,7 +88,7 @@ export function ElegantTemplate({ doc, categories, fit }: TemplateProps) {
         style={{
           left: titleLayout.x,
           top: titleLayout.y,
-          fontSize: doc.titleSize,
+          fontSize: fit.titleSize,
           color: doc.color,
           textShadow: titleShadow,
         }}
@@ -91,8 +114,9 @@ export function ElegantTemplate({ doc, categories, fit }: TemplateProps) {
             </div>
 
             {category.apps.map((app, index) => {
-              const x = startX + (index % doc.columns) * cell
-              const y = top + Math.floor(index / doc.columns) * fit.gapY - fit.iconSize / 2
+              const x = startX + offsetX + (index % columns) * cell
+              const y = top + Math.floor(index / columns) * pitch - fit.iconSize / 2
+              const labelWidth = Math.max(40, Math.round(cell - 12))
               return (
                 <div key={app.id}>
                   <AppIconView
@@ -113,7 +137,11 @@ export function ElegantTemplate({ doc, categories, fit }: TemplateProps) {
                       style={{
                         left: x + fit.iconSize / 2,
                         top: y + fit.iconSize + 12,
-                        fontSize: doc.nameSize,
+                        width: labelWidth,
+                        overflow: 'hidden',
+                        textAlign: 'center',
+                        textOverflow: 'ellipsis',
+                        fontSize: sparse ? Math.max(18, doc.nameSize) : doc.nameSize,
                         color: doc.color,
                         textShadow: labelShadow,
                       }}
@@ -130,3 +158,6 @@ export function ElegantTemplate({ doc, categories, fit }: TemplateProps) {
     </>
   )
 }
+
+
+

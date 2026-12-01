@@ -43,8 +43,41 @@
 .cw-grid {
   display: grid;
   flex: 1;
+  min-height: 0;
   align-content: center;
   justify-content: center;
+}
+
+.tpl-coverwall.is-packed .cw-head {
+  gap: 3px;
+  padding-bottom: 1%;
+}
+
+.tpl-coverwall.is-packed .cw-kicker,
+.tpl-coverwall.is-packed .cw-meta {
+  font-size: 9px;
+}
+
+.tpl-coverwall.is-packed .cover-caption {
+  gap: 0;
+  padding-top: 4px;
+}
+
+.tpl-coverwall.is-packed .cover-caption b {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.tpl-coverwall.is-packed .cover-caption span {
+  font-size: 9px;
+  line-height: 1.15;
+}
+
+.tpl-coverwall.is-packed .cover-score {
+  top: 3px;
+  right: 3px;
+  padding: 1px 4px;
+  font-size: 8px;
 }
 
 .cover-card {
@@ -133,8 +166,10 @@
 .cw-foot,
 .shelf-foot {
   display: flex;
+  flex-shrink: 0;
   justify-content: space-between;
   gap: 16px;
+  margin-bottom: 2px;
   padding-top: 1.4%;
   border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   font-family: "Segoe UI", "PingFang SC", sans-serif;
@@ -190,6 +225,7 @@
 .shelf-rows {
   display: flex;
   flex: 1;
+  min-height: 0;
   flex-direction: column;
   justify-content: space-evenly;
   padding-top: 1.4%;

@@ -19,7 +19,7 @@ const RATIO_SCALE: Record<string, number> = {
  * 条目的 note 就是那句话理由（≤30 字，见 D3 决策）。
  * P2 拆出版式层后，这里会变成 Layout 的一个实现，风格再叠在上面。
  */
-export function TierTemplate({ doc, categories }: TemplateProps) {
+export function TierTemplate({ doc, categories, fit }: TemplateProps) {
   const total = categories.reduce((sum, category) => sum + category.apps.length, 0)
   const canvas = getCanvas(doc.ratio)
   const portrait = doc.ratio === '9:16' || doc.ratio === '4:5' || doc.ratio === '3:4'
@@ -39,7 +39,7 @@ export function TierTemplate({ doc, categories }: TemplateProps) {
   const style = {
     '--tr-icon': `${iconSize}px`,
     '--tr-name': `${nameSize}px`,
-    '--tr-title': `${doc.titleSize}px`,
+    '--tr-title': `${fit.titleSize}px`,
   } as CSSProperties
 
   return (
@@ -96,3 +96,4 @@ export function TierTemplate({ doc, categories }: TemplateProps) {
     </div>
   )
 }
+

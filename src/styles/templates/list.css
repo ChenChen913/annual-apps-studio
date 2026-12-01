@@ -93,6 +93,38 @@
   margin-bottom: 0.9em;
 }
 
+.receipt-groups {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.receipt-sheet.is-two-col .receipt-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 0 1.8em;
+}
+
+.receipt-sheet.is-two-col .receipt-group {
+  margin-bottom: 0.55em;
+}
+
+.receipt-sheet.is-two-col .receipt-row {
+  gap: 0.35em;
+  padding: 0.24em 0;
+  font-size: 8px;
+}
+
+.receipt-sheet.is-two-col .receipt-name {
+  max-width: 58%;
+}
+
+.receipt-sheet.is-two-col .receipt-note {
+  display: none;
+}
+
 .receipt-group-name {
   margin: 0 0 1.2%;
   font-size: var(--rc-cat);
@@ -254,6 +286,67 @@
   margin-bottom: 0.9em;
 }
 
+.todo-groups {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.todo-sheet.is-two-col .todo-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 0 1.8em;
+}
+
+/* 清单到 50–60 条时，三组并排，纸面撑满高度，避免缩成一张小纸条 */
+.ratio-16x9.is-cat-dense .todo-sheet {
+  height: 88%;
+  max-height: none;
+}
+
+.ratio-16x9.is-cat-dense .todo-sheet.is-two-col .todo-groups {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 1.2em;
+}
+
+.ratio-16x9.is-cat-dense .todo-sheet.is-two-col .todo-list {
+  columns: 1;
+}
+
+.ratio-16x9.is-cat-dense .todo-sheet.is-two-col .todo-item {
+  break-inside: avoid;
+}
+
+.ratio-16x9.is-cat-dense .todo-sheet.is-two-col .todo-name {
+  font-size: 11px;
+}
+
+.todo-sheet.is-two-col .todo-group {
+  margin-bottom: 0.55em;
+}
+
+.todo-sheet.is-two-col .todo-item {
+  gap: 0.45em;
+  padding: 0.2em 0;
+}
+
+.todo-sheet.is-two-col .todo-name {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.todo-sheet.is-two-col .todo-note {
+  display: none;
+}
+
+.todo-sheet.is-two-col .todo-box {
+  width: 1em;
+  height: 1em;
+  border-width: 1.5px;
+}
+
 .todo-group-name {
   margin: 0 0 1.2%;
   padding-bottom: 0.4em;
@@ -343,3 +436,4 @@
   width: 82%;
   max-height: 94%;
 }
+

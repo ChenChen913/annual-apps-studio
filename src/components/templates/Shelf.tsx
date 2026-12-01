@@ -106,3 +106,4 @@ export function ShelfTemplate({ doc, categories }: TemplateProps) {
     </div>
   )
 }
+

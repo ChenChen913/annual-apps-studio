@@ -51,13 +51,14 @@ function buildCategories(doc: PosterDoc): CategoryView[] {
 export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ doc }, ref) {
   const props: TemplateProps = { doc, categories: buildCategories(doc), fit: computeFit(doc) }
   const canvas = getCanvas(doc.ratio)
+  const totalApps = doc.categories.reduce((total, category) => total + category.apps.length, 0)
   // 榜单是一类内容，有自己的版式；其余内容仍按风格模板渲染
   const isTier = doc.kind === 'tier'
 
   return (
     <div
       ref={ref}
-      className={`poster ${isTier ? 'tpl-tier' : `tpl-${doc.templateId}`} shape-${doc.iconShape} ${ratioClass(doc.ratio)}`}
+      className={`poster ${isTier ? 'tpl-tier' : `tpl-${doc.templateId}`} shape-${doc.iconShape} ${ratioClass(doc.ratio)} ${props.fit.dense ? 'is-dense' : ''} ${doc.categories.length >= 6 ? 'is-many-cats' : ''} ${totalApps > 30 ? 'is-cat-dense' : ''} ${totalApps > 0 && totalApps <= 6 ? 'is-sparse' : ''}`}
       style={{ width: canvas.width, height: canvas.height }}
       data-template={isTier ? 'tier' : doc.templateId}
       data-ratio={doc.ratio}

@@ -13,18 +13,25 @@ function colorFor(categoryId: string) {
   return match?.color ?? FALLBACK_COLOR
 }
 
-export function IndexTemplate({ doc, categories }: TemplateProps) {
+export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
   const canvas = getCanvas(doc.ratio)
   const sx = canvas.width / 1600
   const sy = canvas.height / 2000
   const padX = Math.round((doc.ratio === '9:16' ? 56 : 72) * sx)
-  const gridTop = Math.round(310 * sy)
+  const totalApps = categories.reduce((total, category) => total + category.apps.length, 0)
+  const sparse = totalApps > 0 && totalApps <= 6
+  const gridTop = sparse ? Math.round(canvas.height * 0.42) : Math.round(310 * sy)
   const footerY = Math.round(canvas.height - 80 * sy)
-  const columns = Math.max(3, doc.columns)
+  const columns = sparse ? Math.max(1, Math.min(6, totalApps)) : Math.max(3, fit.columns)
   const siteColumns = 4
-  const catFont = Math.min(doc.catSize, Math.round(canvas.width * 0.022))
-  const nameSize = Math.min(doc.nameSize, Math.round(canvas.width * 0.0115))
-  const titleSize = Math.min(doc.titleSize, Math.round(canvas.width * 0.062))
+  const catFont = sparse ? Math.min(30, Math.max(22, doc.catSize)) : Math.min(doc.catSize, Math.round(canvas.width * 0.022))
+  const nameSize = sparse
+    ? Math.min(28, Math.max(20, Math.round(doc.nameSize * 1.3)))
+    : Math.min(doc.nameSize, Math.round(canvas.width * 0.0115))
+  const titleSize = Math.min(
+    fit.titleSize,
+    fit.dense ? 48 : Math.round(canvas.width * 0.062),
+  )
   const groupGap = Math.max(10, Math.round(16 * sy))
   const siteIcon = Math.round(Math.min(58 * sx, 64 * sy))
   const siteItemHeight = Math.round(72 * sy)
@@ -35,7 +42,7 @@ export function IndexTemplate({ doc, categories }: TemplateProps) {
   const creditBottom = Math.round(50 * sy)
   const creditReserve = Math.round(88 * sy)
   const nameLineHeight = 1.3
-  const nameBlock = Math.round(nameSize * nameLineHeight * 2 + 10)
+  const nameBlock = Math.round(nameSize * nameLineHeight * (fit.dense ? 1 : 2) + (fit.dense ? 8 : 10))
 
   const gridCategories = categories.filter((category) => !isSiteCategory(category))
   const siteCategories = categories.filter(isSiteCategory)
@@ -47,7 +54,7 @@ export function IndexTemplate({ doc, categories }: TemplateProps) {
     1,
   )
   const labelWidth = Math.max(Math.round(176 * sx), Math.round(labelChars * catFont * 0.92 + 46 * sx))
-  const startX = padX + labelWidth
+  const startX = sparse ? padX : padX + labelWidth
   const contentWidth = canvas.width - startX - padX
   const cell = contentWidth / columns
   const gridRows = gridCategories.reduce(
@@ -66,17 +73,23 @@ export function IndexTemplate({ doc, categories }: TemplateProps) {
     sectionGaps -
     creditReserve -
     Math.round(10 * sy)
-  const rowGap = Math.min(
-    Math.round(doc.gapY * sy),
-    Math.max(54, Math.floor(availableRows / Math.max(1, gridRows))),
-  )
-  const iconSize = Math.round(
-    Math.min(
-      doc.iconSize * sx,
-      cell * 0.56,
-      Math.max(44, rowGap - nameBlock - 4),
-    ),
-  )
+  const rowGap = sparse
+    ? Math.round(canvas.height * 0.32)
+    : fit.dense
+      ? Math.max(48, Math.floor(availableRows / Math.max(1, gridRows)))
+      : Math.min(
+          Math.round(doc.gapY * sy),
+          Math.max(54, Math.floor(availableRows / Math.max(1, gridRows))),
+        )
+  const iconSize = sparse
+    ? Math.round(Math.min(cell * 0.7, 240))
+    : Math.round(
+        Math.min(
+          doc.iconSize * sx,
+          cell * 0.56,
+          Math.max(fit.dense ? 26 : 44, rowGap - nameBlock - 4),
+        ),
+      )
 
   // 依次累加每个分类占用的高度。用 reduce 生成只读结果，避免渲染期在回调里改外部变量。
   const rows = gridCategories.reduce<
@@ -123,8 +136,8 @@ export function IndexTemplate({ doc, categories }: TemplateProps) {
               className="idx2-cat"
               style={{
                 left: padX,
-                top: top + iconSize / 2,
-                width: labelWidth - Math.round(10 * sx),
+                top: sparse ? gridTop - Math.round(canvas.height * 0.052) : top + iconSize / 2,
+                width: sparse ? canvas.width - padX * 2 : labelWidth - Math.round(10 * sx),
                 color: doc.color,
               }}
             >
@@ -166,6 +179,7 @@ export function IndexTemplate({ doc, categories }: TemplateProps) {
                     <div
                       className="idx2-name"
                       style={{
+                        width: Math.round(cell - 16),
                         maxWidth: Math.round(cell - 8),
                         fontSize: nameSize,
                         color: doc.color,
@@ -188,8 +202,8 @@ export function IndexTemplate({ doc, categories }: TemplateProps) {
             className="idx2-cat"
             style={{
               left: padX,
-              top: siteTop + siteIcon / 2,
-              width: labelWidth - Math.round(10 * sx),
+              top: sparse ? siteTop - Math.round(canvas.height * 0.052) : siteTop + siteIcon / 2,
+              width: sparse ? canvas.width - padX * 2 : labelWidth - Math.round(10 * sx),
               color: doc.color,
             }}
           >
@@ -284,3 +298,5 @@ export function IndexTemplate({ doc, categories }: TemplateProps) {
     </>
   )
 }
+
+
