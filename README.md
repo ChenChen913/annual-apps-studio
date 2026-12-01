@@ -144,6 +144,16 @@ release/
 
 ---
 
+## 产品文档
+
+| 文档 | 内容 |
+| --- | --- |
+| [docs/content-model.md](./docs/content-model.md) | **内容模型与产品路线图**：内容 / 版式 / 风格三层模型、13 类内容类型、6 种版式、新增清单风格、Markdown 导出规范、P0–P4 路线与待确认问题 |
+| [docs/index-template.md](./docs/index-template.md) | 名录（AI 创作者与信息源）内容的编辑说明 |
+| [docs/avatar-sourcing.md](./docs/avatar-sourcing.md) | 头像与站点图标的核对流程 |
+
+---
+
 ## 背景素材
 
 | 类别 | 数量 | 来源 | 许可 |
