@@ -1,0 +1,86 @@
+/* ---------- editor: 内容类型 ---------- */
+
+.content-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.content-type-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
+  transition: 0.16s ease;
+}
+
+.content-type-card.is-active {
+  border-color: rgba(47, 107, 88, 0.45);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(47, 107, 88, 0.1);
+}
+
+.content-type-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.content-type-head b {
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.content-type-badge {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.content-type-card small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.content-type-hint {
+  margin-top: auto;
+  color: var(--muted-weak);
+  font-size: 9.5px;
+}
+
+.content-type-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.content-type-btn {
+  flex: 1;
+  padding: 5px 6px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* 名录内容激活时，风格面板顶部的说明 */
+.style-lock-note {
+  margin-bottom: 8px;
+  padding: 7px 9px;
+  border: 1px solid rgba(47, 107, 88, 0.22);
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--ink-soft);
+  font-size: 10px;
+  line-height: 1.55;
+}

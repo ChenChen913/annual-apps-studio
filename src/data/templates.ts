@@ -341,6 +341,13 @@ export const TEMPLATES: TemplateDefinition[] = TEMPLATE_SEEDS.map((seed) => ({
   chrome: TEMPLATE_CHROME[seed.id],
 }))
 
+/**
+ * 视觉风格列表：不含 index。
+ * 「名录」是一类内容（AI 创作者与信息源），不是风格；入口在「内容 → 内容类型」。
+ * 见 docs/content-model.md 的 P0。
+ */
+export const THEMES: TemplateDefinition[] = TEMPLATES.filter((template) => template.id !== 'index')
+
 export const TEMPLATE_MAP = new Map(TEMPLATES.map((template) => [template.id, template]))
 
 export function getTemplate(id: TemplateId): TemplateDefinition {

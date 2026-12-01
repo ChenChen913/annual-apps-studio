@@ -82,6 +82,23 @@ try {
   if (!templates.length) throw new Error('没有找到模板卡片，选择器可能已失效')
   if (!ratios.length) throw new Error('没有找到画幅按钮，选择器可能已失效')
 
+  const inspect = () =>
+    page.evaluate(() => {
+      const poster = document.querySelector('.poster')
+      if (!poster) return { missing: true }
+      const box = poster.getBoundingClientRect()
+      const crashed = !!poster.querySelector('.poster-crash')
+      const escapees = []
+      poster.querySelectorAll('.app, .tm-app, .idx2-cell, .jp-item').forEach((node) => {
+        const rect = node.getBoundingClientRect()
+        if (rect.height === 0 && rect.width === 0) return
+        if (rect.bottom > box.bottom + 1 || rect.right > box.right + 1 || rect.left < box.left - 1) {
+          escapees.push(node.className)
+        }
+      })
+      return { crashed, escapees: escapees.slice(0, 3), escaped: escapees.length }
+    })
+
   let checked = 0
   for (const ratio of ratios) {
     await page.click(`button[data-ratio="${ratio}"]`)
@@ -90,21 +107,7 @@ try {
       await page.click(`[data-template-id="${template}"]`)
       await sleep(120)
 
-      const result = await page.evaluate(() => {
-        const poster = document.querySelector('.poster')
-        if (!poster) return { missing: true }
-        const box = poster.getBoundingClientRect()
-        const crashed = !!poster.querySelector('.poster-crash')
-        const escapees = []
-        poster.querySelectorAll('.app, .tm-app, .idx2-cell, .jp-item').forEach((node) => {
-          const rect = node.getBoundingClientRect()
-          if (rect.height === 0 && rect.width === 0) return
-          if (rect.bottom > box.bottom + 1 || rect.right > box.right + 1 || rect.left < box.left - 1) {
-            escapees.push(node.className)
-          }
-        })
-        return { crashed, escapees: escapees.slice(0, 3), escaped: escapees.length }
-      })
+      const result = await inspect()
 
       checked += 1
       if (result.missing) problems.push({ kind: 'layout', text: `${template} × ${ratio}: 没有渲染出海报` })
@@ -137,6 +140,26 @@ try {
     })
   } else {
     console.log(`导出校验：4:5 1× PNG = ${pngWidth}×${pngHeight}`)
+  }
+
+  // 名录是内容类型，不再出现在风格列表里：载入示例后单独按画幅检查一轮
+  await page.click('[data-tab="content"]')
+  await sleep(150)
+  await page.click('.content-type-card[data-content-kind="creators"] button')
+  await sleep(900)
+  for (const ratio of ratios) {
+    await page.click(`button[data-ratio="${ratio}"]`)
+    await sleep(150)
+    const result = await inspect()
+    checked += 1
+    if (result.missing) problems.push({ kind: 'layout', text: `index × ${ratio}: 没有渲染出海报` })
+    if (result.crashed) problems.push({ kind: 'layout', text: `index × ${ratio}: 触发了错误兜底` })
+    if (result.escaped) {
+      problems.push({
+        kind: 'layout',
+        text: `index × ${ratio}: ${result.escaped} 个条目越界（${result.escapees.join(', ')}）`,
+      })
+    }
   }
 
   await browser.close()

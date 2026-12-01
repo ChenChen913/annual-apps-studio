@@ -9,6 +9,7 @@
 @import "./styles/panels/controls.css";
 @import "./styles/panels/content.css";
 @import "./styles/panels/template.css";
+@import "./styles/panels/content-types.css";
 @import "./styles/panels/drafts.css";
 @import "./styles/panels/background.css";
 @import "./styles/panels/project.css";

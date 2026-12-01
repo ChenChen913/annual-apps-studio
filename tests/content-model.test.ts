@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest'
+import { TEMPLATES, THEMES } from '../src/data/templates'
+
+/**
+ * P0：内容类型与风格分层的结构性约束。
+ * 名录是一类内容（AI 创作者与信息源），不再出现在风格列表里；
+ * 但渲染层仍保留 index 模板，用于承载这类内容的索引网格。
+ */
+describe('内容与风格分层', () => {
+  it('风格列表不含名录，共 12 套', () => {
+    expect(THEMES).toHaveLength(12)
+    expect(THEMES.some((template) => template.id === 'index')).toBe(false)
+  })
+
+  it('渲染层仍保留 13 个模板，名录可被 creators 内容使用', () => {
+    expect(TEMPLATES).toHaveLength(13)
+    expect(TEMPLATES.some((template) => template.id === 'index')).toBe(true)
+  })
+})

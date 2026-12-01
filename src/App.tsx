@@ -5,11 +5,11 @@ import { Poster } from './components/Poster'
 import { BackgroundPanel } from './components/panels/BackgroundPanel'
 import { ContentPanel } from './components/panels/ContentPanel'
 import { ProjectPanel } from './components/panels/ProjectPanel'
-import { TemplatePanel } from './components/panels/TemplatePanel'
+import { ThemePanel } from './components/panels/ThemePanel'
 import { BACKGROUNDS } from './data/backgrounds'
 import { ICON_LIBRARY } from './data/icons'
 import { RATIOS, getCanvas } from './data/ratios'
-import { getTemplate } from './data/templates'
+import { THEMES, getTemplate } from './data/templates'
 import { exportPoster, resolveExportScale } from './lib/export'
 import { getSaveState, subscribeSaveState, type SaveState } from './lib/storage'
 import type { ExportFormat } from './types'
@@ -25,7 +25,7 @@ const SAVE_LABEL: Record<SaveState, string> = {
 
 const TABS = [
   { id: 'content', label: '内容' },
-  { id: 'style', label: '模板' },
+  { id: 'style', label: '风格' },
   { id: 'background', label: '背景' },
   { id: 'project', label: '项目' },
 ] as const
@@ -121,7 +121,8 @@ function App() {
         <div className="min-w-0">
           <h1 className="truncate text-[14px] font-semibold tracking-tight">我的年度软件</h1>
           <p className="topbar-sub truncate text-[11px] text-[#75827a]">
-            {template.name}模板 · {doc.categories.length} 个分类 · {appCount} {doc.templateId === 'index' ? '条条目' : '个软件'}
+            {doc.templateId === 'index' ? 'AI 创作者与信息源' : `${template.name}风格`} ·{' '}
+            {doc.categories.length} 个分类 · {appCount} {doc.templateId === 'index' ? '条条目' : '个软件'}
           </p>
         </div>
 
@@ -209,7 +210,7 @@ function App() {
           </nav>
           <div className="panel-scroll">
             {tab === 'content' && <ContentPanel />}
-            {tab === 'style' && <TemplatePanel />}
+            {tab === 'style' && <ThemePanel />}
             {tab === 'background' && <BackgroundPanel />}
             {tab === 'project' && <ProjectPanel />}
           </div>
@@ -257,7 +258,7 @@ function App() {
             </div>
           </div>
           <div className="border-t border-white/10 px-5 py-3 text-[10.5px] leading-5 text-white/40">
-            13 套模板 · {BACKGROUNDS.length} 张背景 · {ICON_LIBRARY.length} 个内置软件图标 · 6 种画幅 ·
+            {THEMES.length} 套风格 · {BACKGROUNDS.length} 张背景 · {ICON_LIBRARY.length} 个内置软件图标 · 6 种画幅 ·
             图标、背景、字体全部本地加载，断网也能编辑和导出。
           </div>
         </section>

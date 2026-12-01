@@ -1,6 +1,6 @@
-import { Check, FilePlus2, LayoutGrid, Palette, RotateCcw, Sparkles, Star } from 'lucide-react'
+import { Check, LayoutGrid, Palette, RotateCcw, Star } from 'lucide-react'
 import { useState } from 'react'
-import { TEMPLATES, getTemplate } from '../../data/templates'
+import { THEMES, getTemplate } from '../../data/templates'
 import { computeFit, sliderBounds } from '../../lib/layout'
 import { usePosterStore } from '../../store/posterStore'
 import { usePrefsStore } from '../../store/prefsStore'
@@ -14,21 +14,20 @@ const COLOR_PRESETS = [
   { name: '薄荷', value: '#c9fff3' },
 ]
 
-export function TemplatePanel() {
+export function ThemePanel() {
   const doc = usePosterStore((state) => state.doc)
   const setField = usePosterStore((state) => state.setField)
   const applyTemplate = usePosterStore((state) => state.applyTemplate)
-  const loadAiIndex = usePosterStore((state) => state.loadAiIndex)
-  const loadBlankIndex = usePosterStore((state) => state.loadBlankIndex)
   const setBackground = usePosterStore((state) => state.setBackground)
   const showToast = useUiStore((state) => state.showToast)
   const favorites = usePrefsStore((state) => state.favoriteTemplates)
   const toggleFavorite = usePrefsStore((state) => state.toggleFavorite)
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const current = getTemplate(doc.templateId)
+  const isCreators = doc.templateId === 'index'
   const visibleTemplates = onlyFavorites
-    ? TEMPLATES.filter((template) => favorites.includes(template.id))
-    : TEMPLATES
+    ? THEMES.filter((template) => favorites.includes(template.id))
+    : THEMES
 
   const fit = computeFit(doc)
   const bounds = sliderBounds(doc.ratio)
@@ -37,10 +36,10 @@ export function TemplatePanel() {
   return (
     <>
       <div className="panel-section">
-        <SectionTitle icon={<LayoutGrid size={13} />}>模板</SectionTitle>
+        <SectionTitle icon={<Palette size={13} />}>风格</SectionTitle>
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="panel-note">
-            共 {TEMPLATES.length} 套 · 收藏 {favorites.length} 套
+            共 {THEMES.length} 套 · 收藏 {favorites.length} 套
           </span>
           <button
             className={`chip ${onlyFavorites ? 'active' : ''}`}
@@ -51,6 +50,11 @@ export function TemplatePanel() {
             只看收藏
           </button>
         </div>
+        {isCreators && (
+          <p className="style-lock-note">
+            当前内容是「AI 创作者与信息源」，使用名录专用排版。选任一风格会把内容按图标网格重排。
+          </p>
+        )}
         <div className="template-grid">
           {visibleTemplates.map((template) => {
             const isFavorite = favorites.includes(template.id)
@@ -66,14 +70,14 @@ export function TemplatePanel() {
                   aria-pressed={doc.templateId === template.id}
                   onClick={() => {
                     applyTemplate(template.id)
-                    showToast(`已切换到「${template.name}」模板`)
+                    showToast(`已切换到「${template.name}」风格`)
                   }}
                 >
                   <span className={`template-thumb thumb-${template.id}`}>
                     <i className="thumb-title">Aa</i>
                     <i className="thumb-line" />
                     <span className="thumb-dots">
-                      {Array.from({ length: template.id === 'index' ? 7 : 3 }).map((_, index) => (
+                      {Array.from({ length: 3 }).map((_, index) => (
                         <i key={index} />
                       ))}
                     </span>
@@ -100,41 +104,7 @@ export function TemplatePanel() {
           })}
         </div>
         {onlyFavorites && !visibleTemplates.length && (
-          <p className="panel-note mt-2">还没有收藏的模板，点击模板右上角的星标即可收藏。</p>
-        )}
-
-        {doc.templateId === 'index' && (
-          <div className="index-preset">
-            <div>
-              <b>AI 创作者与信息源</b>
-              <small>内置 66 条示例 · 59 位创作者 / 官号 / 老师 + 7 个信息站</small>
-            </div>
-            <div className="index-preset-actions">
-              <button
-                className="btn btn-primary index-preset-btn"
-                type="button"
-                onClick={() => {
-                  loadAiIndex()
-                  showToast('已载入 66 条 AI 创作者与信息源')
-                }}
-              >
-                <Sparkles size={13} />
-                载入示例
-              </button>
-              <button
-                className="btn index-preset-btn"
-                type="button"
-                onClick={() => {
-                  loadBlankIndex()
-                  showToast('已新建空白名录，分类和条目由你添加')
-                }}
-                title="保留名录排版与背景，清空分类和条目"
-              >
-                <FilePlus2 size={13} />
-                空白名录
-              </button>
-            </div>
-          </div>
+          <p className="panel-note mt-2">还没有收藏的风格，点击卡片右上角的星标即可收藏。</p>
         )}
 
         <div className="recommend-row">
