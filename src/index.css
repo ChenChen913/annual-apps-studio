@@ -6,6 +6,7 @@
 @import "./styles/poster-background.css";
 @import "./styles/controls-base.css";
 @import "./styles/stage.css";
+@import "./styles/fullscreen-preview.css";
 @import "./styles/panels/controls.css";
 @import "./styles/panels/content.css";
 @import "./styles/panels/template.css";

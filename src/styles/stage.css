@@ -26,6 +26,33 @@
   box-shadow: 0 34px 90px rgba(0, 0, 0, 0.5);
 }
 
+.stage-expand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(141, 227, 183, 0.32);
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: rgba(47, 107, 88, 0.28);
+  color: #c9f5df;
+  font-size: 10.5px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  transition: 0.16s ease;
+}
+
+.stage-expand:hover {
+  border-color: rgba(141, 227, 183, 0.56);
+  background: rgba(47, 107, 88, 0.46);
+  color: #fff;
+}
+
+.stage-expand:focus-visible {
+  outline: 2px solid rgba(126, 232, 184, 0.8);
+  outline-offset: 2px;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;

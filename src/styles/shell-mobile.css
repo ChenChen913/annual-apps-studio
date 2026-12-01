@@ -83,6 +83,14 @@
     font-size: 9.5px;
   }
 
+  .stage-expand {
+    padding: 4px 6px;
+  }
+
+  .stage-expand__label {
+    display: none;
+  }
+
   .stage .stage-badge {
     font-size: 9px;
   }

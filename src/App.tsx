@@ -1,6 +1,7 @@
-import { Download, Loader2, Redo2, Undo2 } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Download, Loader2, Maximize2, Redo2, Undo2 } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { ConfirmDialog } from './components/ConfirmDialog'
+import { FullscreenPreview } from './components/FullscreenPreview'
 import { Poster } from './components/Poster'
 import { BackgroundPanel } from './components/panels/BackgroundPanel'
 import { ContentPanel } from './components/panels/ContentPanel'
@@ -49,7 +50,9 @@ function App() {
   const [previewScale, setPreviewScale] = useState(0.55)
   const [tab, setTab] = useState<TabId>('content')
   const [exporting, setExporting] = useState(false)
+  const [fullscreen, setFullscreen] = useState(false)
   const saveState = useSyncExternalStore(subscribeSaveState, getSaveState, getSaveState)
+  const closeFullscreen = useCallback(() => setFullscreen(false), [])
 
   const template = getTemplate(doc.templateId)
   const kindSpec = CONTENT_KINDS[doc.kind]
@@ -241,6 +244,16 @@ function App() {
               <span className="stage-badge">
                 {doc.kind === 'tier' ? '榜单' : template.name}
               </span>
+              <button
+                className="stage-expand"
+                type="button"
+                onClick={() => setFullscreen(true)}
+                title="全屏查看完整海报"
+                aria-label="全屏查看完整海报"
+              >
+                <Maximize2 size={12} />
+                <span className="stage-expand__label">全屏查看</span>
+              </button>
               <span className="text-[10px] text-white/35">
                 {Math.round(previewScale * 100)}%
               </span>
@@ -269,6 +282,8 @@ function App() {
           </div>
         </section>
       </main>
+
+      {fullscreen && <FullscreenPreview doc={doc} onClose={closeFullscreen} />}
 
       {toast && (
         <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1e2723] px-4 py-2 text-[12px] text-white shadow-xl">
