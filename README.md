@@ -19,6 +19,7 @@
 - **6 种画幅**：16:9（1600×900）、4:5（1600×2000）、3:4（1200×1600）、1:1（1600×1600）、9:16（1080×1920）、2:3（1200×1800）。切换画幅会按画布重新推导列数、图标尺寸、行距与起始位置，竖版不会再被压回横版参数。
 - **风格 × 画幅联动**：每套风格在每个画幅下有独立的默认布局；手动调过的参数在切换风格时按明确规则重置（见「行为约定」）。
 - **导出预设**：小红书、朋友圈、手机壁纸、高清横图、方图，一键切换画幅 / 倍率 / 格式。
+- **AI 接口**：`npm run ai:serve` 启动本机 HTTP 服务，外部 AI Agent 用一份简化 brief 就能生成书单 / 片单 / 音乐 / 软件 / 榜单 / 清单海报；也支持 `npm run ai -- render` 单次出图。接口说明见 [`docs/ai-interface.md`](./docs/ai-interface.md)。
 - **文字与打印**：项目面板可下载 Markdown / 纯文本（空列省略、评分转 ★☆、清单保留 `- [x]`）；打印走 A4（10mm 出血），小票风格走 80mm 纸卷（76mm 内容宽），也可另存 PDF。
 
 ### 内容
@@ -69,6 +70,15 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
+让外部 AI Agent 生成海报：
+
+```bash
+npm run ai:serve                          # 本机 127.0.0.1:4310
+npm run ai -- render --input examples/ai/books.json --out ai-output/books.png --scale 2
+```
+
+接口、brief 字段和 Agent 提示词见 [`docs/ai-interface.md`](./docs/ai-interface.md)。
+
 构建与本地预览生产版本：
 
 ```bash
@@ -81,7 +91,7 @@ npm run preview -- --host 0.0.0.0 --port 4173
 ```bash
 npm run check        # lint + test + build，提交前跑这一个就够
 npm run lint         # oxlint
-npm run test         # vitest run（65 个用例：数据校验 / store / 内容与风格分层 / v4 迁移 / Markdown / 17 模板渲染冒烟 / 作品封面与焦点）
+npm run test         # vitest run（数据校验 / store / 内容与风格分层 / v4 迁移 / Markdown / 模板渲染 / AI brief）
 npm run verify:layout # 真实浏览器里逐个切换模板 × 画幅，检查越界与报错
 npm run build        # tsc -b + vite build
 ```
@@ -122,12 +132,14 @@ src/
     category.ts         # isSiteCategory（信息站判断，面板与名录模板共用）
     project.ts          # sanitizeDoc / sanitizeProject（v3→v4）/ 项目文件读写
     markdown.ts         # Markdown / 纯文本导出
+    aiBridge.ts         # AI brief → PosterDoc / 浏览器渲染桥
     print.ts            # A4 / 80mm 打印窗口
     export.ts           # DOM → PNG / JPG / WebP
     storage.ts          # IndexedDB 写入节流 + 保存状态
     onlineIcons.ts      # Iconify 在线搜索 + 栅格化
   components/
     Poster.tsx          # 预览画布（外套模板级 ErrorBoundary）
+    AiBridge.tsx        # ?ai=1 时暴露 window.__annualAI
     PosterBackground.tsx# 背景层（缩放/位移/模糊/叠色）
     ConfirmDialog.tsx   # 应用内确认框，替代 window.confirm
     ErrorBoundary.tsx   # 根节点与画布两层错误兜底
@@ -149,10 +161,14 @@ tests/
   markdown.test.ts      # frontmatter、空列省略、评分转星、任务列表、文件名
   render.test.tsx       # 17 模板 × 6 画幅 × 数据规模 + 榜单 / 清单 / 作品 × 6 画幅的渲染冒烟
   work.test.tsx         # 片单 / 书单 / 音乐渲染、封面焦点与缺图占位、字段迁移
+  ai-bridge.test.ts     # AI brief 归一化、自动封面、内置图标匹配与 schema
 public/
   backgrounds/          # 实拍与设计背景（WebP + 缩略图）
   icons/                # 内置图标（320px WebP）
   fonts/                # 霞鹜文楷 WOFF2
+scripts/
+  ai.mjs                # AI 接口：HTTP 服务 / 单次渲染 / schema
+examples/ai/            # 书单、音乐、榜单的 brief 示例
 release/
   standalone/           # 三个独立单页，不参与构建
 ```
@@ -166,6 +182,7 @@ release/
 | [docs/content-model.md](./docs/content-model.md) | **内容模型与产品路线图**：内容 / 版式 / 风格三层模型、7 类已上线内容、8 套版式、P0–P3 完成记录、Markdown 导出规范、P0–P4 路线与决策记录（Q1–Q5 已定案） |
 | [docs/index-template.md](./docs/index-template.md) | 名录（AI 创作者与信息源）内容的编辑说明 |
 | [docs/avatar-sourcing.md](./docs/avatar-sourcing.md) | 头像与站点图标的核对流程 |
+| [docs/ai-interface.md](./docs/ai-interface.md) | **AI 接口**：HTTP / CLI 用法、brief 字段、图片封面、给 Agent 的系统提示词 |
 
 ---
 

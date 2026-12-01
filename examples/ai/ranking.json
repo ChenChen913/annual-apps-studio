@@ -1,0 +1,33 @@
+{
+  "brief": {
+    "kind": "tier",
+    "title": "2026 年我的 AI 工具榜单",
+    "year": 2026,
+    "ratio": "4:5",
+    "background": "forest",
+    "groups": [
+      {
+        "name": "S",
+        "items": [
+          { "name": "Claude Code", "note": "改稿不乱动结构" },
+          { "name": "ChatGPT", "note": "日常问题第一入口" }
+        ]
+      },
+      {
+        "name": "A",
+        "items": [
+          { "name": "Cursor", "note": "补全和重构都稳" },
+          { "name": "豆包", "note": "中文资料整理快" }
+        ]
+      },
+      {
+        "name": "B",
+        "items": [
+          { "name": "Notion AI", "note": "适合已有工作流" },
+          { "name": "Perplexity", "note": "查资料时顺手" }
+        ]
+      }
+    ]
+  },
+  "options": { "format": "png", "scale": 2 }
+}

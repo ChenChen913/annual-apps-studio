@@ -1,0 +1,31 @@
+{
+  "brief": {
+    "kind": "books",
+    "title": "2026 年我最喜欢的书",
+    "year": 2026,
+    "template": "shelf",
+    "ratio": "4:5",
+    "background": "paper",
+    "groups": [
+      {
+        "name": "文学",
+        "items": [
+          { "name": "百年孤独", "subtitle": "加西亚·马尔克斯", "rating": 5, "note": "多年以后，仍然会想起那个下午。" },
+          { "name": "献给阿尔吉侬的花束", "subtitle": "丹尼尔·凯斯", "rating": 5, "note": "聪明以后，才看懂温柔。" },
+          { "name": "长日将尽", "subtitle": "石黑一雄", "rating": 4, "note": "克制比告白更响。" },
+          { "name": "斯通纳", "subtitle": "约翰·威廉斯", "rating": 5, "note": "一个普通人如何守住自己。" }
+        ]
+      },
+      {
+        "name": "非虚构",
+        "items": [
+          { "name": "置身事内", "subtitle": "兰小欢", "rating": 5, "note": "把宏大叙事拆成账本。" },
+          { "name": "也许你该找个人聊聊", "subtitle": "洛莉·戈特利布", "rating": 4, "note": "咨询室里的每个人都像自己。" },
+          { "name": "人类简史", "subtitle": "尤瓦尔·赫拉利", "rating": 4, "note": "重新看一遍习以为常的秩序。" },
+          { "name": "工作、消费主义和新穷人", "subtitle": "齐格蒙特·鲍曼", "rating": 4, "note": "把“努力”放回结构里看。" }
+        ]
+      }
+    ]
+  },
+  "options": { "format": "png", "scale": 2 }
+}

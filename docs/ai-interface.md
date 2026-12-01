@@ -1,0 +1,261 @@
+# AI 接口：让外部 Agent 直接生成海报
+
+这个项目现在有两种“给 AI 用”的入口：
+
+1. **HTTP 服务**：`npm run ai:serve`，外部 Agent 调 `POST /api/render`。
+2. **单次命令**：`npm run ai -- render --input brief.json`，跑完自动退出。
+
+两者共用同一套浏览器渲染链路：把 brief 归一化成 `PosterDoc` → 导入页面 → 等 React 渲染 → 用项目原有的 DOM → canvas 导出。**不是另写一套模板，也不会出现“AI 生成的图和界面里不一样”。**
+
+> 这个接口不包含大模型。你的 AI Agent 负责理解“给我做一个最喜欢的书单”，把它整理成下面的 brief；项目负责排版、配色、字体和出图。
+
+---
+
+## 1. 启动
+
+```bash
+npm install
+npm run ai:serve
+```
+
+默认只监听本机：
+
+```text
+http://127.0.0.1:4310
+```
+
+可用环境变量改端口：
+
+```bash
+AI_PORT=4310
+AI_VITE_PORT=4180
+CHROME_PATH=/path/to/chrome
+```
+
+`ai:serve` 会临时启动一个 Vite 页面和一个无头 Chrome / Edge；按 `Ctrl+C` 会一起关掉。
+
+不想常驻服务时，用单次命令：
+
+```bash
+npm run ai -- render --input examples/ai/books.json --out ai-output/books.png --scale 2
+```
+
+它会启动临时页面、出图、关闭浏览器和 Vite，不会留下后台进程。
+
+---
+
+## 2. HTTP 接口
+
+### `GET /api/schema`
+
+返回当前版本支持的内容类型、模板、画幅、背景、字段说明和示例。**Agent 第一次接入时先读这个接口**，不要硬编码模板列表。
+
+```bash
+curl http://127.0.0.1:4310/api/schema
+```
+
+### `GET /api/examples`
+
+返回内置示例 brief，适合直接试跑。
+
+### `POST /api/render`
+
+请求体：
+
+```json
+{
+  "brief": {
+    "kind": "books",
+    "title": "2026 年我最喜欢的书",
+    "ratio": "4:5",
+    "groups": [
+      {
+        "name": "文学",
+        "items": [
+          { "name": "百年孤独", "subtitle": "加西亚·马尔克斯", "rating": 5, "note": "值得重读" }
+        ]
+      }
+    ]
+  },
+  "options": { "format": "png", "scale": 2 }
+}
+```
+
+默认返回 `image/png` 二进制，可以直接重定向到文件：
+
+```bash
+curl -X POST http://127.0.0.1:4310/api/render \
+  -H "Content-Type: application/json" \
+  --data-binary @examples/ai/books.json \
+  -o ai-output/books.png
+```
+
+响应头包含：
+
+```text
+X-Annual-Width: 3200
+X-Annual-Height: 4000
+X-Annual-Scale: 2
+X-Annual-Template: shelf
+X-Annual-Ratio: 4:5
+```
+
+需要 JSON 时加 `?json=1`，返回 `dataUrl`、尺寸和 `consoleErrors`：
+
+```bash
+curl -X POST "http://127.0.0.1:4310/api/render?json=1" \
+  -H "Content-Type: application/json" \
+  --data-binary @examples/ai/books.json
+```
+
+Windows PowerShell 等价写法：
+
+```powershell
+Invoke-WebRequest -Uri http://127.0.0.1:4310/api/render `
+  -Method Post -ContentType application/json `
+  -InFile examples/ai/books.json -OutFile ai-output/books.png
+```
+
+`format` 支持 `png` / `jpg` / `webp`；`scale` 支持 `1` / `2` / `3`，默认 `1`。2 倍适合高清分享，3 倍文件会明显变大。
+
+---
+
+## 3. brief 怎么写
+
+最小可用 brief 只有 `kind` 和一组条目：
+
+```json
+{
+  "kind": "music",
+  "title": "我最近循环的专辑",
+  "items": [
+    { "name": "Blonde", "subtitle": "Frank Ocean", "note": "深夜、耳机、不要说话。" }
+  ]
+}
+```
+
+### 顶层字段
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `kind` | 是 | `apps` / `creators` / `tier` / `list` / `films` / `books` / `music` |
+| `title` | 否 | 海报标题，最多 60 字 |
+| `year` | 否 | 年份，1970–2999 |
+| `template` | 否 | 风格 id，见 `/api/schema`；不传用该内容类型默认版式 |
+| `style` | 否 | `template` 的别名 |
+| `ratio` | 否 | `16:9` / `4:5` / `3:4` / `1:1` / `9:16` / `2:3` |
+| `groups` | 否 | 分组数组，每组 `{ name, items }`；最多 24 组 |
+| `categories` | 否 | `groups` 的别名 |
+| `items` | 否 | 只有一组时的快捷写法 |
+| `groupName` | 否 | 只有一组且未写 `groups` 时的组名 |
+| `footer` | 否 | 覆盖页脚：`note` / `credit` / `promo` / `promoName` |
+| `background` | 否 | 背景 id，见 `/api/schema` 的 `backgrounds` |
+| `backgroundImage` | 否 | 自定义背景图，必须是 `data:image/...` |
+| `autoCover` | 否 | 作品类没给封面、创作者没给头像时，是否自动生成抽象封面 / 首字头像，默认 `true` |
+| `dim` | 否 | 背景压暗，0–65 |
+| `color` | 否 | 文字颜色，`#rrggbb` |
+| `names` | 否 | 是否显示条目名称 |
+| `showMeta` | 否 | 是否显示评分等元信息 |
+| `shadow` | 否 | 是否给文字加阴影 |
+| `iconShape` | 否 | `squircle` / `circle` |
+
+### 条目字段
+
+| 字段 | 说明 |
+| --- | --- |
+| `name` | 条目名，最多 30 字 |
+| `note` | 一句话备注 / 推荐语；榜单里是“一句话理由” |
+| `subtitle` | 作者 / 导演 / 歌手，最多 30 字 |
+| `rating` | 0–5，作品类与软件类可用 |
+| `cover` | 封面或图标，必须是 `data:image/...`；也接受 `icon` / `iconSrc` |
+| `libraryId` | 内置图标 id；年度软件 / 榜单不传时会按名称自动匹配常见图标 |
+| `year` | 作品发布年 |
+| `focusX` / `focusY` | 封面裁切焦点 0–100 |
+| `done` | 清单条目是否已完成 |
+| `tags` | 最多 3 个短标签 |
+
+### 内容类型与默认版式
+
+| kind | 内容 | 默认版式 | 说明 |
+| --- | --- | --- | --- |
+| `apps` | 年度软件 | `elegant` | 图标网格；可传 `libraryId` 或 `cover` |
+| `creators` | AI 创作者 / 信息源 | `index` | 固定索引网格；`note` 可放平台或网址；没头像时自动生成首字渐变头像 |
+| `tier` | 年度榜单 | 内置榜单版式 | 分组名就是 S / A / B / C；`note` 建议 ≤30 字 |
+| `list` | 清单 / 待办 | `todo` | 可传 `receipt` 切换热敏小票；`done` 控制勾选 |
+| `films` | 年度片单 | `coverWall` | 没给封面时自动生成抽象封面 |
+| `books` | 年度书单 | `shelf` | 书脊货架；也可以改用 `magazine` / `minimal` |
+| `music` | 年度音乐 | `coverWall` | 没给封面时自动生成抽象封面 |
+
+风格列表里的 `index` 只用于 `creators`，`tier` 是内容类型不是风格；`tier` 的 `template` 不参与外观。
+
+---
+
+## 4. 图片封面
+
+`cover` / `icon` / `backgroundImage` 只接受 data URL：
+
+```json
+{
+  "name": "某本书",
+  "cover": "data:image/webp;base64,UklGR..."
+}
+```
+
+这样设计的原因：渲染在浏览器里完成，直接传本地文件路径浏览器读不到；传远程 URL 又会遇到跨域污染 canvas。外部 Agent 如果生成了本地封面，先转成 base64 data URL 再放进 brief。
+
+没有封面时：
+
+- `films` / `books` / `music` 默认自动生成抽象 SVG 封面，不会只剩一个占位字。
+- `creators` 没头像时自动生成首字渐变头像。
+- `apps` / `tier` 会尝试按名称匹配内置图标（例如 `Claude Code`、`ChatGPT`、`Notion AI`）。
+- 仍然没有图时，模板会走自己的缺图占位。
+
+---
+
+## 5. 给 AI Agent 的系统提示词
+
+把下面这段交给你的 Agent，它就知道怎么“利用这个项目”：
+
+```text
+你可以使用本机的 annual-apps-2026 项目为我生成海报。
+
+项目路径：C:\Users\11853\Desktop\annual-apps-2026
+接口文档：C:\Users\11853\Desktop\annual-apps-2026\docs\ai-interface.md
+
+当我说“用这个项目给我做一张书单 / 片单 / 音乐 / 软件 / 榜单 / 清单”时：
+1. 先读接口文档；如果本地服务没起，在项目目录运行 npm run ai:serve。
+2. 读 GET http://127.0.0.1:4310/api/schema，按当前支持的 kind、template、ratio、background 组织 brief。
+3. 内容由你根据我的要求自由发挥：标题、分组、条目、推荐语都可以你来写；但不要编造我未提供的私人事实。
+4. 调 POST http://127.0.0.1:4310/api/render，把返回的图片保存到项目的 ai-output/ 目录。
+5. 把图片路径、使用的模板和画幅告诉我；如果我想改，再基于同一份 brief 调整。
+
+注意：这个项目只负责排版和出图，不负责理解自然语言；brief 由你生成。
+不要把服务暴露到公网，默认只监听 127.0.0.1。
+```
+
+---
+
+## 6. 示例文件
+
+| 文件 | 内容 |
+| --- | --- |
+| `examples/ai/books.json` | 8 本书、两个分组、4:5 书脊货架 |
+| `examples/ai/music.json` | 6 张专辑、两个分组、4:5 封面墙 |
+| `examples/ai/ranking.json` | 3 档 AI 工具榜单、4:5 |
+
+```bash
+npm run ai -- render --input examples/ai/books.json --out ai-output/books.png --scale 2
+npm run ai -- render --input examples/ai/music.json --out ai-output/music.png --scale 2
+npm run ai -- render --input examples/ai/ranking.json --out ai-output/ranking.png --scale 2
+```
+
+---
+
+## 7. 边界与排查
+
+- **只监听本机**：`127.0.0.1`，没有鉴权。不要加 `--host 0.0.0.0` 后暴露到公网。
+- **一次只渲染一张**：服务内部串行排队，避免多个请求同时改同一个页面状态。
+- **浏览器依赖**：需要 Chrome 或 Edge；找不到时设置 `CHROME_PATH`。`playwright-core` 不自带浏览器。
+- **端口占用**：`AI_PORT` / `AI_VITE_PORT` 可改；Vite 使用 `--strictPort`，端口被占用会直接报错。
+- **大图**：2 倍 / 3 倍会显著增大 PNG；分享优先 2 倍，印刷再上 3 倍。
+- **安全**：外部 Agent 传来的 brief 会经过 `sanitizeDoc` 校验；超过 120 条、24 组会直接拒绝，不会把页面写坏。

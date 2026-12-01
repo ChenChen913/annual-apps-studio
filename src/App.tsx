@@ -1,5 +1,6 @@
 import { Download, Loader2, Maximize2, Redo2, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { AiBridge } from './components/AiBridge'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { FullscreenPreview } from './components/FullscreenPreview'
 import { Poster } from './components/Poster'
@@ -284,6 +285,7 @@ function App() {
       </main>
 
       {fullscreen && <FullscreenPreview doc={doc} onClose={closeFullscreen} />}
+      <AiBridge />
 
       {toast && (
         <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1e2723] px-4 py-2 text-[12px] text-white shadow-xl">

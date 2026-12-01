@@ -1,0 +1,159 @@
+import { describe, expect, it } from 'vitest'
+import { buildAiDoc, getAiSchema, type AiBrief } from '../src/lib/aiBridge'
+
+const COVER = 'data:image/png;base64,iVBORw0KGgo='
+
+describe('AI brief → 海报文档', () => {
+  it('把书单 brief 转成 shelf 文档', () => {
+    const doc = buildAiDoc({
+      kind: 'books',
+      title: '我的年度书单',
+      year: 2026,
+      ratio: '4:5',
+      groups: [
+        {
+          name: '文学',
+          items: [
+            { name: '百年孤独', subtitle: '马尔克斯', rating: 5, note: '值得重读' },
+            { name: '长日将尽', subtitle: '石黑一雄', rating: 4 },
+          ],
+        },
+      ],
+    })
+
+    expect(doc.kind).toBe('books')
+    expect(doc.templateId).toBe('shelf')
+    expect(doc.ratio).toBe('4:5')
+    expect(doc.title).toBe('我的年度书单')
+    expect(doc.categories[0].name).toBe('文学')
+    expect(doc.categories[0].apps[0]).toMatchObject({
+      name: '百年孤独',
+      subtitle: '马尔克斯',
+      rating: 5,
+      note: '值得重读',
+    })
+  })
+
+  it('作品类没给封面时自动生成 data URL 抽象封面', () => {
+    const doc = buildAiDoc({
+      kind: 'music',
+      items: [{ name: 'Blonde', subtitle: 'Frank Ocean' }],
+    })
+
+    expect(doc.categories[0].apps[0].iconSrc).toMatch(/^data:image\/svg\+xml,/)
+  })
+
+  it('创作者没给头像时自动生成首字渐变头像', () => {
+    const doc = buildAiDoc({
+      kind: 'creators',
+      items: [{ name: 'Example Channel', note: 'B站' }],
+    })
+    expect(doc.categories[0].apps[0].iconSrc).toMatch(/^data:image\/svg\+xml,/)
+  })
+
+  it('年度软件 / 榜单按名称匹配内置图标，Notion AI 也能命中 Notion', () => {
+    const apps = buildAiDoc({
+      kind: 'apps',
+      items: [{ name: 'ChatGPT' }, { name: 'Notion AI' }],
+    })
+    expect(apps.categories[0].apps[0].libraryId).toBe('chatgpt')
+    expect(apps.categories[0].apps[1].libraryId).toBe('notion')
+
+    const tier = buildAiDoc({
+      kind: 'tier',
+      groups: [{ name: 'S', items: [{ name: 'Claude Code' }] }],
+    })
+    expect(tier.categories[0].apps[0].libraryId).toBe('claude_code')
+  })
+
+  it('显式封面优先于自动封面，autoCover false 时保持空封面', () => {
+    const withCover = buildAiDoc({
+      kind: 'films',
+      items: [{ name: '奥德赛', cover: COVER }],
+    })
+    expect(withCover.categories[0].apps[0].iconSrc).toBe(COVER)
+
+    const withoutCover = buildAiDoc({
+      kind: 'films',
+      autoCover: false,
+      items: [{ name: '奥德赛' }],
+    })
+    expect(withoutCover.categories[0].apps[0].iconSrc).toBeNull()
+  })
+
+  it('creators 固定 index，清单固定 receipt / todo，榜单不暴露假风格', () => {
+    const creators = buildAiDoc({
+      kind: 'creators',
+      template: 'magazine',
+      items: [{ name: '某个信息源', note: 'www.example.com' }],
+    })
+    expect(creators.templateId).toBe('index')
+
+    const list = buildAiDoc({
+      kind: 'list',
+      template: 'magazine',
+      items: [{ name: '买牛奶', done: true }],
+    })
+    expect(list.templateId).toBe('todo')
+    expect(list.categories[0].apps[0].done).toBe(true)
+
+    const tier = buildAiDoc({
+      kind: 'tier',
+      groups: [{ name: 'S', items: [{ name: 'Claude Code', note: '改稿不乱动结构' }] }],
+    })
+    expect(tier.kind).toBe('tier')
+    expect(tier.templateId).toBe('minimal')
+  })
+
+  it('接受 groups 别名 categories，以及单组 items 快捷写法', () => {
+    const categories = buildAiDoc({
+      kind: 'apps',
+      categories: [{ name: '效率', items: [{ name: 'LocalSend' }] }],
+    })
+    expect(categories.categories[0].name).toBe('效率')
+
+    const single = buildAiDoc({
+      kind: 'list',
+      groupName: '本周',
+      items: [{ name: '整理桌面' }],
+    })
+    expect(single.categories[0].name).toBe('本周')
+  })
+
+  it('浅色背景自动改用深色文字，避免 AI 选背景后看不清', () => {
+    const doc = buildAiDoc({
+      kind: 'music',
+      background: 'paper',
+      items: [{ name: 'Blonde' }],
+    })
+    expect(doc.bg).toBe('paper')
+    expect(doc.color).toBe('#232a25')
+  })
+
+  it('拒绝未知内容类型与超量条目', () => {
+    expect(() => buildAiDoc({ kind: 'nope' } as unknown as AiBrief)).toThrow(/kind/)
+    const items = Array.from({ length: 121 }, (_, index) => ({ name: `条目 ${index}` }))
+    expect(() => buildAiDoc({ kind: 'list', items })).toThrow(/120/)
+  })
+})
+
+describe('AI schema', () => {
+  it('覆盖七类内容、17 个模板、6 种画幅与 67 张背景', () => {
+    const schema = getAiSchema()
+
+    expect(schema.version).toBe(1)
+    expect(schema.contentKinds.map((kind) => kind.id)).toEqual([
+      'apps',
+      'creators',
+      'tier',
+      'list',
+      'films',
+      'books',
+      'music',
+    ])
+    expect(schema.templates).toHaveLength(17)
+    expect(schema.ratios).toHaveLength(6)
+    expect(schema.backgrounds).toHaveLength(67)
+    expect(schema.examples.length).toBeGreaterThanOrEqual(2)
+  })
+})

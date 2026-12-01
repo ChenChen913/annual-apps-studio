@@ -1,0 +1,29 @@
+{
+  "brief": {
+    "kind": "music",
+    "title": "2026 年我反复播放的专辑",
+    "year": 2026,
+    "template": "coverWall",
+    "ratio": "4:5",
+    "background": "midnight",
+    "groups": [
+      {
+        "name": "华语",
+        "items": [
+          { "name": "冀西南林路行", "subtitle": "万能青年旅店", "note": "适合在北方冬天的长途车上听。" },
+          { "name": "丑奴儿", "subtitle": "草东没有派对", "note": "把不甘心唱得很整齐。" },
+          { "name": "爱的呼唤", "subtitle": "郭顶", "note": "一张适合整张循环的唱片。" }
+        ]
+      },
+      {
+        "name": "欧美",
+        "items": [
+          { "name": "Random Access Memories", "subtitle": "Daft Punk", "note": "十年后仍然像来自未来。" },
+          { "name": "Blonde", "subtitle": "Frank Ocean", "note": "深夜、耳机、不要说话。" },
+          { "name": "In Rainbows", "subtitle": "Radiohead", "note": "每一层音色都值得再听一遍。" }
+        ]
+      }
+    ]
+  },
+  "options": { "format": "png", "scale": 2 }
+}
