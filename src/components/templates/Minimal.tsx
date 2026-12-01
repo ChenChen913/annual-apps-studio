@@ -16,7 +16,7 @@ export function MinimalTemplate({ doc, categories, fit }: TemplateProps) {
       <div className="min-sheet">
         <header className="min-head">
           <h1 className="min-title">{doc.title || '未命名海报'}</h1>
-          <span className="min-sub">年度软件 / 2026</span>
+          <span className="min-sub">年度软件 / {doc.year}</span>
         </header>
 
         <div className="min-cats">

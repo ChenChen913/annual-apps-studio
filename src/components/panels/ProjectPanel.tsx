@@ -28,6 +28,7 @@ export function ProjectPanel() {
   const removeDraft = useDraftsStore((state) => state.removeDraft)
   const removeAllDrafts = useDraftsStore((state) => state.removeAllDrafts)
   const showToast = useUiStore((state) => state.showToast)
+  const askConfirm = useUiStore((state) => state.askConfirm)
   const fileRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [savingDraft, setSavingDraft] = useState(false)
@@ -46,11 +47,19 @@ export function ProjectPanel() {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
-    if (!window.confirm('导入项目会覆盖当前海报内容，确定继续吗？')) return
+    const confirmed = await askConfirm({
+      title: '导入项目文件？',
+      message: '导入会覆盖当前海报的全部内容。建议先导出一份当前项目，或用 Ctrl / Cmd + Z 撤销。',
+      confirmLabel: '导入并覆盖',
+    })
+    if (!confirmed) return
     setBusy(true)
     try {
       const next = await readProjectFile(file)
-      importDoc(next)
+      if (!importDoc(next)) {
+        showToast('项目文件内容不完整，已保留当前海报')
+        return
+      }
       showToast('项目已导入')
     } catch (error) {
       console.error(error)
@@ -166,8 +175,13 @@ export function ProjectPanel() {
                 <button
                   className="draft-load"
                   type="button"
-                  onClick={() => {
-                    if (!window.confirm(`载入「${draft.name}」会覆盖当前编辑内容，确定继续吗？`)) return
+                  onClick={async () => {
+                    const confirmed = await askConfirm({
+                      title: `载入草稿「${draft.name}」？`,
+                      message: '当前编辑内容会被这份草稿替换。',
+                      confirmLabel: '载入草稿',
+                    })
+                    if (!confirmed) return
                     importDoc(JSON.parse(JSON.stringify(draft.doc)) as typeof doc)
                     showToast(`已载入草稿「${draft.name}」`)
                   }}
@@ -177,8 +191,14 @@ export function ProjectPanel() {
                 <button
                   className="icon-btn danger"
                   type="button"
-                  onClick={() => {
-                    if (!window.confirm(`删除草稿「${draft.name}」？`)) return
+                  onClick={async () => {
+                    const confirmed = await askConfirm({
+                      title: `删除草稿「${draft.name}」？`,
+                      message: '删除后无法恢复，当前海报不受影响。',
+                      confirmLabel: '删除草稿',
+                      tone: 'danger',
+                    })
+                    if (!confirmed) return
                     removeDraft(draft.id)
                     showToast('草稿已删除')
                   }}
@@ -198,8 +218,14 @@ export function ProjectPanel() {
           <button
             className="btn btn-ghost mt-2 w-full px-0 text-[11px]"
             type="button"
-            onClick={() => {
-              if (!window.confirm('清空所有草稿？此操作不会影响当前海报。')) return
+            onClick={async () => {
+              const confirmed = await askConfirm({
+                title: '清空草稿箱？',
+                message: `将删除全部 ${drafts.length} 份草稿，当前海报不受影响。`,
+                confirmLabel: '清空草稿箱',
+                tone: 'danger',
+              })
+              if (!confirmed) return
               removeAllDrafts()
               showToast('草稿箱已清空')
             }}
@@ -239,8 +265,14 @@ export function ProjectPanel() {
         <button
           className="btn btn-danger w-full"
           type="button"
-          onClick={() => {
-            if (!window.confirm('恢复默认海报？当前标题、分类、图标、背景和排版都会被清空。')) return
+          onClick={async () => {
+            const confirmed = await askConfirm({
+              title: '恢复默认海报？',
+              message: '当前标题、分类、图标、背景和排版都会被清空，草稿箱不受影响。',
+              confirmLabel: '恢复默认',
+              tone: 'danger',
+            })
+            if (!confirmed) return
             resetAll()
             showToast('已恢复默认海报')
           }}

@@ -17,7 +17,7 @@ export function FilmTemplate({ doc, categories, fit }: TemplateProps) {
       <span className="film-bar film-bar-bottom" />
 
       <header className="film-head">
-        <span className="film-kicker">A YEAR IN APPS · 2026</span>
+        <span className="film-kicker">A YEAR IN APPS · {doc.year}</span>
         <h1 className="film-title">{doc.title || '未命名海报'}</h1>
         <span className="film-tagline">THE SOFTWARE THAT STAYED</span>
       </header>
@@ -53,7 +53,7 @@ export function FilmTemplate({ doc, categories, fit }: TemplateProps) {
       <footer className="film-credits">
         <span>STARRING: {doc.categories.reduce((total, category) => total + category.apps.length, 0)} APPS</span>
         <span>DIRECTED BY YOU</span>
-        <span>2026 · ALL RIGHTS RESERVED</span>
+        <span>{doc.year} · ALL RIGHTS RESERVED</span>
       </footer>
     </div>
   )

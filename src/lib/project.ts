@@ -1,9 +1,9 @@
 import { BACKGROUND_MAP } from '../data/backgrounds'
-import { getCanvas, getLayoutBounds, type RatioId } from '../data/ratios'
+import { getCanvas, getLayoutBounds } from '../data/ratios'
 import { getTemplate } from '../data/templates'
 import { createDefaultDoc } from '../data/defaultProject'
 import { uid } from './id'
-import type { AppItem, Category, ExportFormat, PosterDoc, ProjectFile, TemplateId } from '../types'
+import type { AppItem, Category, ExportFormat, PosterDoc, PosterFooter, ProjectFile, TemplateId } from '../types'
 
 const TEMPLATE_IDS: TemplateId[] = [
   'elegant',
@@ -33,6 +33,22 @@ function text(value: unknown, fallback: string) {
 
 function hexColor(value: unknown, fallback: string) {
   return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback
+}
+
+/** 年份只接受 1970–2999，越界或非数字回落到当前年。 */
+function sanitizeYear(value: unknown, fallback: number) {
+  const parsed = clampNumber(value, fallback, 1970, 2999)
+  return Math.round(parsed)
+}
+
+function sanitizeFooter(input: unknown, fallback: PosterFooter): PosterFooter {
+  const raw = input && typeof input === 'object' ? (input as Record<string, unknown>) : {}
+  return {
+    note: text(raw.note, fallback.note).slice(0, 80),
+    credit: text(raw.credit, fallback.credit).slice(0, 40),
+    promo: text(raw.promo, fallback.promo).slice(0, 40),
+    promoName: text(raw.promoName, fallback.promoName).slice(0, 40),
+  }
 }
 
 function sanitizeApp(input: unknown): AppItem | null {
@@ -116,6 +132,8 @@ export function sanitizeDoc(input: unknown): PosterDoc {
   return {
     schemaVersion: 3,
     title: text(raw.title, defaults.title).slice(0, 60),
+    year: sanitizeYear(raw.year, defaults.year),
+    footer: sanitizeFooter(raw.footer, defaults.footer),
     templateId,
     ratio,
     exportFormat,
@@ -167,8 +185,7 @@ export function createProjectFile(doc: PosterDoc): ProjectFile {
 
 export function projectFileName(doc: PosterDoc) {
   const safe = (doc.title || '我的年度软件').replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, '-').slice(0, 40)
-  const date = new Date().toISOString().slice(0, 10).replaceAll('-', '')
-  return `${safe}-${date}.yearapps`
+  return `${safe}-${doc.year}.yearapps`
 }
 
 export function downloadProjectFile(doc: PosterDoc) {
@@ -192,17 +209,4 @@ export async function readProjectFile(file: File): Promise<PosterDoc> {
     throw new Error('文件不是有效的 JSON，可能已损坏')
   }
   return sanitizeDoc(data)
-}
-
-/** 旧版本草稿（v2）也能载入：补齐新增的背景参数并做同样的范围校验 */
-export function migrateDoc(input: unknown): PosterDoc | null {
-  try {
-    return sanitizeDoc(input)
-  } catch {
-    return null
-  }
-}
-
-export function ratioOf(doc: PosterDoc): RatioId {
-  return doc.ratio
 }

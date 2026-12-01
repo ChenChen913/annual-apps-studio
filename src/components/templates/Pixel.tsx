@@ -17,7 +17,7 @@ export function PixelTemplate({ doc, categories, fit }: TemplateProps) {
       <header className="px-head">
         <div className="px-kicker">
           <span className="px-block" />
-          ANNUAL APP ARCHIVE // 2026
+          ANNUAL APP ARCHIVE // {doc.year}
         </div>
         <h1 className="px-title">{doc.title || '未命名海报'}</h1>
       </header>

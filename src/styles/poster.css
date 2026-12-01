@@ -1,0 +1,80 @@
+/* ---------- poster ---------- */
+
+.poster {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  background: #081014;
+  color: #fff;
+  isolation: isolate;
+}
+
+.poster-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.poster-dim,
+.poster-left-gradient,
+.poster-bottom-gradient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.poster-left-gradient {
+  background: linear-gradient(
+    90deg,
+    rgba(3, 7, 9, 0.34) 0%,
+    rgba(3, 7, 9, 0.12) 55%,
+    rgba(3, 7, 9, 0) 100%
+  );
+}
+
+.poster-bottom-gradient {
+  background: linear-gradient(
+    180deg,
+    rgba(3, 7, 9, 0) 72%,
+    rgba(3, 7, 9, 0.34) 100%
+  );
+}
+
+.poster-title {
+  position: absolute;
+  margin: 0;
+  font-family: "LXGW WenKai", "Songti SC", serif;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateY(-0.98em);
+  letter-spacing: 0;
+}
+
+.poster-category {
+  position: absolute;
+  font-family: "LXGW WenKai", "Songti SC", serif;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.poster-icon {
+  position: absolute;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.poster-label {
+  position: absolute;
+  transform: translateX(-50%);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0.95;
+}

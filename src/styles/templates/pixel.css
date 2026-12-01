@@ -1,0 +1,152 @@
+/* ---------- template: pixel ---------- */
+
+.tpl-pixel {
+  color: var(--ink);
+  font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+}
+
+.px-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(2, 8, 16, 0.34) 0,
+    rgba(2, 8, 16, 0.34) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.55;
+}
+
+.px-head {
+  position: absolute;
+  top: 58px;
+  right: 72px;
+  left: 72px;
+}
+
+.px-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  opacity: 0.78;
+}
+
+.px-block {
+  display: inline-block;
+  width: 9px;
+  height: 15px;
+  background: var(--ink);
+}
+
+.px-title {
+  margin: 12px 0 0;
+  color: var(--ink);
+  font-size: var(--title);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: 0.02em;
+  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.px-cats {
+  position: absolute;
+  top: 206px;
+  right: 72px;
+  left: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.px-catbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 26px;
+  padding: 0 10px;
+  border: 2px solid rgba(126, 242, 212, 0.3);
+  background: rgba(3, 12, 22, 0.5);
+  color: var(--ink);
+  font-size: calc(var(--cat) * 0.72);
+}
+
+.px-index {
+  color: rgba(126, 242, 212, 0.85);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.px-catbar b {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.px-bar {
+  flex: 1;
+  height: 7px;
+  margin-left: 6px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.px-bar i {
+  display: block;
+  width: 62%;
+  height: 100%;
+  background: var(--ink);
+  opacity: 0.55;
+}
+
+.px-apps {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 8px 16px;
+  margin-top: 10px;
+  justify-items: start;
+}
+
+.px-app {
+  display: flex;
+  max-width: 100%;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.px-icon {
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.px-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--name);
+  letter-spacing: 0.02em;
+  opacity: 0.86;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.px-foot {
+  position: absolute;
+  right: 72px;
+  bottom: 24px;
+  left: 72px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  opacity: 0.5;
+}
+
+.px-cursor {
+  color: #7ef2d4;
+  opacity: 0.9;
+}

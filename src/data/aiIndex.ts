@@ -155,9 +155,10 @@ export const AI_INDEX_TOTAL = AI_INDEX_CATEGORIES.reduce(
  * 4:5、1600×2000，图片背景，左侧分类标签 + 八列索引网格。
  */
 export function createAiIndexDoc(): PosterDoc {
+  const base = createDefaultDoc()
   return {
-    ...createDefaultDoc(),
-    title: '2026 年我推荐的 AI 创作者与信息源',
+    ...base,
+    title: `${base.year} 年我推荐的 AI 创作者与信息源`,
     templateId: 'index',
     ratio: '4:5',
     exportFormat: 'png',

@@ -1,0 +1,37 @@
+/* 海报背景层：缩放、位移、模糊、叠色、淡化都作用在这棵子树上，导出时同样生效 */
+/* 背景层：缩放、位移、模糊、叠色、淡化都作用在这棵子树上，导出时同样生效 */
+.poster-bg-stack {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.poster-bg-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.poster-bg-img {
+  position: absolute;
+  object-fit: cover;
+  transform-origin: center center;
+  pointer-events: none;
+  /* 背景盒刻意大于画布（用于位移/缩放），必须解除全局 img{max-width:100%} 的限制 */
+  max-width: none;
+  max-height: none;
+}
+
+.poster-bg-tint,
+.poster-bg-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.poster-bg-css {
+  position: absolute;
+  transform-origin: center center;
+}
+

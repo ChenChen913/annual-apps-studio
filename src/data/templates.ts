@@ -1,5 +1,7 @@
 import type { RatioId } from './ratios'
 import { getCanvas, RATIO_COLUMNS, RATIO_FRAME } from './ratios'
+import { TEMPLATE_CHROME, type TemplateChrome } from './templateChrome'
+import { createDefaultFooter, currentYear } from './defaultProject'
 import { computeFit, countRows } from '../lib/layout'
 import type { Category, PosterDoc, TemplateId } from '../types'
 
@@ -18,7 +20,7 @@ export type TemplateDefaults = {
   startY: number
 }
 
-export type TemplateDefinition = {
+type TemplateSeed = {
   id: TemplateId
   name: string
   english: string
@@ -29,7 +31,9 @@ export type TemplateDefinition = {
   defaults: TemplateDefaults
 }
 
-export const TEMPLATES: TemplateDefinition[] = [
+export type TemplateDefinition = TemplateSeed & { chrome: TemplateChrome }
+
+const TEMPLATE_SEEDS: TemplateSeed[] = [
   {
     id: 'elegant',
     name: '雅致',
@@ -331,6 +335,12 @@ export const TEMPLATES: TemplateDefinition[] = [
   },
 ]
 
+/** 模板元信息 = 模板自身的默认值 + 静态排版契约（chrome）。新增模板只需补一条 seed。 */
+export const TEMPLATES: TemplateDefinition[] = TEMPLATE_SEEDS.map((seed) => ({
+  ...seed,
+  chrome: TEMPLATE_CHROME[seed.id],
+}))
+
 export const TEMPLATE_MAP = new Map(TEMPLATES.map((template) => [template.id, template]))
 
 export function getTemplate(id: TemplateId): TemplateDefinition {
@@ -417,6 +427,8 @@ function createLayoutDoc(layout: TemplateDefaults, ratio: RatioId, templateId: T
     schemaVersion: 3,
     ...layout,
     title: '',
+    year: currentYear(),
+    footer: createDefaultFooter(),
     templateId,
     ratio,
     exportFormat: 'png',

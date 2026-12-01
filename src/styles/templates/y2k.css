@@ -1,0 +1,187 @@
+/* ---------- template: Y2K ---------- */
+
+.tpl-y2k {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.y2k-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 50% at 18% 8%, rgba(255, 90, 220, 0.35), transparent 65%),
+    radial-gradient(52% 42% at 86% 18%, rgba(90, 200, 255, 0.4), transparent 60%),
+    radial-gradient(62% 52% at 50% 102%, rgba(120, 90, 255, 0.38), transparent 65%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.y2k-head {
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  left: 6%;
+  text-align: center;
+}
+
+.y2k-kicker {
+  color: #d8e6ff;
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  opacity: 0.8;
+}
+
+.y2k-title {
+  margin: 10px 0 0;
+  background: linear-gradient(180deg, #ffffff 0%, #dff1ff 36%, #7ea8ff 52%, #ffffff 66%, #9fc6ff 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 rgba(20, 40, 110, 0.55)) drop-shadow(0 0 22px rgba(120, 180, 255, 0.45));
+  font-size: var(--title);
+  font-weight: 800;
+  line-height: 1.02;
+}
+
+.y2k-sub {
+  display: block;
+  margin-top: 8px;
+  color: #cfe2ff;
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  opacity: 0.7;
+}
+
+.y2k-cats {
+  position: absolute;
+  top: 22%;
+  right: 6%;
+  bottom: 7%;
+  left: 6%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 10px;
+}
+
+.y2k-cat {
+  padding: 8px 14px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(160, 200, 255, 0.08));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 12px 30px rgba(30, 20, 90, 0.25);
+  backdrop-filter: blur(2px);
+}
+
+.y2k-cat-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #eaf4ff;
+  font-size: calc(var(--cat) * 0.78);
+  letter-spacing: 0.1em;
+}
+
+.y2k-cat-head span {
+  color: rgba(234, 244, 255, 0.55);
+  font-family: "Consolas", monospace;
+  font-size: 9px;
+}
+
+.y2k-cat-head i {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), transparent);
+}
+
+.y2k-apps {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 4px 8px;
+  margin-top: 5px;
+}
+
+.y2k-app {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.y2k-bubble {
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 20%, #ffffff, #cfe6ff 40%, #6f9bff 75%, #3b5bd0 100%);
+}
+
+.y2k-bubble img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.y2k-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: #f2f8ff;
+  font-size: var(--name);
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px rgba(20, 30, 80, 0.6);
+  white-space: nowrap;
+}
+
+.y2k-star {
+  position: absolute;
+  color: #fff;
+  font-size: 18px;
+  text-shadow: 0 0 14px #9fd6ff;
+}
+
+.y2k-star-a {
+  top: 12%;
+  left: 10%;
+}
+
+.y2k-star-b {
+  top: 20%;
+  right: 12%;
+  font-size: 13px;
+}
+
+.y2k-star-c {
+  bottom: 14%;
+  left: 16%;
+  font-size: 11px;
+}
+
+.y2k-foot {
+  position: absolute;
+  right: 6%;
+  bottom: 3.4%;
+  left: 6%;
+  display: flex;
+  justify-content: space-between;
+  color: #d7e7ff;
+  font-family: "Consolas", monospace;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  opacity: 0.55;
+}
+
+.ratio-9x16 .y2k-head {
+  top: 4.6%;
+}
+
+.ratio-9x16 .y2k-title {
+  font-size: calc(var(--title) * 0.84);
+}
+
+.ratio-9x16 .y2k-cats {
+  top: 20%;
+  bottom: 7%;
+}

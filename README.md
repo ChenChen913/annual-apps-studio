@@ -27,7 +27,7 @@
 
 - **67 张背景**，分六个族：自然（雪山、森林、海洋、日出日落、云、沙漠、城市夜景、雾）、抽象（Mesh 渐变、液态玻璃、液态大理石、液态金属、胶片颗粒）、科技（发布会舞台、深蓝粒子、光轨）、极简（纸张、棱镜焦散、留白）、人物、经典（3 张原有默认背景）。
 - **背景调整**：缩放（100–200%）、水平位置、垂直位置、模糊（0–24px）、背景浓度、压暗、叠色（含强度）、一键重置。全部是滑块，没有引入图片编辑器。
-- **这些参数参与导出**：预览层与导出层共用同一套几何计算，导出结果与预览像素级一致（校验脚本测得平均差 0.13/255）。
+- **这些参数参与导出**：预览层与导出层共用同一套几何计算，导出直接栅格化预览 DOM，不存在「预览一套、导出另一套」。`npm run verify:layout` 会在真实浏览器里逐个切换 13 套模板 × 6 种画幅，检查条目是否越界、是否触发错误兜底、控制台是否报错。
 
 ### 数据与离线
 
@@ -74,21 +74,27 @@ npm run preview -- --host 0.0.0.0 --port 4173
 质量检查：
 
 ```bash
+npm run check        # lint + test + build，提交前跑这一个就够
 npm run lint         # oxlint
-npm run test         # vitest run
+npm run test         # vitest run（39 个用例：数据校验 / store / 13 模板渲染冒烟）
+npm run verify:layout # 真实浏览器里逐个切换模板 × 画幅，检查越界与报错
 npm run build        # tsc -b + vite build
 ```
 
-> Service Worker 只在生产构建注册；部署到线上需要 HTTPS。
+> `verify:layout` 需要本机装有 Chrome 或 Edge（脚本直接用系统浏览器，不下载 Playwright 浏览器包），
+> 并需要先 `npm run build` 生成 `dist/`。
+>
+> Service Worker 只在生产构建注册，缓存名带构建哈希，发版后旧缓存自动清理；部署到线上需要 HTTPS。
 
 ---
 
 ## 独立单页
 
-`public/standalone/` 下放了两张可直接双击打开的单文件网页。图片、字体和头像全部内嵌，不依赖 dev server，离线也能编辑与导出：
+`release/standalone/` 下放了三张可直接双击打开的单文件网页。图片、字体和头像全部内嵌，不依赖 dev server，离线也能编辑与导出。它们不参与应用构建，也不进 Service Worker 缓存：
 
-- [2026-我的年度软件.html](./public/standalone/2026-我的年度软件.html)：原有 20 个软件版本，保留作对照。
-- [2026-我的年度AI创作者与信息源.html](./public/standalone/2026-我的年度AI创作者与信息源.html)：66 条 AI 创作者 / 官号 / B 站老师 / 播客 / 信息源的可编辑版；左侧改标题、分类、条目、网址、背景和排版，右侧实时预览，支持 1×/1.5×/2×/2.5×/3× PNG 下载（默认 2×，约 23 MB；2.5× 约 33 MB，3× 约 46 MB）。AI 播客与 AI 信息站已换成官方封面 / favicon，保持原始比例，不强制裁圆，也不额外加白色边框。
+- [2026-我的年度软件.html](./release/standalone/2026-我的年度软件.html)：原有 20 个软件版本，保留作对照。
+- [2026-我的年度AI创作者与信息源.html](./release/standalone/2026-我的年度AI创作者与信息源.html)：66 条 AI 创作者 / 官号 / B 站老师 / 播客 / 信息源的可编辑版；左侧改标题、分类、条目、网址、背景和排版，右侧实时预览，支持 1×/1.5×/2×/2.5×/3× PNG 下载（默认 2×，约 23 MB；2.5× 约 33 MB，3× 约 46 MB）。AI 播客与 AI 信息站已换成官方封面 / favicon，保持原始比例，不强制裁圆，也不额外加白色边框。
+- [2026-Personal-Agent-全景.html](./release/standalone/2026-Personal-Agent-全景.html)：Personal Agent 赛道全景图的单页版本。
 
 ---
 
@@ -98,28 +104,42 @@ npm run build        # tsc -b + vite build
 src/
   data/
     templates.ts        # 13 套模板的元信息 + 按画幅推导默认布局
-    ratios.ts           # 6 种画幅、画布尺寸、布局参数上下限、列数/行数
+    templateChrome.ts   # 模板的静态排版契约：绝对定位/流式、纸面、备注支持、推荐画幅
+    ratios.ts           # 6 种画幅、画布尺寸、布局参数上下限、列数
     backgrounds.ts      # 67 张背景定义（含来源元数据）
     icons.ts            # 115 个内置图标的元数据（脚本生成）
   lib/
-    layout.ts           # 行数估算与自适应收敛（fit）
-    project.ts          # sanitizeDoc / migrateDoc / 项目文件读写
+    layout.ts           # 行数估算与自适应收敛（fit）+ 滑块取值范围
+    category.ts         # isSiteCategory（信息站判断，面板与名录模板共用）
+    project.ts          # sanitizeDoc / 项目文件读写
+    storage.ts          # IndexedDB 写入节流 + 保存状态
     onlineIcons.ts      # Iconify 在线搜索 + 栅格化
   components/
-    Poster.tsx          # 预览画布
+    Poster.tsx          # 预览画布（外套模板级 ErrorBoundary）
     PosterBackground.tsx# 背景层（缩放/位移/模糊/叠色）
+    ConfirmDialog.tsx   # 应用内确认框，替代 window.confirm
+    ErrorBoundary.tsx   # 根节点与画布两层错误兜底
     IconPicker.tsx      # 图标选择器（内置 / 我的 / 在线 三 Tab）
     templates/          # 12 个模板组件
+  styles/
+    tokens.css          # 设计令牌（配色、圆角、阴影）
+    shell.css           # 顶栏与页面骨架
+    panels/*.css        # 四个面板 + 图标选择器
+    templates/*.css     # 每套模板一份，index.css 按原顺序 @import
   store/
     posterStore.ts      # 文档状态、撤销重做、持久化
     draftsStore.ts      # 草稿箱
     iconLibraryStore.ts # 我的图标库（收藏 / 最近 / 上传）
 tests/
   layout.test.ts        # 画幅 × 模板的布局与数据兼容测试
+  store.test.ts         # 撤销合并、跨分类拖放、分类保底、模板切换
+  render.test.tsx       # 13 模板 × 6 画幅 × 3 种数据规模的渲染冒烟
 public/
   backgrounds/          # 实拍与设计背景（WebP + 缩略图）
   icons/                # 内置图标（320px WebP）
   fonts/                # 霞鹜文楷 WOFF2
+release/
+  standalone/           # 三个独立单页，不参与构建
 ```
 
 ---

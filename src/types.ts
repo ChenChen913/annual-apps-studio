@@ -39,9 +39,24 @@ export type Category = {
  * 海报文档。schemaVersion 3 在 v2 基础上加入了背景位置 / 缩放 / 模糊 / 透明度 / 叠色，
  * 迁移逻辑见 lib/project.ts 的 sanitizeDoc（旧版本缺少的字段会取默认值）。
  */
+/** 海报页脚里的可选文案。留空时对应位置不渲染，换人复用模板时不需要改代码。 */
+export type PosterFooter = {
+  /** 左下角小字，例如「* 未注明来源的默认去抖音搜索」 */
+  note: string
+  /** 整理人 / 署名 */
+  credit: string
+  /** 引导关注文案，例如「欢迎关注我的公众号」 */
+  promo: string
+  /** 公众号 / 站点名，会加粗显示在 promo 后面 */
+  promoName: string
+}
+
 export type PosterDoc = {
   schemaVersion: 3
   title: string
+  /** 海报年份。模板里的年份装饰、文件命名都由它派生，不再写死 2026。 */
+  year: number
+  footer: PosterFooter
   templateId: TemplateId
   ratio: RatioId
   exportFormat: ExportFormat

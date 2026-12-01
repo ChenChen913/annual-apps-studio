@@ -1,0 +1,116 @@
+/* 画布舞台：右侧预览区、舞台状态条、按钮基类。 */
+.stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(235, 242, 236, 0.74);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+}
+
+.preview-area {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 26px;
+}
+
+.preview-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.5);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 11px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  transition: 0.18s ease;
+}
+
+.btn:hover {
+  border-color: rgba(47, 107, 88, 0.4);
+  background: #fbfcfa;
+}
+
+.btn-sm {
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 10.5px;
+}
+
+.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(47, 107, 88, 0.2);
+}
+
+.btn-primary:hover {
+  border-color: #255544;
+  background: #255544;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.btn-ghost:hover {
+  border-color: var(--line);
+  background: #fbfcfa;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 5px 9px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 11px;
+  transition: 0.18s ease;
+}
+
+.chip:hover {
+  border-color: rgba(47, 107, 88, 0.35);
+}
+
+.chip.active {
+  border-color: rgba(47, 107, 88, 0.45);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #6abf95;
+  box-shadow: 0 0 0 3px rgba(106, 191, 149, 0.14);
+}
+
+@media (max-width: 1080px) {
+  .preview-area {
+    padding: 16px;
+  }
+}

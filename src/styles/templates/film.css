@@ -1,0 +1,155 @@
+/* ---------- template: film ---------- */
+
+.tpl-film {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+}
+
+.film-bar {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 56px;
+  background: #050505;
+}
+
+.film-bar-top {
+  top: 0;
+}
+
+.film-bar-bottom {
+  bottom: 0;
+}
+
+.film-head {
+  position: absolute;
+  top: 9.4%;
+  right: 6.5%;
+  left: 6.5%;
+}
+
+.film-kicker {
+  color: #e9dcc0;
+  font-size: 9px;
+  letter-spacing: 0.34em;
+  opacity: 0.75;
+}
+
+.film-title {
+  margin: 8px 0 0;
+  color: #f6efdd;
+  font-size: var(--title);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.02;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+
+.film-tagline {
+  display: block;
+  margin-top: 6px;
+  color: #cfc3a6;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  opacity: 0.7;
+}
+
+.film-body {
+  position: absolute;
+  top: 29%;
+  right: 6.5%;
+  bottom: 11%;
+  left: 6.5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 8px;
+}
+
+.film-cat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d9c9a5;
+  font-size: 8px;
+  letter-spacing: 0.24em;
+}
+
+.film-cat-head h2 {
+  margin: 0;
+  color: #f4ecd8;
+  font-family: "LXGW WenKai", "Songti SC", serif;
+  font-size: var(--cat);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.film-cat-head i {
+  flex: 1;
+  height: 1px;
+  background: rgba(244, 236, 216, 0.22);
+}
+
+.film-apps {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 6px 10px;
+  margin-top: 6px;
+}
+
+.film-app {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.film-app img {
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+}
+
+.film-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: #eadfc8;
+  font-size: var(--name);
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.film-credits {
+  position: absolute;
+  right: 6.5%;
+  bottom: 7.6%;
+  left: 6.5%;
+  display: flex;
+  justify-content: space-between;
+  color: rgba(240, 230, 208, 0.6);
+  font-size: 7.5px;
+  letter-spacing: 0.26em;
+}
+
+.ratio-9x16 .film-bar {
+  height: 42px;
+}
+
+.ratio-9x16 .film-head {
+  top: 7%;
+}
+
+.ratio-9x16 .film-title {
+  font-size: calc(var(--title) * 0.82);
+}
+
+.ratio-9x16 .film-body {
+  top: 23%;
+  bottom: 10%;
+}
+
+.ratio-9x16 .film-credits {
+  bottom: 5.2%;
+}

@@ -1,0 +1,30 @@
+/* ---------- templates: shared ---------- */
+
+.poster-bg-css {
+  background-repeat: no-repeat;
+}
+
+.tile-fallback {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 22%;
+  background: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.shape-circle .poster-icon,
+.shape-circle .px-icon,
+.shape-circle .mag-icon,
+.shape-circle .min-icon,
+.shape-circle .cute-icon-ring img,
+.shape-circle .cy-icon-wrap img,
+.shape-circle .tile-fallback {
+  border-radius: 50%;
+}
+
+.shape-circle .cy-icon-wrap {
+  border-radius: 50%;
+}

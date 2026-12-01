@@ -21,7 +21,6 @@ type IconLibraryStore = {
   /** 保存到「我的图标库」，同一张图重复保存会复用已有条目 */
   saveIcon: (icon: Omit<SavedIcon, 'id' | 'addedAt'>) => string
   removeIcon: (id: string) => void
-  renameIcon: (id: string, label: string) => void
   toggleFavorite: (id: string) => void
   touchRecent: (id: string) => void
 }
@@ -59,11 +58,6 @@ export const useIconLibraryStore = create<IconLibraryStore>()(
           saved: state.saved.filter((item) => item.id !== id),
           favorites: state.favorites.filter((item) => item !== id),
           recents: state.recents.filter((item) => item !== id),
-        })),
-
-      renameIcon: (id, label) =>
-        set((state) => ({
-          saved: state.saved.map((item) => (item.id === id ? { ...item, label } : item)),
         })),
 
       toggleFavorite: (id) =>

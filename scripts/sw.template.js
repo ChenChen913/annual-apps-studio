@@ -1,0 +1,84 @@
+/**
+ * Service Worker 模板。
+ *
+ * 构建时由 `vite.config.ts` 里的 `serviceWorkerPlugin` 读取，在文件最前面插入三个
+ * 构建常量后输出到 `dist/sw.js`：
+ *  - SW_VERSION：本次构建的内容哈希，决定缓存名；
+ *  - SW_ASSETS：构建产出的 hashed 资源（js / css）；
+ *  - SW_PRECACHE：公共目录里需要离线可用的固定资源。
+ *
+ * 相比旧版的两个关键改动：
+ *  1. 缓存名带构建哈希。旧版固定 `annual-apps-studio-v1`，发版后旧缓存永远不失效。
+ *  2. 预缓存逐条 `add` 并各自 catch。旧版用 `cache.addAll`，它是原子的，
+ *     任何一个图标改名都会让整个 install 失败，离线能力静默消失。
+ */
+const CACHE_NAME = `annual-apps-studio-${SW_VERSION}`
+const BUILD_ASSETS = SW_ASSETS
+const PRECACHE = SW_PRECACHE
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE_NAME)
+      const urls = [...new Set([...PRECACHE, ...BUILD_ASSETS])]
+      await Promise.all(
+        urls.map(async (url) => {
+          try {
+            await cache.add(new Request(url, { cache: 'reload' }))
+          } catch (error) {
+            // 单个资源缺失不应该拖垮整个安装流程
+            console.warn('[sw] 预缓存跳过', url, error)
+          }
+        }),
+      )
+      await self.skipWaiting()
+    })(),
+  )
+})
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys()
+      await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+      await self.clients.claim()
+    })(),
+  )
+})
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request
+  if (request.method !== 'GET') return
+
+  const url = new URL(request.url)
+  // 在线图标搜索等跨域请求交给浏览器直接走网络
+  if (url.origin !== self.location.origin) return
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone()
+          caches.open(CACHE_NAME).then((cache) => cache.put('/', copy))
+          return response
+        })
+        .catch(async () => (await caches.match('/', { ignoreVary: true })) ?? Response.error()),
+    )
+    return
+  }
+
+  event.respondWith(
+    caches.match(request, { ignoreVary: true }).then((cached) => {
+      const network = fetch(request)
+        .then((response) => {
+          if (response.ok && response.type === 'basic') {
+            const copy = response.clone()
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
+          }
+          return response
+        })
+        .catch(() => cached ?? Response.error())
+      return cached ?? network
+    }),
+  )
+})

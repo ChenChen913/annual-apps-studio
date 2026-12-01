@@ -1,5 +1,6 @@
 import { AI_INDEX_LEGEND } from '../../data/aiIndex'
 import { getCanvas } from '../../data/ratios'
+import { isSiteCategory } from '../../lib/category'
 import { AppIconView, type TemplateProps } from './shared'
 
 const FALLBACK_COLOR = '#D8D2C4'
@@ -10,10 +11,6 @@ const strongShade = '0 8px 28px rgba(0,0,0,.44), 0 2px 8px rgba(0,0,0,.28)'
 function colorFor(categoryId: string) {
   const match = AI_INDEX_LEGEND.find((item) => `ai-${item.id}` === categoryId)
   return match?.color ?? FALLBACK_COLOR
-}
-
-function isSiteCategory(category: { id: string; name: string }) {
-  return category.id.endsWith('sites') || /信息站|网站|网址/.test(category.name)
 }
 
 export function IndexTemplate({ doc, categories }: TemplateProps) {
@@ -81,14 +78,19 @@ export function IndexTemplate({ doc, categories }: TemplateProps) {
     ),
   )
 
-  let cursor = gridTop
-  const rows = gridCategories.map((category) => {
+  // 依次累加每个分类占用的高度。用 reduce 生成只读结果，避免渲染期在回调里改外部变量。
+  const rows = gridCategories.reduce<
+    Array<{ category: (typeof gridCategories)[number]; rowCount: number; top: number }>
+  >((acc, category) => {
+    const previous = acc[acc.length - 1]
+    const top = previous ? previous.top + previous.rowCount * rowGap + groupGap : gridTop
     const rowCount = Math.max(1, Math.ceil(category.apps.length / columns))
-    const top = cursor
-    cursor += rowCount * rowGap + groupGap
-    return { category, rowCount, top }
-  })
-  const siteTop = cursor
+    acc.push({ category, rowCount, top })
+    return acc
+  }, [])
+  const siteTop = rows.length
+    ? rows[rows.length - 1].top + rows[rows.length - 1].rowCount * rowGap + groupGap
+    : gridTop
   const siteCell = contentWidth / siteColumns
 
   return (
@@ -245,34 +247,40 @@ export function IndexTemplate({ doc, categories }: TemplateProps) {
         </div>
       )}
 
-      <div
-        className="idx2-note"
-        style={{
-          left: padX,
-          bottom: creditBottom,
-          fontSize: Math.max(13, Math.round(14 * sx)),
-          color: doc.color,
-          textShadow: shade,
-        }}
-      >
-        * 未注明来源的默认去抖音搜索
-      </div>
+      {doc.footer.note && (
+        <div
+          className="idx2-note"
+          style={{
+            left: padX,
+            bottom: creditBottom,
+            fontSize: Math.max(13, Math.round(14 * sx)),
+            color: doc.color,
+            textShadow: shade,
+          }}
+        >
+          {doc.footer.note}
+        </div>
+      )}
 
-      <div
-        className="idx2-credit"
-        style={{
-          right: padX,
-          bottom: creditBottom,
-          fontSize: creditFont,
-          color: doc.color,
-          textShadow: shade,
-        }}
-      >
-        <span>整理人：王晨</span>
-        <span>
-          欢迎关注我的公众号 <b>MaoMaoTech</b>
-        </span>
-      </div>
+      {(doc.footer.credit || doc.footer.promoName) && (
+        <div
+          className="idx2-credit"
+          style={{
+            right: padX,
+            bottom: creditBottom,
+            fontSize: creditFont,
+            color: doc.color,
+            textShadow: shade,
+          }}
+        >
+          {doc.footer.credit && <span>{doc.footer.credit}</span>}
+          {doc.footer.promoName && (
+            <span>
+              {doc.footer.promo} <b>{doc.footer.promoName}</b>
+            </span>
+          )}
+        </div>
+      )}
     </>
   )
 }

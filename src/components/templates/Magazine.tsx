@@ -15,7 +15,7 @@ export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
     <div className="tpl-mag" style={style}>
       <div className="mag-frame">
         <div className="mag-top">
-          <span>VOL. 2026</span>
+          <span>VOL. {doc.year}</span>
           <span className="mag-top-mid">THE ANNUAL APPS ISSUE</span>
           <span>NO. 01</span>
         </div>
@@ -26,7 +26,7 @@ export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
             <p className="mag-sub">THE TOOLS THAT SHAPED MY YEAR</p>
             <div className="mag-rule" />
             <p className="mag-intro">
-              今年被这些软件反复打开。它们不全是效率工具，但都真实地参与了我的 2026。
+              今年被这些软件反复打开。它们不全是效率工具，但都真实地参与了我的 {doc.year}。
             </p>
 
             <div className="mag-index-list">
@@ -41,7 +41,7 @@ export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
             </div>
 
             <div className="mag-stats">
-              <b>2026</b>
+              <b>{doc.year}</b>
               <span>
                 {doc.categories.reduce((total, category) => total + category.apps.length, 0)} APPS
                 <br />
@@ -86,10 +86,10 @@ export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
 
         <div className="mag-foot">
           <span>ANNUAL SOFTWARE REVIEW</span>
-          <span>2026 · ALL RIGHTS RESERVED</span>
+          <span>{doc.year} · ALL RIGHTS RESERVED</span>
         </div>
       </div>
-      <div className="mag-side">2026</div>
+      <div className="mag-side">{doc.year}</div>
     </div>
   )
 }

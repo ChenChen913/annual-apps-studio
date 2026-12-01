@@ -1,4 +1,5 @@
-import { getCanvas, RATIO_FRAME } from '../data/ratios'
+import { getCanvas, getLayoutBounds, RATIO_FRAME } from '../data/ratios'
+import { templateChrome } from '../data/templateChrome'
 import type { Category, PosterDoc, TemplateId } from '../types'
 
 export type LayoutFit = {
@@ -26,37 +27,19 @@ export function countRows(categories: Category[], columns: number): number {
   )
 }
 
-/**
- * 流程式模板（内容自上而下排列）的固定占位：
- * top 为标题区高度，bottom 为页脚与边距，均以设计像素计，和 CSS 中的内边距保持同一量级。
- */
-const FLOW_CHROME: Record<TemplateId, { top: number; bottom: number; labelGap: number }> = {
-  elegant: { top: 0, bottom: 0, labelGap: 0 },
-  index: { top: 430, bottom: 96, labelGap: 14 },
-  pixel: { top: 208, bottom: 58, labelGap: 8 },
-  cute: { top: 210, bottom: 90, labelGap: 10 },
-  magazine: { top: 150, bottom: 100, labelGap: 8 },
-  minimal: { top: 190, bottom: 96, labelGap: 10 },
-  cyber: { top: 214, bottom: 76, labelGap: 10 },
-  journal: { top: 224, bottom: 96, labelGap: 12 },
-  brutalist: { top: 196, bottom: 92, labelGap: 10 },
-  terminal: { top: 214, bottom: 82, labelGap: 8 },
-  y2k: { top: 226, bottom: 92, labelGap: 10 },
-  film: { top: 218, bottom: 100, labelGap: 10 },
-  newspaper: { top: 300, bottom: 96, labelGap: 8 },
-}
-
 const MIN_ICON = 42
 
 export function computeFit(doc: PosterDoc): LayoutFit {
   const canvas = getCanvas(doc.ratio)
   const columns = doc.columns
   const totalApps = doc.categories.reduce((total, category) => total + category.apps.length, 0)
-  const rows = doc.templateId === 'index'
+  const isIndex = doc.templateId === 'index'
+  const rows = isIndex
     ? Math.max(1, Math.ceil(totalApps / Math.max(1, columns)))
     : countRows(doc.categories, columns)
   const frame = RATIO_FRAME[doc.ratio]
-  const chrome = FLOW_CHROME[doc.templateId] ?? FLOW_CHROME.elegant
+  const chrome = templateChrome(doc.templateId)
+  const absolute = chrome.layout === 'absolute'
 
   if (doc.templateId === 'elegant') {
     const available = Math.max(120, canvas.height - doc.startY - frame.bottom)
@@ -83,7 +66,9 @@ export function computeFit(doc: PosterDoc): LayoutFit {
     }
   }
 
-  const available = Math.max(120, canvas.height - chrome.top - chrome.bottom)
+  // 名录模板自带一套按画幅缩放的坐标，不能用通用的标题区高度去推
+  const top = isIndex ? doc.startY : chrome.top
+  const available = Math.max(120, canvas.height - top - chrome.bottom)
   const label = doc.names ? doc.nameSize + chrome.labelGap : 0
   const perRow = available / Math.max(rows, 1)
   const room = perRow - label - 14
@@ -111,13 +96,25 @@ export function computeFit(doc: PosterDoc): LayoutFit {
     catSize: doc.catSize,
     nameSize: doc.nameSize,
     gapY: Math.round(perRow),
-    startY: chrome.top,
+    startY: absolute ? doc.startY : chrome.top,
     overflow: needHeight > available + 12,
     shrunk: iconSize < doc.iconSize,
   }
 }
 
-export function titleRoom(doc: PosterDoc): number {
-  const frame = RATIO_FRAME[doc.ratio]
-  return frame.titleY + doc.titleSize * 1.06 + frame.titleBlock * 0.55
+/** 画幅与模板共同决定的面板参数范围。直接复用 sanitizeDoc 的上下限，保证 UI 与数据模型只有一套范围。 */
+export function sliderBounds(ratio: PosterDoc['ratio']) {
+  const bounds = getLayoutBounds(ratio)
+  return {
+    columns: { min: bounds.columns[0], max: bounds.columns[1], step: 1 },
+    iconSize: { min: bounds.iconSize[0], max: bounds.iconSize[1], step: 1 },
+    gapY: { min: bounds.gapY[0], max: bounds.gapY[1], step: 1 },
+    startY: { min: bounds.startY[0], max: bounds.startY[1], step: 1 },
+    startX: { min: bounds.startX[0], max: bounds.startX[1], step: 1 },
+    gapX: { min: bounds.gapX[0], max: bounds.gapX[1], step: 1 },
+    titleSize: { min: bounds.titleSize[0], max: bounds.titleSize[1], step: 1 },
+    catSize: { min: bounds.catSize[0], max: bounds.catSize[1], step: 1 },
+    nameSize: { min: bounds.nameSize[0], max: bounds.nameSize[1], step: 1 },
+  }
 }
+

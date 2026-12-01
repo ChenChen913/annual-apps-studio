@@ -19,7 +19,7 @@ export function Y2KTemplate({ doc, categories, fit }: TemplateProps) {
       <span className="y2k-star y2k-star-c">✦</span>
 
       <header className="y2k-head">
-        <span className="y2k-kicker">★ MY 2026 FAVORITES ★</span>
+        <span className="y2k-kicker">★ MY {doc.year} FAVORITES ★</span>
         <h1 className="y2k-title">{doc.title || '未命名海报'}</h1>
         <span className="y2k-sub">SOFTWARE · MEMORIES · INTERNET</span>
       </header>
@@ -47,7 +47,7 @@ export function Y2KTemplate({ doc, categories, fit }: TemplateProps) {
       </div>
 
       <div className="y2k-foot">
-        <span>EST. 2026</span>
+        <span>EST. {doc.year}</span>
         <span>WWW.MY-APPS.COM</span>
         <span>BEST VIEWED 1024×768</span>
       </div>

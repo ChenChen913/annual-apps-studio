@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { BACKGROUND_MAP } from '../data/backgrounds'
 import { createDefaultDoc } from '../data/defaultProject'
 import { createAiIndexDoc } from '../data/aiIndex'
-import { resolveTemplateLayout } from '../data/templates'
+import { getTemplate, resolveTemplateLayout } from '../data/templates'
 import { getCanvas, type RatioId } from '../data/ratios'
 import { isDarkColor } from '../lib/color'
 import { uid } from '../lib/id'
@@ -55,7 +55,8 @@ type PosterStore = {
   applyExportPreset: (ratio: RatioId, scale: 1 | 2 | 3, format: ExportFormat) => void
   undo: () => void
   redo: () => void
-  importDoc: (doc: PosterDoc) => void
+  /** 导入文档；校验失败时保持当前内容不动，并返回 false */
+  importDoc: (doc: PosterDoc) => boolean
   resetAll: () => void
 }
 
@@ -101,15 +102,8 @@ export const usePosterStore = create<PosterStore>()(
       setBackground: (id) =>
         set((state) => {
           const background = BACKGROUND_MAP.get(id)
-          const paperTemplate =
-            state.doc.templateId === 'cute' ||
-            state.doc.templateId === 'magazine' ||
-            state.doc.templateId === 'minimal' ||
-            state.doc.templateId === 'journal' ||
-            state.doc.templateId === 'brutalist' ||
-            state.doc.templateId === 'newspaper' ||
-            state.doc.templateId === 'index' ||
-            state.doc.templateId === 'terminal'
+          // 纸面模板自带纸张底色，不跟随背景明暗翻转文字颜色
+          const paperTemplate = getTemplate(state.doc.templateId).chrome.paper
           let color = state.doc.color
           let dim = state.doc.dim
           if (background) {
@@ -400,14 +394,17 @@ export const usePosterStore = create<PosterStore>()(
         }),
 
       importDoc: (doc) => {
-        // 草稿、项目文件、旧版本数据都可能缺字段，统一过一遍校验再落地
-        let next = doc
+        // 草稿、项目文件、旧版本数据都可能缺字段，统一过一遍校验再落地。
+        // 校验失败时保持当前内容不动——之前的写法会把原始脏数据直接写进 doc，
+        // 一个损坏的导入文件就能把整个编辑器变成 null。
+        let next: PosterDoc
         try {
           next = sanitizeDoc(doc)
         } catch {
-          next = doc
+          return false
         }
         set({ doc: next, past: [], future: [], lastKey: null, lastAt: 0 })
+        return true
       },
 
       resetAll: () => set({ doc: createDefaultDoc(), past: [], future: [], lastKey: null, lastAt: 0 }),

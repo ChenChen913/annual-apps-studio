@@ -1,0 +1,50 @@
+/* ---------- editor: template panel ---------- */
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.template-card {
+  position: relative;
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
+  transition: 0.16s ease;
+}
+
+/* 卡片主体与收藏按钮是两个并列的真按钮，避免 button 嵌套 button（HTML 不合法、读屏会读错） */
+.template-select {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  padding: 6px;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.template-fav {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.74);
+  color: rgba(30, 39, 35, 0.42);
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.template-fav:hover,
+.template-fav.on {
+  background: var(--card);
+  color: var(--warn);
+}

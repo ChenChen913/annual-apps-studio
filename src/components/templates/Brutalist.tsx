@@ -17,7 +17,7 @@ export function BrutalistTemplate({ doc, categories, fit }: TemplateProps) {
         <span className="br-block br-block-a" />
 
         <header className="br-head">
-          <span className="br-stamp">ANNUAL 2026 / NO FILTER</span>
+          <span className="br-stamp">ANNUAL {doc.year} / NO FILTER</span>
           <h1 className="br-title">{doc.title || '未命名海报'}</h1>
           <p className="br-sub">MY SOFTWARE. MY RULES.</p>
         </header>
@@ -46,7 +46,7 @@ export function BrutalistTemplate({ doc, categories, fit }: TemplateProps) {
 
         <div className="br-foot">
           <span>{doc.categories.reduce((total, category) => total + category.apps.length, 0)} APPS</span>
-          <span>DESIGNED IN 2026</span>
+          <span>DESIGNED IN {doc.year}</span>
         </div>
       </div>
     </div>

@@ -1,0 +1,239 @@
+/* ---------- template: magazine ---------- */
+
+.tpl-mag {
+  color: var(--ink);
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+}
+
+.mag-frame {
+  position: absolute;
+  inset: 34px;
+  padding: 30px 44px 26px;
+  background:
+    radial-gradient(120% 120% at 18% 0%, #fcf8f0 0%, #f2ebdd 58%, #e9e0cd 100%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.32);
+}
+
+.mag-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(35, 42, 37, 0.22);
+  color: var(--ink);
+  font-family: "Segoe UI", sans-serif;
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  opacity: 0.72;
+}
+
+.mag-top-mid {
+  letter-spacing: 0.3em;
+}
+
+.mag-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(var(--title) * 0.86);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+
+.mag-sub {
+  margin: 10px 0 0;
+  color: var(--ink);
+  font-family: "Segoe UI", sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  opacity: 0.55;
+}
+
+.mag-rule {
+  height: 3px;
+  margin: 16px 0;
+  background: var(--ink);
+  opacity: 0.82;
+}
+
+.mag-hero {
+  display: grid;
+  height: 676px;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 42px;
+  margin-top: 18px;
+}
+
+.mag-lead {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.mag-intro {
+  max-width: 400px;
+  margin: 0;
+  color: var(--ink);
+  font-family: "LXGW WenKai", "Songti SC", serif;
+  font-size: 14px;
+  line-height: 2;
+  opacity: 0.72;
+}
+
+.mag-stats {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid rgba(35, 42, 37, 0.18);
+  color: var(--ink);
+}
+
+.mag-index-list {
+  max-width: 360px;
+  margin-top: 26px;
+}
+
+.mag-list-label {
+  display: block;
+  margin-bottom: 4px;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 8.5px;
+  letter-spacing: 0.24em;
+  opacity: 0.45;
+}
+
+.mag-list-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(35, 42, 37, 0.12);
+}
+
+.mag-list-row i {
+  font-family: "Consolas", monospace;
+  font-size: 9px;
+  font-style: normal;
+  opacity: 0.4;
+}
+
+.mag-list-row b {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.mag-list-row span {
+  font-family: "Consolas", monospace;
+  font-size: 10px;
+  opacity: 0.5;
+}
+
+.mag-stats b {
+  font-size: 58px;
+  font-weight: 600;
+  line-height: 0.86;
+}
+
+.mag-stats span {
+  font-family: "Segoe UI", sans-serif;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  line-height: 1.9;
+  opacity: 0.55;
+}
+
+.mag-body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mag-cat-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+}
+
+.mag-index {
+  font-family: "Consolas", monospace;
+  font-size: 10px;
+  opacity: 0.5;
+}
+
+.mag-cat-head h2 {
+  margin: 0;
+  font-size: var(--cat);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.mag-cat-head i {
+  flex: 1;
+  height: 1px;
+  background: var(--ink);
+  opacity: 0.22;
+}
+
+.mag-apps {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 6px 8px;
+  margin-top: 7px;
+}
+
+.mag-app {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mag-icon {
+  object-fit: contain;
+}
+
+.mag-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: "Segoe UI", "PingFang SC", sans-serif;
+  font-size: var(--name);
+  opacity: 0.8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mag-foot {
+  position: absolute;
+  right: 44px;
+  bottom: 16px;
+  left: 44px;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid rgba(35, 42, 37, 0.18);
+  padding-top: 7px;
+  color: var(--ink);
+  font-family: "Segoe UI", sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  opacity: 0.5;
+}
+
+.mag-side {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  color: rgba(255, 255, 255, 0.62);
+  font-family: "Consolas", monospace;
+  font-size: 9px;
+  letter-spacing: 0.5em;
+  transform: translateY(-50%) rotate(90deg);
+}

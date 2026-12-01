@@ -1,6 +1,7 @@
 import { Check, FilePlus2, LayoutGrid, Palette, RotateCcw, Sparkles, Star } from 'lucide-react'
 import { useState } from 'react'
 import { TEMPLATES, getTemplate } from '../../data/templates'
+import { computeFit, sliderBounds } from '../../lib/layout'
 import { usePosterStore } from '../../store/posterStore'
 import { usePrefsStore } from '../../store/prefsStore'
 import { useUiStore } from '../../store/uiStore'
@@ -29,23 +30,9 @@ export function TemplatePanel() {
     ? TEMPLATES.filter((template) => favorites.includes(template.id))
     : TEMPLATES
 
-  const totalApps = doc.categories.reduce((total, category) => total + category.apps.length, 0)
-  const estimatedRows = doc.templateId === 'index'
-    ? Math.max(1, Math.ceil(totalApps / Math.max(1, doc.columns)))
-    : doc.categories.reduce(
-        (total, category) => total + Math.max(1, Math.ceil(category.apps.length / doc.columns)),
-        0,
-      )
-  const rowLimit =
-    doc.templateId === 'index'
-      ? 7
-      : doc.ratio === '16:9'
-        ? 4
-        : doc.ratio === '1:1'
-          ? 5
-          : doc.ratio === '4:5'
-            ? 6
-            : 6
+  const fit = computeFit(doc)
+  const bounds = sliderBounds(doc.ratio)
+  const chrome = current.chrome
 
   return (
     <>
@@ -68,52 +55,47 @@ export function TemplatePanel() {
           {visibleTemplates.map((template) => {
             const isFavorite = favorites.includes(template.id)
             return (
-              <button
+              <div
                 key={template.id}
-                type="button"
                 className={`template-card ${doc.templateId === template.id ? 'active' : ''}`}
-                onClick={() => {
-                  applyTemplate(template.id)
-                  showToast(`已切换到「${template.name}」模板`)
-                }}
+                data-template-id={template.id}
               >
-                <span
-                  className={`template-fav ${isFavorite ? 'on' : ''}`}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={isFavorite ? `取消收藏 ${template.name}` : `收藏 ${template.name}`}
-                  onClick={(event) => {
-                    event.preventDefault()
-                    event.stopPropagation()
-                    toggleFavorite(template.id)
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault()
-                      event.stopPropagation()
-                      toggleFavorite(template.id)
-                    }
+                <button
+                  type="button"
+                  className="template-select"
+                  aria-pressed={doc.templateId === template.id}
+                  onClick={() => {
+                    applyTemplate(template.id)
+                    showToast(`已切换到「${template.name}」模板`)
                   }}
                 >
-                  <Star size={11} fill={isFavorite ? 'currentColor' : 'none'} />
-                </span>
-                <span className={`template-thumb thumb-${template.id}`}>
-                  <i className="thumb-title">Aa</i>
-                  <i className="thumb-line" />
-                  <span className="thumb-dots">
-                    {Array.from({ length: template.id === 'index' ? 7 : 3 }).map((_, index) => (
-                      <i key={index} />
-                    ))}
+                  <span className={`template-thumb thumb-${template.id}`}>
+                    <i className="thumb-title">Aa</i>
+                    <i className="thumb-line" />
+                    <span className="thumb-dots">
+                      {Array.from({ length: template.id === 'index' ? 7 : 3 }).map((_, index) => (
+                        <i key={index} />
+                      ))}
+                    </span>
                   </span>
-                </span>
-                <span className="template-meta">
-                  <b>
-                    {template.name}
-                    <em>{template.english}</em>
-                  </b>
-                  <small>{template.description}</small>
-                </span>
-              </button>
+                  <span className="template-meta">
+                    <b>
+                      {template.name}
+                      <em>{template.english}</em>
+                    </b>
+                    <small>{template.description}</small>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={`template-fav ${isFavorite ? 'on' : ''}`}
+                  aria-label={isFavorite ? `取消收藏 ${template.name}` : `收藏 ${template.name}`}
+                  aria-pressed={isFavorite}
+                  onClick={() => toggleFavorite(template.id)}
+                >
+                  <Star size={11} fill={isFavorite ? 'currentColor' : 'none'} />
+                </button>
+              </div>
             )
           })}
         </div>
@@ -167,56 +149,61 @@ export function TemplatePanel() {
           >
             {current.recommendBgName}
           </button>
+          {chrome.recommendedRatio && (
+            <span className="recommend-hint">推荐画幅 {chrome.recommendedRatio}</span>
+          )}
           <span className="recommend-hint">切换模板不会改变已选背景</span>
         </div>
       </div>
 
       <div className="panel-section">
         <SectionTitle icon={<LayoutGrid size={13} />}>排版</SectionTitle>
-        <RangeField
-          label="每行图标数"
-          value={doc.columns}
-          min={3}
-          max={8}
-          onChange={(value) => setField('columns', value, 'columns')}
-          suffix=" 个"
-        />
+        {!chrome.columnsLocked && (
+          <RangeField
+            label="每行图标数"
+            value={doc.columns}
+            min={bounds.columns.min}
+            max={bounds.columns.max}
+            onChange={(value) => setField('columns', value, 'columns')}
+            suffix=" 个"
+          />
+        )}
         <RangeField
           label="图标大小"
           value={doc.iconSize}
-          min={72}
-          max={140}
+          min={bounds.iconSize.min}
+          max={bounds.iconSize.max}
           onChange={(value) => setField('iconSize', value, 'iconSize')}
           suffix="px"
         />
-        {doc.templateId === 'elegant' && (
+        {chrome.layout === 'absolute' && doc.templateId === 'elegant' && (
           <>
             <RangeField
               label="横向间距"
               value={doc.gapX}
-              min={140}
-              max={270}
+              min={bounds.gapX.min}
+              max={bounds.gapX.max}
               onChange={(value) => setField('gapX', value, 'gapX')}
             />
             <RangeField
               label="行间距"
               value={doc.gapY}
-              min={130}
-              max={240}
+              min={bounds.gapY.min}
+              max={bounds.gapY.max}
               onChange={(value) => setField('gapY', value, 'gapY')}
             />
             <RangeField
               label="图标起始 X"
               value={doc.startX}
-              min={180}
-              max={380}
+              min={bounds.startX.min}
+              max={bounds.startX.max}
               onChange={(value) => setField('startX', value, 'startX')}
             />
             <RangeField
               label="首行 Y"
               value={doc.startY}
-              min={200}
-              max={330}
+              min={bounds.startY.min}
+              max={bounds.startY.max}
               onChange={(value) => setField('startY', value, 'startY')}
             />
           </>
@@ -224,31 +211,39 @@ export function TemplatePanel() {
         <RangeField
           label="标题字号"
           value={doc.titleSize}
-          min={54}
-          max={110}
+          min={bounds.titleSize.min}
+          max={bounds.titleSize.max}
           onChange={(value) => setField('titleSize', value, 'titleSize')}
           suffix="px"
         />
         <RangeField
           label="分类字号"
           value={doc.catSize}
-          min={16}
-          max={44}
+          min={bounds.catSize.min}
+          max={bounds.catSize.max}
           onChange={(value) => setField('catSize', value, 'catSize')}
           suffix="px"
         />
         <RangeField
           label="应用名字号"
           value={doc.nameSize}
-          min={10}
-          max={26}
+          min={bounds.nameSize.min}
+          max={bounds.nameSize.max}
           onChange={(value) => setField('nameSize', value, 'nameSize')}
           suffix="px"
         />
 
-        {estimatedRows > rowLimit && (
+        {fit.overflow && (
           <p className="panel-warning">
-            当前内容约占 {estimatedRows} 行，超过这个画幅建议的 {rowLimit} 行，可能被画布裁切。可以增加每行图标数，或减少条目。
+            当前内容约 {fit.rows} 行，超出这个画幅能容纳的高度，底部会被裁切。可以增加每行图标数、缩小图标，或减少条目。
+          </p>
+        )}
+        {chrome.columnsLocked && (
+          <p className="panel-note mt-2">该模板按「两栏分类 + 竖排清单」排版，每行图标数不适用。</p>
+        )}
+        {!fit.overflow && fit.shrunk && (
+          <p className="panel-note">
+            内容较多，图标已按可用高度自动缩小到 {fit.iconSize}px；继续增加条目会开始裁切。
           </p>
         )}
 
@@ -290,7 +285,9 @@ export function TemplatePanel() {
         </div>
         {doc.showMeta && (
           <p className="panel-note mt-2">
-            评分和首个标签会跟在名称后；备注只在手账、杂志、报纸、极简、电影、终端模板中展示。
+            {chrome.supportsMeta
+              ? '评分和首个标签会跟在名称后，备注也会一起展示。'
+              : '评分和首个标签会跟在名称后；当前模板不展示备注文字。'}
           </p>
         )}
       </div>

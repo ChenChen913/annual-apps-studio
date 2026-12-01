@@ -1,0 +1,168 @@
+/* ---------- existing templates: ratio adaptation ---------- */
+
+.px-cats,
+.cy-cats {
+  transition: 0.2s ease;
+}
+
+.ratio-4x5 .px-cats,
+.ratio-1x1 .px-cats,
+.ratio-3x4 .px-cats,
+.ratio-2x3 .px-cats,
+.ratio-4x5 .cy-cats,
+.ratio-1x1 .cy-cats,
+.ratio-3x4 .cy-cats,
+.ratio-2x3 .cy-cats {
+  bottom: 72px;
+  justify-content: space-evenly;
+}
+
+.ratio-9x16 .px-cats,
+.ratio-9x16 .cy-cats {
+  top: 196px;
+  bottom: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: space-between;
+}
+
+/* 9:16 的列数交给 doc.columns（--cols）统一控制，这里不再覆盖网格列数，
+   否则「每行图标数」滑块在窄画幅下失效。 */
+
+.ratio-9x16 .px-catbar {
+  font-size: calc(var(--cat) * 0.66);
+}
+
+.ratio-9x16 .cy-cat-head {
+  font-size: calc(var(--cat) * 0.72);
+}
+
+.cute-sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.cute-cats {
+  flex: 1;
+  justify-content: space-evenly;
+}
+
+.ratio-9x16 .cute-cats {
+  /* 窄画幅下一列分类铺满宽度，避免两栏并列把图标挤成一团、上下留白 */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 10px;
+}
+
+.ratio-9x16 .cute-sheet {
+  padding: 26px 30px;
+}
+
+.ratio-9x16 .cute-title {
+  font-size: calc(var(--title) * 0.84);
+}
+
+.mag-frame {
+  display: flex;
+  flex-direction: column;
+}
+
+.mag-hero {
+  flex: 1;
+  height: auto;
+  margin-bottom: 30px;
+}
+
+.mag-body {
+  height: 100%;
+  justify-content: space-between;
+}
+
+.ratio-9x16 .mag-frame {
+  padding: 24px 30px 26px;
+}
+
+.ratio-9x16 .mag-hero {
+  grid-template-columns: 1fr;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.ratio-9x16 .mag-title {
+  font-size: calc(var(--title) * 0.82);
+}
+
+.ratio-9x16 .mag-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 12px;
+}
+
+.ratio-9x16 .mag-intro,
+.ratio-9x16 .mag-index-list,
+.ratio-9x16 .mag-stats {
+  display: none;
+}
+
+.ratio-9x16 .mag-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  align-content: stretch;
+}
+
+.ratio-9x16 .mag-cat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 8px;
+  border-top: 1px solid rgba(35, 42, 37, 0.16);
+}
+
+.ratio-9x16 .mag-cat-head h2 {
+  font-size: calc(var(--cat) * 0.82);
+}
+
+.min-sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.min-cats {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+
+.ratio-9x16 .min-sheet {
+  padding: 34px 34px 36px;
+}
+
+.ratio-9x16 .min-title {
+  font-size: calc(var(--title) * 0.8);
+}
+
+.ratio-9x16 .min-cat {
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.ratio-9x16 .min-foot {
+  left: 34px;
+  right: 34px;
+}
+
+.ratio-4x5 .poster-title,
+.ratio-1x1 .poster-title,
+.ratio-3x4 .poster-title,
+.ratio-2x3 .poster-title,
+.ratio-9x16 .poster-title {
+  white-space: normal;
+  max-width: 86%;
+}

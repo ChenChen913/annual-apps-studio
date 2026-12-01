@@ -1,0 +1,121 @@
+/* ---------- template: minimal ---------- */
+
+.tpl-min {
+  color: var(--ink);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+}
+
+.min-sheet {
+  position: absolute;
+  inset: 28px;
+  padding: 42px 54px 44px;
+  background: rgba(252, 252, 249, 0.94);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
+}
+
+.min-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(35, 42, 37, 0.18);
+}
+
+.min-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(var(--title) * 0.94);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.min-sub {
+  color: var(--ink);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  opacity: 0.5;
+  white-space: nowrap;
+}
+
+.min-cats {
+  margin-top: 4px;
+}
+
+.min-cat {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(35, 42, 37, 0.1);
+}
+
+.min-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-size: var(--cat);
+  letter-spacing: 0.06em;
+}
+
+.min-label i {
+  font-family: "Consolas", monospace;
+  font-size: 9px;
+  font-style: normal;
+  opacity: 0.38;
+}
+
+.min-apps {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+.min-app {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.min-icon {
+  object-fit: contain;
+}
+
+.min-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--name);
+  opacity: 0.78;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.min-foot {
+  position: absolute;
+  right: 54px;
+  bottom: 16px;
+  left: 54px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink);
+  font-family: "Consolas", monospace;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  opacity: 0.42;
+}
+
+.tpl-min .tile-fallback {
+  background: #eef1ed;
+  color: #7c8880;
+}
+
+.tpl-mag .tile-fallback,
+.tpl-cute .tile-fallback {
+  background: #f3ecee;
+  color: #9c7a85;
+}

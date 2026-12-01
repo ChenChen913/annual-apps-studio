@@ -1,0 +1,149 @@
+/* ---------- mobile editor ---------- */
+
+@media (max-width: 1023px) {
+  .topbar {
+    position: static;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+
+  .topbar h1 {
+    font-size: 13px;
+  }
+
+  .topbar-sub {
+    display: none;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    margin-left: 0;
+    gap: 6px;
+  }
+
+  .topbar-actions select {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 6px;
+    font-size: 10.5px;
+  }
+
+  .topbar-actions .btn-primary {
+    flex: none;
+    padding: 7px 12px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    order: -1;
+    height: 46vh;
+    min-height: 300px;
+    max-height: 440px;
+    border-radius: 14px;
+  }
+
+  .stage-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .stage-bar > span:first-child {
+    display: none;
+  }
+
+  .ratio-switch {
+    order: 3;
+    width: 100%;
+  }
+
+  .ratio-switch button {
+    flex: 1;
+    padding: 4px 2px;
+    font-size: 9.5px;
+  }
+
+  .stage .stage-badge {
+    font-size: 9px;
+  }
+
+  .stage > div:last-child {
+    display: none;
+  }
+
+  .preview-area {
+    padding: 10px;
+  }
+
+  .panel {
+    order: 2;
+    border-radius: 14px;
+  }
+
+  .panel-tabs {
+    position: static;
+  }
+
+  .icon-modal {
+    width: 94vw;
+    padding: 14px;
+  }
+
+  .modal-foot {
+    gap: 5px;
+  }
+
+  .icon-lib-grid {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    max-height: 40vh;
+  }
+
+  .app-name-input {
+    font-size: 11px;
+  }
+
+  .app-row .row-tools .icon-btn {
+    width: 22px;
+    height: 22px;
+  }
+
+  .cat-editor {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stage {
+    height: 42vh;
+    min-height: 260px;
+  }
+
+  .topbar-actions select {
+    font-size: 10px;
+  }
+
+  .topbar-actions .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+}

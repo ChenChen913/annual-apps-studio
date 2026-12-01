@@ -1,0 +1,213 @@
+/* ---------- template: cyber ---------- */
+
+.tpl-cyber {
+  color: var(--ink);
+  font-family: "Cascadia Mono", "Consolas", "Courier New", monospace;
+}
+
+.cy-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(126, 242, 212, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(126, 242, 212, 0.07) 1px, transparent 1px);
+  background-size: 64px 64px;
+  pointer-events: none;
+}
+
+.cy-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.3) 0,
+    rgba(0, 0, 0, 0.3) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.35;
+}
+
+.cy-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(126, 242, 212, 0.55);
+  pointer-events: none;
+}
+
+.cy-corner-tl {
+  top: 16px;
+  left: 16px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.cy-corner-tr {
+  top: 16px;
+  right: 16px;
+  border-bottom: 0;
+  border-left: 0;
+}
+
+.cy-corner-bl {
+  bottom: 16px;
+  left: 16px;
+  border-top: 0;
+  border-right: 0;
+}
+
+.cy-corner-br {
+  right: 16px;
+  bottom: 16px;
+  border-top: 0;
+  border-left: 0;
+}
+
+.cy-head {
+  position: absolute;
+  top: 52px;
+  right: 76px;
+  left: 76px;
+}
+
+.cy-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #7ef2d4;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+}
+
+.cy-kicker i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7ef2d4;
+  box-shadow: 0 0 10px rgba(126, 242, 212, 0.9);
+}
+
+.cy-title {
+  position: relative;
+  margin: 10px 0 0;
+  color: var(--ink);
+  font-size: var(--title);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 20px rgba(126, 242, 212, 0.4);
+}
+
+.cy-title::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  z-index: -1;
+  color: #ff5fb2;
+  opacity: 0.32;
+}
+
+.cy-cats {
+  position: absolute;
+  top: 192px;
+  right: 76px;
+  left: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cy-cat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #7ef2d4;
+  font-size: calc(var(--cat) * 0.8);
+  letter-spacing: 0.14em;
+}
+
+.cy-index {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.cy-cat-head b {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cy-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(126, 242, 212, 0.3);
+}
+
+.cy-status {
+  color: rgba(126, 242, 212, 0.65);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+}
+
+.cy-apps {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 8px 16px;
+  margin-top: 9px;
+  justify-items: start;
+}
+
+.cy-app {
+  display: flex;
+  max-width: 100%;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cy-icon-wrap {
+  display: inline-grid;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid rgba(126, 242, 212, 0.45);
+  border-radius: 9px;
+  background: rgba(4, 16, 16, 0.55);
+  box-shadow: 0 0 16px rgba(126, 242, 212, 0.16);
+}
+
+.cy-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--name);
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cy-foot {
+  position: absolute;
+  right: 76px;
+  bottom: 22px;
+  left: 76px;
+  display: flex;
+  justify-content: space-between;
+  color: #7ef2d4;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  opacity: 0.5;
+}
+
+@media (max-width: 1024px) {
+  .panel-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .panel {
+    max-height: none;
+  }
+}

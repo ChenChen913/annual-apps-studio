@@ -18,6 +18,7 @@ import { ICON_CATEGORIES, ICON_LIBRARY, ICON_MAP, type IconCategory } from '../d
 import { processIconFile } from '../lib/icon'
 import { rasterizeRemoteIcon, searchOnlineIcons, type OnlineIcon } from '../lib/onlineIcons'
 import { useIconLibraryStore, type SavedIcon } from '../store/iconLibraryStore'
+import { useUiStore } from '../store/uiStore'
 
 export type IconPick = { libraryId: string | null; iconSrc: string | null }
 
@@ -83,18 +84,26 @@ export function IconPicker({
   const removeIcon = useIconLibraryStore((state) => state.removeIcon)
   const toggleFavorite = useIconLibraryStore((state) => state.toggleFavorite)
   const touchRecent = useIconLibraryStore((state) => state.touchRecent)
+  const askConfirm = useUiStore((state) => state.askConfirm)
+
+  // 父组件传入的 onClose 通常是内联函数，每次渲染都是新引用。
+  // 放到 ref 里只在 effect 中同步，键盘监听就只依赖 open，不会每次输入都重新绑定。
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') onCloseRef.current()
     }
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
       abortRef.current?.abort()
     }
-  }, [open, onClose])
+  }, [open])
 
   const builtinResults = useMemo(() => {
     const value = query.trim().toLowerCase()
@@ -428,8 +437,14 @@ export function IconPicker({
                   <button
                     type="button"
                     className="icon-cell-del"
-                    onClick={() => {
-                      if (window.confirm(`从「我的图标库」删除「${icon.label}」？已使用它的海报不受影响。`)) removeIcon(icon.id)
+                    onClick={async () => {
+                      const confirmed = await askConfirm({
+                        title: `从图标库删除「${icon.label}」？`,
+                        message: '已经用到它的海报不受影响，只是不再出现在这个列表里。',
+                        confirmLabel: '删除',
+                        tone: 'danger',
+                      })
+                      if (confirmed) removeIcon(icon.id)
                     }}
                     aria-label={`删除 ${icon.label}`}
                     title="删除"

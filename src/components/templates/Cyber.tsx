@@ -23,7 +23,7 @@ export function CyberTemplate({ doc, categories, fit }: TemplateProps) {
       <header className="cy-head">
         <div className="cy-kicker">
           <i />
-          SYS.2026 // APP.ARCHIVE
+          SYS.{doc.year} // APP.ARCHIVE
         </div>
         <h1 className="cy-title" data-text={doc.title || '未命名海报'}>
           {doc.title || '未命名海报'}

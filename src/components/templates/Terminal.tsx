@@ -34,12 +34,12 @@ export function TerminalTemplate({ doc, categories, fit }: TemplateProps) {
           <i />
           <i />
           <i />
-          <span>annual@studio: ~/2026</span>
+          <span>annual@studio: ~/{doc.year}</span>
         </div>
 
         <header className="tm-head">
           <p className="tm-prompt">
-            <b>$</b> ls ~/annual-apps --year=2026
+            <b>$</b> ls ~/annual-apps --year={doc.year}
           </p>
           <h1 className="tm-title">{doc.title || '未命名海报'}</h1>
         </header>
@@ -76,7 +76,7 @@ export function TerminalTemplate({ doc, categories, fit }: TemplateProps) {
         </div>
 
         <div className="tm-foot">
-          <span>$ export MEMORIES=2026</span>
+          <span>$ export MEMORIES={doc.year}</span>
           <span className="tm-cursor">▌</span>
         </div>
       </div>

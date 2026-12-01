@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronUp, GripVertical, ImageIcon, Plus, SlidersHorizontal, Trash2, Type, X } from 'lucide-react'
-import { useEffect, useState, type DragEvent } from 'react'
+import { useState, type DragEvent } from 'react'
 import { ICON_MAP, getIconSrc } from '../../data/icons'
+import { isSiteCategory } from '../../lib/category'
 import { usePosterStore } from '../../store/posterStore'
 import { useUiStore } from '../../store/uiStore'
 import { IconPicker, type IconPick } from '../IconPicker'
@@ -22,11 +23,16 @@ type DragState = { categoryId: string; appId: string }
 type DropState = { categoryId: string; appId: string | null }
 
 function TagEditor({ tags, onChange }: { tags: string[]; onChange: (tags: string[]) => void }) {
-  const [value, setValue] = useState(tags.join('、'))
+  const joined = tags.join('、')
+  const [value, setValue] = useState(joined)
+  const [snapshot, setSnapshot] = useState(joined)
 
-  useEffect(() => {
-    setValue(tags.join('、'))
-  }, [tags])
+  // 外部改了标签（撤销、切换条目）时同步输入框。
+  // 用「渲染期对比上一份值」而不是 useEffect，避免多一次渲染与光标跳动。
+  if (joined !== snapshot) {
+    setSnapshot(joined)
+    setValue(joined)
+  }
 
   const commit = () => {
     const next = value
@@ -94,12 +100,16 @@ export function ContentPanel() {
   const moveAppToCategory = usePosterStore((state) => state.moveAppToCategory)
   const setField = usePosterStore((state) => state.setField)
   const showToast = useUiStore((state) => state.showToast)
+  const askConfirm = useUiStore((state) => state.askConfirm)
   const [picker, setPicker] = useState<PickerState>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [drag, setDrag] = useState<DragState | null>(null)
   const [drop, setDrop] = useState<DropState | null>(null)
   const isIndex = doc.templateId === 'index'
   const entryLabel = isIndex ? '条目' : '软件'
+
+  const setFooterField = (key: 'note' | 'credit' | 'promo' | 'promoName', value: string) =>
+    setField('footer', { ...doc.footer, [key]: value }, `footer-${key}`)
 
   const handlePick = (icon: IconPick, name?: string) => {
     if (!picker) return
@@ -155,6 +165,74 @@ export function ContentPanel() {
             onChange={(event) => setField('title', event.target.value, 'title')}
           />
         </label>
+        <label className="field mt-3 mb-0">
+          <span className="field-label">
+            <span>年份</span>
+            <strong>模板装饰文案会跟随它</strong>
+          </span>
+          <input
+            className="text-input"
+            type="number"
+            min={1970}
+            max={2999}
+            value={doc.year}
+            onChange={(event) => {
+              const next = Number(event.target.value)
+              if (Number.isFinite(next) && next >= 1970 && next <= 2999) setField('year', next, 'year')
+            }}
+          />
+        </label>
+      </div>
+
+      <div className="panel-section">
+        <SectionTitle icon={<Type size={13} />}>页脚署名</SectionTitle>
+        <p className="panel-note">留空则该项不显示，方便把模板交给别人复用。</p>
+        <label className="field">
+          <span className="field-label">
+            <span>左下角注释</span>
+            <strong>{doc.footer.note.length}/80</strong>
+          </span>
+          <input
+            className="text-input"
+            value={doc.footer.note}
+            maxLength={80}
+            placeholder="例如：* 未注明来源的默认去搜索"
+            onChange={(event) => setFooterField('note', event.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span className="field-label">
+            <span>整理人</span>
+            <strong>{doc.footer.credit.length}/40</strong>
+          </span>
+          <input
+            className="text-input"
+            value={doc.footer.credit}
+            maxLength={40}
+            placeholder="例如：整理人：你的名字"
+            onChange={(event) => setFooterField('credit', event.target.value)}
+          />
+        </label>
+        <label className="field mb-0">
+          <span className="field-label">
+            <span>关注引导</span>
+            <strong>{doc.footer.promoName.length}/40</strong>
+          </span>
+          <input
+            className="text-input mb-2"
+            value={doc.footer.promo}
+            maxLength={40}
+            placeholder="例如：欢迎关注我的公众号"
+            onChange={(event) => setFooterField('promo', event.target.value)}
+          />
+          <input
+            className="text-input"
+            value={doc.footer.promoName}
+            maxLength={40}
+            placeholder="例如：MaoMaoTech"
+            onChange={(event) => setFooterField('promoName', event.target.value)}
+          />
+        </label>
       </div>
 
       <div className="panel-section">
@@ -200,8 +278,18 @@ export function ContentPanel() {
                   <button
                     className="icon-btn danger"
                     type="button"
-                    onClick={() => {
-                      if (!category.apps.length || window.confirm(`删除分类「${category.name || '未命名'}」及其 ${category.apps.length} 个${entryLabel}？`)) {
+                    onClick={async () => {
+                      const name = category.name || '未命名'
+                      const count = category.apps.length
+                      const confirmed =
+                        !count ||
+                        (await askConfirm({
+                          title: `删除分类「${name}」？`,
+                          message: `该分类下的 ${count} 个${entryLabel}会一起删除，可以用 Ctrl / Cmd + Z 撤销。`,
+                          confirmLabel: '删除分类',
+                          tone: 'danger',
+                        }))
+                      if (confirmed) {
                         removeCategory(category.id)
                         showToast('分类已删除')
                       }
@@ -370,11 +458,7 @@ export function ContentPanel() {
 
                         <label className="field mb-0">
                           <span className="field-label">
-                            <span>
-                              {category.id.endsWith('sites') || /信息站|网站|网址/.test(category.name)
-                                ? '网址'
-                                : '备注'}
-                            </span>
+                            <span>{isSiteCategory(category) ? '网址' : '备注'}</span>
                             <strong>{app.note.length}/90</strong>
                           </span>
                           <textarea
@@ -383,7 +467,7 @@ export function ContentPanel() {
                             maxLength={90}
                             value={app.note}
                             placeholder={
-                              category.id.endsWith('sites') || /信息站|网站|网址/.test(category.name)
+                              isSiteCategory(category)
                                 ? '例如：www.reddit.com'
                                 : '一句话记住它，例如：每天开机第一个打开'
                             }

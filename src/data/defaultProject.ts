@@ -1,5 +1,20 @@
 import { uid } from '../lib/id'
-import type { Category, PosterDoc } from '../types'
+import type { Category, PosterDoc, PosterFooter } from '../types'
+
+/** 当前年份。海报默认年份跟随系统时间，跨年后不需要改代码。 */
+export function currentYear() {
+  return new Date().getFullYear()
+}
+
+/** 默认页脚署名。用户可在「内容 → 页脚署名」里清空任意一项。 */
+export function createDefaultFooter(): PosterFooter {
+  return {
+    note: '* 未注明来源的默认去抖音搜索',
+    credit: '整理人：王晨',
+    promo: '欢迎关注我的公众号',
+    promoName: 'MaoMaoTech',
+  }
+}
 
 const DEFAULT_CATEGORIES: { name: string; icons: string[] }[] = [
   {
@@ -60,9 +75,12 @@ export function createDefaultCategories(): Category[] {
 }
 
 export function createDefaultDoc(): PosterDoc {
+  const year = currentYear()
   return {
     schemaVersion: 3,
-    title: '2026 年我的年度软件',
+    title: `${year} 年我的年度软件`,
+    year,
+    footer: createDefaultFooter(),
     templateId: 'elegant',
     ratio: '16:9',
     exportFormat: 'png',

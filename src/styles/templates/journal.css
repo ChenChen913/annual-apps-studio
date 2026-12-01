@@ -1,0 +1,194 @@
+/* ---------- template: journal ---------- */
+
+.tpl-journal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4.6% 5.2% 3.4%;
+  color: var(--ink);
+  font-family: "LXGW WenKai", "Songti SC", serif;
+}
+
+.jr-paper {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 100% at 15% 0%, #fdf9ef 0%, #f6efdf 55%, #ece2cf 100%);
+}
+
+.jr-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(120, 95, 60, 0.05) 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(120, 95, 60, 0.025) 0 1px, transparent 1px 4px);
+  background-size: 5px 5px, 100% 100%;
+}
+
+.jr-tape {
+  position: absolute;
+  background: rgba(240, 196, 120, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.jr-tape-top {
+  top: -12px;
+  left: 12%;
+  width: 170px;
+  height: 32px;
+  transform: rotate(-4deg);
+}
+
+.jr-tape-side {
+  right: -22px;
+  bottom: 18%;
+  width: 90px;
+  height: 26px;
+  transform: rotate(82deg);
+  background: rgba(180, 214, 190, 0.55);
+}
+
+.jr-head {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+.jr-kicker {
+  color: #a58c6b;
+  font-family: "Consolas", monospace;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+}
+
+.jr-title {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: var(--title);
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.jr-sub {
+  display: block;
+  margin-top: 6px;
+  color: #a58c6b;
+  font-family: "Consolas", monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+}
+
+.jr-cats {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2% 4%;
+  align-content: space-around;
+  margin-top: 14px;
+}
+
+.jr-cat-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.jr-index {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(120, 95, 60, 0.4);
+  border-radius: 50%;
+  color: #a58c6b;
+  font-family: "Consolas", monospace;
+  font-size: 9px;
+}
+
+.jr-cat-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--cat);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.jr-tape-strip {
+  width: 48px;
+  height: 13px;
+  margin-left: 4px;
+  background: rgba(240, 196, 120, 0.5);
+  transform: rotate(-2deg);
+}
+
+.jr-apps {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 10px 8px;
+}
+
+.jr-app {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.jr-photo {
+  padding: 5px 5px 13px;
+  border: 1px solid rgba(120, 95, 60, 0.12);
+  background: #fffdf8;
+  box-shadow: 0 6px 14px rgba(70, 50, 30, 0.16);
+}
+
+.jr-photo img {
+  object-fit: contain;
+}
+
+.jr-name {
+  max-width: 100%;
+  color: var(--ink);
+  font-size: var(--name);
+  line-height: 1.18;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.jr-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 10px;
+  color: #a58c6b;
+  font-family: "Consolas", monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+}
+
+.ratio-9x16 .tpl-journal {
+  padding: 34px 34px 26px;
+}
+
+.ratio-9x16 .jr-title {
+  font-size: calc(var(--title) * 0.9);
+}
+
+.ratio-9x16 .jr-cats {
+  /* 长图改为单列分类，避免两列并排后每格只占半高、内容上方挤成一团 */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-evenly;
+  gap: 2% 4%;
+}
+
+.ratio-9x16 .jr-apps {
+  gap: 8px 6px;
+}

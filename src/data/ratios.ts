@@ -52,14 +52,14 @@ export function getLayoutBounds(ratio: RatioId): LayoutBounds {
   const side = Math.min(width, height)
   return {
     columns: [3, 8],
-    iconSize: [32, Math.round(side * 0.32)],
+    iconSize: [42, Math.round(side * 0.2)],
     gapX: [72, Math.round(width * 1.2)],
     gapY: [64, Math.round(height * 1.4)],
     startX: [0, Math.round(width * 0.92)],
     startY: [0, Math.round(height * 0.92)],
-    titleSize: [24, Math.round(width * 0.22)],
-    catSize: [10, Math.round(side * 0.16)],
-    nameSize: [6, Math.round(side * 0.08)],
+    titleSize: [32, Math.round(width * 0.12)],
+    catSize: [12, Math.round(side * 0.08)],
+    nameSize: [9, Math.round(side * 0.04)],
   }
 }
 
@@ -81,14 +81,4 @@ export const RATIO_FRAME: Record<RatioId, { padX: number; titleY: number; titleB
   '1:1': { padX: 80, titleY: 160, titleBlock: 140, bottom: 92 },
   '9:16': { padX: 56, titleY: 150, titleBlock: 132, bottom: 84 },
   '2:3': { padX: 72, titleY: 176, titleBlock: 142, bottom: 90 },
-}
-
-/** 画幅推荐的内容行数，用于模板切换时的初始排版 */
-export const RATIO_ROWS: Record<RatioId, number> = {
-  '16:9': 4,
-  '4:5': 6,
-  '3:4': 5,
-  '1:1': 5,
-  '9:16': 7,
-  '2:3': 6,
 }

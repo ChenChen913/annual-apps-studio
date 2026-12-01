@@ -1,5 +1,6 @@
 import { Download, Loader2, Redo2, Undo2 } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { ConfirmDialog } from './components/ConfirmDialog'
 import { Poster } from './components/Poster'
 import { BackgroundPanel } from './components/panels/BackgroundPanel'
 import { ContentPanel } from './components/panels/ContentPanel'
@@ -9,10 +10,18 @@ import { BACKGROUNDS } from './data/backgrounds'
 import { ICON_LIBRARY } from './data/icons'
 import { RATIOS, getCanvas } from './data/ratios'
 import { getTemplate } from './data/templates'
-import { exportPoster } from './lib/export'
+import { exportPoster, resolveExportScale } from './lib/export'
+import { getSaveState, subscribeSaveState, type SaveState } from './lib/storage'
 import type { ExportFormat } from './types'
 import { usePosterStore } from './store/posterStore'
 import { useUiStore } from './store/uiStore'
+
+const SAVE_LABEL: Record<SaveState, string> = {
+  idle: '自动保存',
+  saving: '保存中…',
+  saved: '已保存到本机',
+  error: '本地保存失败，请导出备份',
+}
 
 const TABS = [
   { id: 'content', label: '内容' },
@@ -39,6 +48,7 @@ function App() {
   const [previewScale, setPreviewScale] = useState(0.55)
   const [tab, setTab] = useState<TabId>('content')
   const [exporting, setExporting] = useState(false)
+  const saveState = useSyncExternalStore(subscribeSaveState, getSaveState, getSaveState)
 
   const template = getTemplate(doc.templateId)
   const canvas = getCanvas(doc.ratio)
@@ -85,11 +95,17 @@ function App() {
         scale: doc.exportScale,
         title: doc.title,
         templateName: template.name,
+        year: doc.year,
         width: canvas.width,
         height: canvas.height,
         format: doc.exportFormat,
       })
-      showToast(`${doc.exportFormat.toUpperCase()} 已开始下载`)
+      const { scale, capped } = resolveExportScale(canvas.width, canvas.height, doc.exportScale)
+      showToast(
+        capped
+          ? `已按 ${scale}× 导出：${doc.exportScale}× 超出浏览器画布上限`
+          : `${doc.exportFormat.toUpperCase()} 已开始下载`,
+      )
     } catch (error) {
       console.error(error)
       showToast('导出失败，请重试或降低倍率')
@@ -101,7 +117,7 @@ function App() {
   return (
     <div className="min-h-screen">
       <header className="topbar flex-wrap">
-        <div className="brand-mark">26</div>
+        <div className="brand-mark">{String(doc.year).slice(-2)}</div>
         <div className="min-w-0">
           <h1 className="truncate text-[14px] font-semibold tracking-tight">我的年度软件</h1>
           <p className="topbar-sub truncate text-[11px] text-[#75827a]">
@@ -133,9 +149,16 @@ function App() {
             </button>
           </div>
 
-          <span className="hidden items-center text-[11px] text-[#75827a] sm:inline-flex">
-            <span className="status-dot" />
-            自动保存
+          <span
+            className={`hidden items-center text-[11px] text-[#75827a] sm:inline-flex ${saveState === 'error' ? 'save-error' : ''}`}
+            title={
+              saveState === 'error'
+                ? 'IndexedDB 写入失败，可能处于隐私模式或存储配额已满'
+                : '所有改动会自动保存在本机浏览器里'
+            }
+          >
+            <span className={`status-dot ${saveState === 'error' ? 'is-error' : ''}`} />
+            {SAVE_LABEL[saveState]}
           </span>
 
           <select
@@ -176,6 +199,7 @@ function App() {
               <button
                 key={item.id}
                 type="button"
+                data-tab={item.id}
                 className={tab === item.id ? 'active' : ''}
                 onClick={() => setTab(item.id)}
               >
@@ -199,6 +223,7 @@ function App() {
                 <button
                   key={ratio.id}
                   type="button"
+                  data-ratio={ratio.id}
                   className={doc.ratio === ratio.id ? 'active' : ''}
                   onClick={() => setRatio(ratio.id)}
                   title={ratio.hint}
@@ -243,6 +268,8 @@ function App() {
           {toast}
         </div>
       )}
+
+      <ConfirmDialog />
     </div>
   )
 }

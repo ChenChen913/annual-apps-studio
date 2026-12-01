@@ -1,0 +1,124 @@
+/* ---------- template: cute ---------- */
+
+.tpl-cute {
+  color: var(--ink);
+  font-family: "LXGW WenKai", "PingFang SC", serif;
+}
+
+.cute-sheet {
+  position: absolute;
+  inset: 38px;
+  padding: 30px 40px;
+  overflow: hidden;
+  border: 3px dashed rgba(214, 160, 178, 0.52);
+  border-radius: 36px;
+  background: rgba(255, 251, 248, 0.93);
+  box-shadow: 0 24px 60px rgba(80, 50, 60, 0.16);
+}
+
+.cute-head {
+  position: relative;
+}
+
+.cute-kicker {
+  display: block;
+  color: #c28496;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+}
+
+.cute-title {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-size: calc(var(--title) * 0.92);
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.cute-doodle {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  display: flex;
+  gap: 6px;
+}
+
+.cute-doodle i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffc2d3;
+}
+
+.cute-doodle i:nth-child(2) {
+  background: #ffdca8;
+}
+
+.cute-doodle i:nth-child(3) {
+  background: #bfe3d2;
+}
+
+.cute-cats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.cute-cat-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  color: #a15c72;
+  font-size: calc(var(--cat) * 0.78);
+}
+
+.cute-cat-name span {
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #ffe1ea;
+  font-family: "Consolas", monospace;
+  font-size: 9px;
+}
+
+.cute-apps {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+.cute-app {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.cute-icon-ring {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: 2px solid #ffd5e0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.cute-icon-ring img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.cute-name {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  font-size: var(--name);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

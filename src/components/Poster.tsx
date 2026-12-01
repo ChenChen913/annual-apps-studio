@@ -3,6 +3,7 @@ import { getIconSrc } from '../data/icons'
 import { getCanvas, ratioClass } from '../data/ratios'
 import { computeFit } from '../lib/layout'
 import type { CategoryView, PosterDoc } from '../types'
+import { ErrorBoundary } from './ErrorBoundary'
 import { PosterBackground } from './PosterBackground'
 import { CuteTemplate } from './templates/Cute'
 import { CyberTemplate } from './templates/Cyber'
@@ -56,19 +57,33 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
         style={{ backgroundColor: `rgba(6,10,12,${doc.dim / 100})` }}
       />
 
-      {doc.templateId === 'elegant' && <ElegantTemplate {...props} />}
-      {doc.templateId === 'index' && <IndexTemplate {...props} />}
-      {doc.templateId === 'pixel' && <PixelTemplate {...props} />}
-      {doc.templateId === 'cute' && <CuteTemplate {...props} />}
-      {doc.templateId === 'magazine' && <MagazineTemplate {...props} />}
-      {doc.templateId === 'minimal' && <MinimalTemplate {...props} />}
-      {doc.templateId === 'cyber' && <CyberTemplate {...props} />}
-      {doc.templateId === 'journal' && <JournalTemplate {...props} />}
-      {doc.templateId === 'brutalist' && <BrutalistTemplate {...props} />}
-      {doc.templateId === 'terminal' && <TerminalTemplate {...props} />}
-      {doc.templateId === 'y2k' && <Y2KTemplate {...props} />}
-      {doc.templateId === 'film' && <FilmTemplate {...props} />}
-      {doc.templateId === 'newspaper' && <NewspaperTemplate {...props} />}
+      <ErrorBoundary
+        key={`${doc.templateId}-${doc.ratio}`}
+        fallback={(error, reset) => (
+          <div className="poster-crash">
+            <b>该模板在当前数据下渲染失败</b>
+            <p>{error.message}</p>
+            <p>右侧面板仍可使用，切回「雅致」模板或减少条目后点重试。</p>
+            <button type="button" className="btn btn-sm" onClick={reset}>
+              重试
+            </button>
+          </div>
+        )}
+      >
+        {doc.templateId === 'elegant' && <ElegantTemplate {...props} />}
+        {doc.templateId === 'index' && <IndexTemplate {...props} />}
+        {doc.templateId === 'pixel' && <PixelTemplate {...props} />}
+        {doc.templateId === 'cute' && <CuteTemplate {...props} />}
+        {doc.templateId === 'magazine' && <MagazineTemplate {...props} />}
+        {doc.templateId === 'minimal' && <MinimalTemplate {...props} />}
+        {doc.templateId === 'cyber' && <CyberTemplate {...props} />}
+        {doc.templateId === 'journal' && <JournalTemplate {...props} />}
+        {doc.templateId === 'brutalist' && <BrutalistTemplate {...props} />}
+        {doc.templateId === 'terminal' && <TerminalTemplate {...props} />}
+        {doc.templateId === 'y2k' && <Y2KTemplate {...props} />}
+        {doc.templateId === 'film' && <FilmTemplate {...props} />}
+        {doc.templateId === 'newspaper' && <NewspaperTemplate {...props} />}
+      </ErrorBoundary>
     </div>
   )
 })

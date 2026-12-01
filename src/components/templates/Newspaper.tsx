@@ -17,7 +17,7 @@ export function NewspaperTemplate({ doc, categories, fit }: TemplateProps) {
         <header className="np-head">
           <div className="np-meta-top">
             <span>THE ANNUAL SOFTWARE TIMES</span>
-            <span>SPECIAL EDITION · 2026</span>
+            <span>SPECIAL EDITION · {doc.year}</span>
             <span>PRICE ¥0</span>
           </div>
           <h1 className="np-title">{doc.title || '未命名海报'}</h1>
@@ -33,7 +33,7 @@ export function NewspaperTemplate({ doc, categories, fit }: TemplateProps) {
           <p>
             这一年，真正留在桌面上的软件不多。它们有的负责效率，有的负责记录，有的只是让我在深夜放松一会儿。
           </p>
-          <span className="np-lead-by">BY ME · DEC 2026</span>
+          <span className="np-lead-by">BY ME · DEC {doc.year}</span>
         </div>
 
         <div className="np-body">
@@ -73,7 +73,7 @@ export function NewspaperTemplate({ doc, categories, fit }: TemplateProps) {
         </div>
 
         <footer className="np-foot">
-          <span>ANNUAL SOFTWARE TIMES · 2026</span>
+          <span>ANNUAL SOFTWARE TIMES · {doc.year}</span>
           <span>PRINTED LOCALLY · NO CLOUD REQUIRED</span>
         </footer>
       </div>

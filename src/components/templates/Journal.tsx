@@ -18,7 +18,7 @@ export function JournalTemplate({ doc, categories, fit }: TemplateProps) {
       <span className="jr-tape jr-tape-side" />
 
       <header className="jr-head">
-        <span className="jr-kicker">MY YEARLY FAVORITES · 2026</span>
+        <span className="jr-kicker">MY YEARLY FAVORITES · {doc.year}</span>
         <h1 className="jr-title">{doc.title || '未命名海报'}</h1>
         <span className="jr-sub">CUT &amp; PASTE · KEEP THE GOOD ONES</span>
       </header>
@@ -58,7 +58,7 @@ export function JournalTemplate({ doc, categories, fit }: TemplateProps) {
       </div>
 
       <div className="jr-foot">
-        <span>JOURNAL / 2026</span>
+        <span>JOURNAL / {doc.year}</span>
         <span>{doc.categories.reduce((total, category) => total + category.apps.length, 0)} LITTLE THINGS I LOVED</span>
       </div>
     </div>

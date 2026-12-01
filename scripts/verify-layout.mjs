@@ -1,0 +1,154 @@
+/**
+ * 预览排版校验脚本。
+ *
+ * 目的：把「模板 × 画幅」的排版问题变成可复现的检查，而不是靠肉眼一张张看。
+ * 对 13 套模板 × 6 种画幅逐个切换，检查三件事：
+ *   1. 画布内没有条目越过海报边界（此前 9:16 下像素/可爱等模板会被裁切）；
+ *   2. 没有重复的渲染错误（ErrorBoundary 的兜底 DOM 不应出现）；
+ *   3. 切换过程中浏览器控制台没有 error。
+ *
+ * 用法：
+ *   npm run build && npm run verify:layout
+ * 需要本机有 Chrome 或 Edge（脚本直接用系统浏览器，不下载 Playwright 浏览器包）。
+ */
+import { spawn } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { chromium } from 'playwright-core'
+
+const PORT = 4178
+const CANDIDATES = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+].filter(Boolean)
+
+const executablePath = CANDIDATES.find((path) => existsSync(path))
+if (!executablePath) {
+  console.error('找不到 Chrome / Edge，可设置环境变量 CHROME_PATH 指向浏览器可执行文件。')
+  process.exit(2)
+}
+
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
+  shell: true,
+  stdio: 'ignore',
+})
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function waitForServer(url, timeout = 20000) {
+  const start = Date.now()
+  while (Date.now() - start < timeout) {
+    try {
+      const response = await fetch(url)
+      if (response.ok) return
+    } catch {
+      // 还没起来
+    }
+    await sleep(250)
+  }
+  throw new Error(`预览服务器未在 ${timeout}ms 内启动`)
+}
+
+const problems = []
+
+try {
+  await waitForServer(`http://localhost:${PORT}/`)
+  const browser = await chromium.launch({ executablePath, headless: true })
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push({ kind: 'console', text: message.text() })
+  })
+  page.on('pageerror', (error) => problems.push({ kind: 'pageerror', text: error.message }))
+
+  await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
+
+  // 模板卡片在「模板」页签里，先切过去
+  await page.click('[data-tab="style"]')
+  await sleep(150)
+
+  const templates = await page.$$eval('[data-template-id]', (nodes) =>
+    nodes.map((node) => node.getAttribute('data-template-id')),
+  )
+  const ratios = await page.$$eval('button[data-ratio]', (nodes) =>
+    nodes.map((node) => node.getAttribute('data-ratio')),
+  )
+
+  if (!templates.length) throw new Error('没有找到模板卡片，选择器可能已失效')
+  if (!ratios.length) throw new Error('没有找到画幅按钮，选择器可能已失效')
+
+  let checked = 0
+  for (const ratio of ratios) {
+    await page.click(`button[data-ratio="${ratio}"]`)
+    await sleep(120)
+    for (const template of templates) {
+      await page.click(`[data-template-id="${template}"]`)
+      await sleep(120)
+
+      const result = await page.evaluate(() => {
+        const poster = document.querySelector('.poster')
+        if (!poster) return { missing: true }
+        const box = poster.getBoundingClientRect()
+        const crashed = !!poster.querySelector('.poster-crash')
+        const escapees = []
+        poster.querySelectorAll('.app, .tm-app, .idx2-cell, .jp-item').forEach((node) => {
+          const rect = node.getBoundingClientRect()
+          if (rect.height === 0 && rect.width === 0) return
+          if (rect.bottom > box.bottom + 1 || rect.right > box.right + 1 || rect.left < box.left - 1) {
+            escapees.push(node.className)
+          }
+        })
+        return { crashed, escapees: escapees.slice(0, 3), escaped: escapees.length }
+      })
+
+      checked += 1
+      if (result.missing) problems.push({ kind: 'layout', text: `${template} × ${ratio}: 没有渲染出海报` })
+      if (result.crashed) problems.push({ kind: 'layout', text: `${template} × ${ratio}: 触发了错误兜底` })
+      if (result.escaped) {
+        problems.push({
+          kind: 'layout',
+          text: `${template} × ${ratio}: ${result.escaped} 个条目越界（${result.escapees.join(', ')}）`,
+        })
+      }
+    }
+  }
+
+  // 导出链路：切到 4:5 + 1× + PNG，检查下载到的文件尺寸与画布一致
+  await page.click('button[data-ratio="4:5"]')
+  await page.selectOption('select[aria-label="导出格式"]', 'png')
+  await page.selectOption('select[aria-label="导出倍率"]', '1')
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 60000 }),
+    page.click('button:has-text("下载 PNG")'),
+  ])
+  const filePath = await download.path()
+  const header = readFileSync(filePath)
+  const pngWidth = header.readUInt32BE(16)
+  const pngHeight = header.readUInt32BE(20)
+  if (pngWidth !== 1600 || pngHeight !== 2000) {
+    problems.push({
+      kind: 'export',
+      text: `4:5 1× 导出尺寸为 ${pngWidth}×${pngHeight}，应为 1600×2000`,
+    })
+  } else {
+    console.log(`导出校验：4:5 1× PNG = ${pngWidth}×${pngHeight}`)
+  }
+
+  await browser.close()
+  console.log(`已检查 ${checked} 个「模板 × 画幅」组合`)
+} finally {
+  server.kill()
+}
+
+if (problems.length) {
+  console.error(`\n发现 ${problems.length} 个问题：`)
+  for (const problem of problems.slice(0, 40)) console.error(`- [${problem.kind}] ${problem.text}`)
+  process.exit(1)
+}
+
+console.log('排版校验通过：没有越界、没有渲染崩溃、控制台无报错。')
