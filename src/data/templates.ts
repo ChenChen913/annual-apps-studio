@@ -38,7 +38,7 @@ const TEMPLATE_SEEDS: TemplateSeed[] = [
     id: 'elegant',
     name: '雅致',
     english: 'ELEGANT',
-    description: '克制、编辑感、安静的纸张气质，霞鹜文楷标题。',
+    description: '克制、编辑感、安静的纸张气质，汇文明朝体标题。',
     tags: ['默认', '夜灯'],
     recommendBg: 'forest',
     recommendBgName: '林间夜灯',
