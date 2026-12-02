@@ -148,11 +148,11 @@ MCP 的 `claude_desktop_config.json`：
 
 ## 独立单页
 
-`release/standalone/` 下放了三张可直接双击打开的单文件网页。图片、字体和头像全部内嵌，不依赖 dev server，离线也能编辑与导出。它们不参与应用构建，也不进 Service Worker 缓存：
+三张可直接双击打开的单文件网页，图片、字体和头像全部内嵌，不依赖 dev server，离线也能编辑与导出。它们是归档产物，不再占用仓库工作树，统一挂在 [v0.1.0 Release](https://github.com/ChenChen913/annual-apps-studio/releases/tag/v0.1.0) 的附件里：
 
-- [2026-我的年度软件.html](./release/standalone/2026-我的年度软件.html)：原有 20 个软件版本，保留作对照。
-- [2026-我的年度AI创作者与信息源.html](./release/standalone/2026-我的年度AI创作者与信息源.html)：66 条 AI 创作者 / 官号 / B 站老师 / 播客 / 信息源的可编辑版；左侧改标题、分类、条目、网址、背景和排版，右侧实时预览，支持 1×/1.5×/2×/2.5×/3× PNG 下载（默认 2×，约 23 MB；2.5× 约 33 MB，3× 约 46 MB）。AI 播客与 AI 信息站已换成官方封面 / favicon，保持原始比例，不强制裁圆，也不额外加白色边框。
-- [2026-Personal-Agent-全景.html](./release/standalone/2026-Personal-Agent-全景.html)：Personal Agent 赛道全景图的单页版本。
+- [2026-my-annual-apps.html](https://github.com/ChenChen913/annual-apps-studio/releases/download/v0.1.0/2026-my-annual-apps.html)：原有 20 个软件版本，保留作对照。
+- [2026-ai-creators.html](https://github.com/ChenChen913/annual-apps-studio/releases/download/v0.1.0/2026-ai-creators.html)：66 条 AI 创作者 / 官号 / B 站老师 / 播客 / 信息源的可编辑版；左侧改标题、分类、条目、网址、背景和排版，右侧实时预览，支持 1×/1.5×/2×/2.5×/3× PNG 下载（默认 2×，约 23 MB；2.5× 约 33 MB，3× 约 46 MB）。AI 播客与 AI 信息站已换成官方封面 / favicon，保持原始比例，不强制裁圆，也不额外加白色边框。
+- [2026-personal-agent-map.html](https://github.com/ChenChen913/annual-apps-studio/releases/download/v0.1.0/2026-personal-agent-map.html)：Personal Agent 赛道全景图的单页版本。
 
 ---
 
@@ -225,7 +225,7 @@ docs/
   dev/                  # 内部工作文档，不对外承诺
   template-preview/     # 80 个风格的设计归档工作台，不参与构建
 release/
-  standalone/           # 三个独立单页，不参与构建，也不进 SW 缓存
+  standalone/           # 独立单页的说明与 Release 下载入口（HTML 本体不进工作树）
 ```
 
 ---
