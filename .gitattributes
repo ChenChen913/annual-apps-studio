@@ -10,3 +10,9 @@
 *.ico binary
 *.woff binary
 *.woff2 binary
+
+# 语言统计：只统计 src/ 与 scripts/ 的真实源码。
+# 预览页是归档产物、standalone 是构建产物，都不该让 HTML 占比虚高。
+docs/** linguist-documentation
+docs/template-preview/** linguist-vendored
+release/standalone/*.html linguist-generated
