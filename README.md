@@ -211,7 +211,7 @@ tests/
 public/
   backgrounds/          # 实拍与设计背景（WebP + 缩略图）
   icons/                # 内置图标（320px WebP）
-  fonts/                # 霞鹜文楷 WOFF2
+  fonts/                # 开源字体 WOFF2（逐款来源见 FONT-SOURCES.md）
 scripts/
   ai.mjs                # AI 接口：HTTP 服务 / 单次渲染 / schema
   mcp.mjs               # MCP server（stdio）：render_poster / get_schema / list_styles
@@ -314,4 +314,4 @@ release/
 
 ## 素材许可
 
-详见 [ASSETS_LICENSE.md](./ASSETS_LICENSE.md)：逐张背景的作者与来源页、图标集许可、字体许可（霞鹜文楷，SIL OFL 1.1）、商标声明与发布前检查清单。
+详见 [ASSETS_LICENSE.md](./ASSETS_LICENSE.md)：逐张背景的作者与来源页、图标集许可、字体许可（逐款见 [FONT-SOURCES.md](./FONT-SOURCES.md)；CC0 1.0 + SIL OFL 1.1）、商标声明与发布前检查清单。

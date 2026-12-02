@@ -1,0 +1,291 @@
+/* ---------- fonts: self-hosted, open licensed ---------- */
+/*
+ * 字体来源、授权与版权声明见仓库根目录 FONT-SOURCES.md。
+ * 新增字体时：先放 public/fonts/，再补这里的 @font-face 和模板映射，
+ * 最后同步 FONT-SOURCES.md（构建会检查清单是否覆盖 public/fonts）。
+ */
+
+@font-face {
+  font-family: "Smiley";
+  src: url("/fonts/smiley-sans.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ArkPixel";
+  src: url("/fonts/ark-pixel-12.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Huiwen";
+  src: url("/fonts/huiwen-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Zhuque";
+  src: url("/fonts/zhuque-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ChillRound";
+  src: url("/fonts/chillround-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "MaShanZheng";
+  src: url("/fonts/mashanzheng-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nanxi";
+  src: url("/fonts/nanxi-youmo-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "HuoSong";
+  src: url("/fonts/huosong-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gumo";
+  src: url("/fonts/nanxi-gumo-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bebas Neue";
+  src: url("/fonts/bebas-neue-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/anton-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo Black";
+  src: url("/fonts/archivo-black-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/fonts/playfair-display-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("/fonts/dm-serif-display-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/cormorant-garamond-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VT323";
+  src: url("/fonts/vt323-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/fonts/press-start-2p-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Orbitron";
+  src: url("/fonts/orbitron-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bungee";
+  src: url("/fonts/bungee-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Audiowide";
+  src: url("/fonts/audiowide-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat";
+  src: url("/fonts/caveat-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Kalam";
+  src: url("/fonts/kalam-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "UnifrakturMaguntia";
+  src: url("/fonts/unifrakturmaguntia-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --font-body: "LXGW WenKai", "Songti SC", "PingFang SC", serif;
+  --font-ui: "Inter", "ChillRound", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-song: "Zhuque", "Songti SC", "Noto Serif SC", serif;
+  --font-hei: "ChillRound", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-smiley: "Smiley", "LXGW WenKai", "PingFang SC", sans-serif;
+  --font-huiwen: "Huiwen", "LXGW WenKai", "Songti SC", serif;
+  --font-zhuque: "Zhuque", "LXGW WenKai", "Songti SC", serif;
+  --font-round: "ChillRound", "LXGW WenKai", "PingFang SC", sans-serif;
+  --font-brush: "MaShanZheng", "LXGW WenKai", "Kaiti SC", cursive;
+  --font-nanxi: "Nanxi", "LXGW WenKai", "Songti SC", serif;
+  --font-huosong: "HuoSong", "LXGW WenKai", "Songti SC", serif;
+  --font-gumo: "Gumo", "LXGW WenKai", "Songti SC", serif;
+  --font-pixel: "ArkPixel", "Cascadia Mono", "Consolas", monospace;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", "Consolas", monospace;
+  --font-display: "Bebas Neue", "Zhuque", "Songti SC", serif;
+  --font-anton: "Anton", "Smiley", "Arial Black", sans-serif;
+  --font-playfair: "Playfair Display", "Zhuque", "Songti SC", serif;
+  --font-space: "Space Grotesk", "ChillRound", "Inter", sans-serif;
+  --font-orbitron: "Orbitron", "ChillRound", sans-serif;
+  --font-bungee: "Bungee", "Smiley", "Arial Black", sans-serif;
+  --font-audiowide: "Audiowide", "ChillRound", "Inter", sans-serif;
+  --font-caveat: "Caveat", "LXGW WenKai", cursive;
+}
+
+/* ---------- template mappings ---------- */
+
+/* 雅致：正文文楷，标题汇文，标签无衬线 */
+.poster.tpl-elegant { font-family: var(--font-body); }
+.poster.tpl-elegant .poster-title,
+.poster.tpl-elegant .poster-category { font-family: var(--font-huiwen); }
+.poster.tpl-elegant .poster-label { font-family: var(--font-ui); }
+
+/* 名录：标题朱雀仿宋，分类名寒蝉全圆 */
+.poster.tpl-index { font-family: var(--font-hei); }
+.poster.tpl-index .idx-title,
+.poster.tpl-index .idx2-title { font-family: var(--font-song); }
+.poster.tpl-index .idx2-cat-name,
+.poster.tpl-index .idx-cat-name { font-family: var(--font-hei); }
+
+/* 像素：大标题与分类名用方舟像素，小字保留等宽 */
+.poster.tpl-pixel { font-family: var(--font-mono); }
+.poster.tpl-pixel .px-title,
+.poster.tpl-pixel .px-catbar b { font-family: var(--font-pixel); }
+
+/* 可爱：标题与分类名用寒蝉全圆 */
+.poster.tpl-cute { font-family: var(--font-body); }
+.poster.tpl-cute .cute-title,
+.poster.tpl-cute .cute-cat-name { font-family: var(--font-round); }
+
+/* 杂志：英文标题 Playfair，中文回落朱雀仿宋 */
+.poster[data-template="magazine"] { font-family: var(--font-song); }
+.poster[data-template="magazine"] .mag-title { font-family: var(--font-playfair); }
+.poster[data-template="magazine"] .mag-cat-head h2 { font-family: var(--font-song); }
+.poster[data-template="magazine"] .mag-intro { font-family: var(--font-body); }
+
+/* 极简：Inter + 寒蝉全圆，标题 Space Grotesk */
+.poster[data-template="minimal"] { font-family: var(--font-ui); }
+.poster[data-template="minimal"] .min-title { font-family: var(--font-space); }
+.poster[data-template="minimal"] .min-label,
+.poster[data-template="minimal"] .min-name { font-family: var(--font-ui); }
+
+/* 赛博：标题 Orbitron，其余等宽 */
+.poster.tpl-cyber { font-family: var(--font-mono); }
+.poster.tpl-cyber .cy-title { font-family: var(--font-orbitron); }
+
+/* 手账：标题马善政毛笔，分类名圆体 */
+.poster.tpl-journal { font-family: var(--font-body); }
+.poster.tpl-journal .jr-title { font-family: var(--font-brush); }
+.poster.tpl-journal .jr-cat-head h2 { font-family: var(--font-round); }
+
+/* 新粗野：Anton + 得意黑 */
+.poster.tpl-brutalist { font-family: var(--font-smiley); }
+.poster.tpl-brutalist .br-title { font-family: var(--font-anton); }
+.poster.tpl-brutalist .br-cat-head h2 { font-family: var(--font-smiley); }
+
+/* 终端：JetBrains Mono */
+.poster.tpl-terminal { font-family: var(--font-mono); }
+.poster.tpl-terminal .tm-title { font-family: var(--font-mono); }
+
+/* Y2K：Bungee + Audiowide */
+.poster.tpl-y2k { font-family: var(--font-audiowide); }
+.poster.tpl-y2k .y2k-title { font-family: var(--font-bungee); }
+.poster.tpl-y2k .y2k-cat-head { font-family: var(--font-audiowide); }
+
+/* 电影：Bebas Neue + 朱雀仿宋 */
+.poster.tpl-film { font-family: var(--font-display); }
+.poster.tpl-film .film-title { font-family: var(--font-display); }
+.poster.tpl-film .film-cat-head h2 { font-family: var(--font-song); }
+
+/* 报纸：汇文报头，朱雀仿宋栏目 */
+.poster.tpl-newspaper { font-family: var(--font-song); }
+.poster.tpl-newspaper .np-title { font-family: var(--font-huiwen); }
+.poster.tpl-newspaper .np-cat-head { font-family: var(--font-song); }
+
+/* 热敏小票：IBM Plex Mono */
+.poster.tpl-receipt { font-family: var(--font-mono); }
+.poster.tpl-receipt .receipt-title,
+.poster.tpl-receipt .receipt-group-name { font-family: var(--font-mono); }
+
+/* 待办便签：标题马善政，正文文楷 */
+.poster.tpl-todo { font-family: var(--font-body); }
+.poster.tpl-todo .todo-title { font-family: var(--font-brush); }
+
+/* 封面墙：汇文标题，朱雀仿宋书名 */
+.poster[data-template="coverWall"] { font-family: var(--font-body); }
+.poster[data-template="coverWall"] .cw-title { font-family: var(--font-huiwen); }
+.poster[data-template="coverWall"] .cover-caption b { font-family: var(--font-song); }
+
+/* 书脊货架：汇文标题，朱雀仿宋书脊 */
+.poster.tpl-shelf { font-family: var(--font-song); }
+.poster.tpl-shelf .shelf-head h1 { font-family: var(--font-huiwen); }
+.poster.tpl-shelf .shelf-label b,
+.poster.tpl-shelf .shelf-spine-text { font-family: var(--font-song); }
+
+/* 榜单：得意黑标题，文楷正文 */
+.poster.tpl-tier { font-family: var(--font-body); }
+.poster.tpl-tier .tier-title { font-family: var(--font-smiley); }
+
+

@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/check-fonts.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "vitest run",
     "check": "npm run lint && npm run test && npm run build",
+    "check:fonts": "node scripts/check-fonts.mjs",
     "verify:layout": "node scripts/verify-layout.mjs",
     "capture:gallery": "node scripts/capture-gallery.mjs",
     "ai": "node scripts/ai.mjs",
