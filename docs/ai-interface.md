@@ -1,11 +1,12 @@
 # AI 接口：让外部 Agent 直接生成海报
 
-这个项目现在有两种“给 AI 用”的入口：
+这个项目现在有三种“给 AI 用”的入口：
 
-1. **HTTP 服务**：`npm run ai:serve`，外部 Agent 调 `POST /api/render`。
-2. **单次命令**：`npm run ai -- render --input brief.json`，跑完自动退出。
+1. **MCP server**：`npm run mcp`，Claude Desktop / Cursor 等客户端直接挂载，作为工具调用。
+2. **HTTP 服务**：`npm run ai:serve`，外部 Agent 调 `POST /api/render`。
+3. **单次命令**：`npm run ai -- render --input brief.json`，跑完自动退出。
 
-两者共用同一套浏览器渲染链路：把 brief 归一化成 `PosterDoc` → 导入页面 → 等 React 渲染 → 用项目原有的 DOM → canvas 导出。**不是另写一套模板，也不会出现“AI 生成的图和界面里不一样”。**
+三者共用同一套浏览器渲染链路：把 brief 归一化成 `PosterDoc` → 导入页面 → 等 React 渲染 → 用项目原有的 DOM → canvas 导出。**不是另写一套模板，也不会出现“AI 生成的图和界面里不一样”。**
 
 > 这个接口不包含大模型。你的 AI Agent 负责理解“给我做一个最喜欢的书单”，把它整理成下面的 brief；项目负责排版、配色、字体和出图。
 
@@ -120,7 +121,42 @@ Invoke-WebRequest -Uri http://127.0.0.1:4310/api/render `
 
 ---
 
-## 3. brief 怎么写
+## 3. MCP server
+
+`scripts/mcp.mjs` 用 stdio + JSON-RPC 2.0 把同一条渲染链路暴露成 MCP 工具，零额外依赖。
+
+注册到 Claude Desktop 的 `claude_desktop_config.json`：
+
+```json
+{
+  "mcpServers": {
+    "annual-apps-studio": {
+      "command": "node",
+      "args": ["C:/Users/11853/Desktop/annual-apps-2026/scripts/mcp.mjs"]
+    }
+  }
+}
+```
+
+Cursor 等客户端同理，命令是 `node`，参数指向 `scripts/mcp.mjs`。也可以在项目目录直接 `npm run mcp` 用 MCP Inspector 调试。
+
+提供的工具：
+
+| 工具 | 作用 |
+| --- | --- |
+| `render_poster` | 输入 `brief`，可选 `format` / `scale` / `out`；返回图片内容和保存路径 |
+| `get_schema` | 完整 brief 规范：7 类内容、16 套风格、6 种画幅、67 张背景、限制与示例 |
+| `list_styles` | 精简版：每类内容的默认风格 + 推荐风格 + 16 套风格列表 |
+
+`render_poster` 不传 `out` 时写到 `ai-output/mcp-<时间戳>.png`；同一次会话里浏览器只启动一次，多次调用复用。
+
+首次调用才启动 Vite（默认 4181）和无头浏览器，所以刚挂载时不会拖慢客户端启动；进程退出时会自动关闭。端口可用 `AI_MCP_VITE_PORT` 改。
+
+> stdio 模式下 stdout 只走协议，日志全部写 stderr。调试时不要把 `console.log` 加进 `mcp.mjs`。
+
+---
+
+## 4. brief 怎么写
 
 最小可用 brief 只有 `kind` 和一组条目：
 
@@ -190,7 +226,7 @@ Invoke-WebRequest -Uri http://127.0.0.1:4310/api/render `
 
 ---
 
-## 4. 图片封面
+## 5. 图片封面
 
 `cover` / `icon` / `backgroundImage` 只接受 data URL：
 
@@ -212,7 +248,7 @@ Invoke-WebRequest -Uri http://127.0.0.1:4310/api/render `
 
 ---
 
-## 5. 给 AI Agent 的系统提示词
+## 6. 给 AI Agent 的系统提示词
 
 把下面这段交给你的 Agent，它就知道怎么“利用这个项目”：
 
@@ -235,7 +271,7 @@ Invoke-WebRequest -Uri http://127.0.0.1:4310/api/render `
 
 ---
 
-## 6. 示例文件
+## 7. 示例文件
 
 | 文件 | 内容 |
 | --- | --- |
@@ -251,7 +287,7 @@ npm run ai -- render --input examples/ai/ranking.json --out ai-output/ranking.pn
 
 ---
 
-## 7. 边界与排查
+## 8. 边界与排查
 
 - **只监听本机**：`127.0.0.1`，没有鉴权。不要加 `--host 0.0.0.0` 后暴露到公网。
 - **一次只渲染一张**：服务内部串行排队，避免多个请求同时改同一个页面状态。

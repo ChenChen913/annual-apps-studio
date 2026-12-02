@@ -1,6 +1,18 @@
 # 我的年度软件 · 海报编辑器
 
+[![Deploy](https://github.com/ChenChen913/annual-apps-studio/actions/workflows/deploy.yml/badge.svg)](https://github.com/ChenChen913/annual-apps-studio/actions/workflows/deploy.yml)
+[![CI](https://github.com/ChenChen913/annual-apps-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/ChenChen913/annual-apps-studio/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ChenChen913/annual-apps-studio?color=2f6b58)](https://github.com/ChenChen913/annual-apps-studio/releases)
+
 把这一年的软件、常看的创作者、一份年度榜单、一份待办清单，或一组电影 / 书 / 专辑做成一页可编辑海报。内置 **16 套风格 × 6 种画幅 × 67 张背景 × 115 个软件图标**，七种内容类型：年度软件、AI 创作者与信息源、年度榜单、清单 / 待办、年度片单、年度书单、年度音乐；所有内容都在浏览器里改，导出 PNG / JPG / WebP、Markdown / 纯文本，也能直接打印。
+
+**[→ 在线试用](https://chenchen913.github.io/annual-apps-studio/)** · [本地运行](#本地运行) · [AI 接口](#ai-接口) · [产品文档](#产品文档)
+
+![16 套风格，每套独立的视觉语言](docs/assets/styles.jpg)
+
+![改内容 → 选风格 → 换画幅 → 导出](docs/assets/demo.gif)
+
+> 截图与 GIF 来自真实构建（`npm run capture:gallery`），不是设计稿。
 
 > 素材来源与许可见 [ASSETS_LICENSE.md](./ASSETS_LICENSE.md)。代码与素材的许可**分开处理**。
 
@@ -19,7 +31,7 @@
 - **6 种画幅**：16:9（1600×900）、4:5（1600×2000）、3:4（1200×1600）、1:1（1600×1600）、9:16（1080×1920）、2:3（1200×1800）。切换画幅会按画布重新推导列数、图标尺寸、行距与起始位置，竖版不会再被压回横版参数。
 - **风格 × 画幅联动**：每套风格在每个画幅下有独立的默认布局；手动调过的参数在切换风格时按明确规则重置（见「行为约定」）。
 - **导出预设**：小红书、朋友圈、手机壁纸、高清横图、方图，一键切换画幅 / 倍率 / 格式。
-- **AI 接口**：`npm run ai:serve` 启动本机 HTTP 服务，外部 AI Agent 用一份简化 brief 就能生成书单 / 片单 / 音乐 / 软件 / 榜单 / 清单海报；也支持 `npm run ai -- render` 单次出图。接口说明见 [`docs/ai-interface.md`](./docs/ai-interface.md)。
+- **AI 接口**：`npm run mcp` 把出图能力挂成 MCP 工具（Claude Desktop / Cursor 可直接调用）；`npm run ai:serve` 启动本机 HTTP 服务，外部 AI Agent 用一份简化 brief 就能生成书单 / 片单 / 音乐 / 软件 / 榜单 / 清单海报；也支持 `npm run ai -- render` 单次出图。接口说明见 [`docs/ai-interface.md`](./docs/ai-interface.md)。
 - **文字与打印**：项目面板可下载 Markdown / 纯文本（空列省略、评分转 ★☆、清单保留 `- [x]`）；打印走 A4（10mm 出血），小票风格走 80mm 纸卷（76mm 内容宽），也可另存 PDF。
 
 ### 内容
@@ -51,7 +63,7 @@
 | --- | --- |
 | 框架 | React 19 + TypeScript 7 |
 | 构建 | Vite 8 |
-| 样式 | Tailwind CSS 4（`@tailwindcss/vite`）+ 少量手写 CSS |
+| 样式 | Tailwind CSS 4（只用于面板骨架的布局工具类）+ 手写 CSS（海报与 16 套模板） |
 | 状态 | Zustand 5（`persist` 中间件 + IndexedDB 存储） |
 | 存储 | `idb-keyval`（IndexedDB） |
 | 导出 | `modern-screenshot`（DOM → canvas → Blob） |
@@ -76,7 +88,6 @@ npm run dev          # http://localhost:5173
 npm run ai:serve                          # 本机 127.0.0.1:4310
 npm run ai -- render --input examples/ai/books.json --out ai-output/books.png --scale 2
 ```
-
 接口、brief 字段和 Agent 提示词见 [`docs/ai-interface.md`](./docs/ai-interface.md)。
 
 构建与本地预览生产版本：
@@ -94,12 +105,44 @@ npm run lint         # oxlint
 npm run test         # vitest run（数据校验 / store / 内容与风格分层 / v4 迁移 / Markdown / 模板渲染 / AI brief）
 npm run verify:layout # 真实浏览器里逐个切换模板 × 画幅，检查越界与报错
 npm run build        # tsc -b + vite build
+npm run capture:gallery # 重新生成 docs/assets 下的风格拼图、编辑器截图与 GIF
 ```
 
-> `verify:layout` 需要本机装有 Chrome 或 Edge（脚本直接用系统浏览器，不下载 Playwright 浏览器包），
-> 并需要先 `npm run build` 生成 `dist/`。
+> `verify:layout` 与 `capture:gallery` 需要本机装有 Chrome 或 Edge（脚本直接用系统浏览器，不下载 Playwright 浏览器包），
+> `verify:layout` 还需要先 `npm run build` 生成 `dist/`；GIF 另需 `ffmpeg`。
 >
 > Service Worker 只在生产构建注册，缓存名带构建哈希，发版后旧缓存自动清理；部署到线上需要 HTTPS。
+>
+> 子路径部署（GitHub Pages 项目站点）用 `VITE_BASE=/<repo>/ npm run build`，资源、manifest 与 Service Worker 会一起带上基址。仓库里的 `deploy.yml` 已经这么做了。
+
+---
+
+## AI 接口
+
+三种用法，共用同一条「brief → PosterDoc → 页面渲染 → DOM 截图」链路，AI 生成的图和界面里点导出完全一致。调用方只需要给内容，不用理解 30 多个排版字段。
+
+```bash
+npm run mcp                                # MCP server（stdio），挂到 Claude Desktop / Cursor
+npm run ai:serve                           # 本机 HTTP：127.0.0.1:4310
+npm run ai -- render --input examples/ai/books.json --out ai-output/books.png --scale 2
+```
+
+MCP 的 `claude_desktop_config.json`：
+
+```json
+{
+  "mcpServers": {
+    "annual-apps-studio": {
+      "command": "node",
+      "args": ["C:/Users/11853/Desktop/annual-apps-2026/scripts/mcp.mjs"]
+    }
+  }
+}
+```
+
+提供三个工具：`render_poster`（brief → 图片，写入 `ai-output/`）、`get_schema`（完整字段、风格、画幅、背景与示例）、`list_styles`（精简的风格与适配列表）。首次调用才启动 Vite 与无头浏览器，进程退出时自动关闭。
+
+字段、示例与排错见 [`docs/ai-interface.md`](./docs/ai-interface.md)。
 
 ---
 
@@ -133,6 +176,8 @@ src/
     project.ts          # sanitizeDoc / sanitizeProject（v3→v4）/ 项目文件读写
     markdown.ts         # Markdown / 纯文本导出
     aiBridge.ts         # AI brief → PosterDoc / 浏览器渲染桥
+    batchImport.ts      # 粘贴文本 → 分组条目（一行一个、三列作品、去重、限 200）
+    iconMatch.ts        # 名称 → 内置图标的匹配规则（面板与 AI 共用）
     print.ts            # A4 / 80mm 打印窗口
     export.ts           # DOM → PNG / JPG / WebP
     storage.ts          # IndexedDB 写入节流 + 保存状态
@@ -162,15 +207,25 @@ tests/
   render.test.tsx       # 17 模板 × 6 画幅 × 数据规模 + 榜单 / 清单 / 作品 × 6 画幅的渲染冒烟
   work.test.tsx         # 片单 / 书单 / 音乐渲染、封面焦点与缺图占位、字段迁移
   ai-bridge.test.ts     # AI brief 归一化、自动封面、内置图标匹配与 schema
+  batch-import.test.ts  # 粘贴导入的解析、分列、去重、上限与批量撤销
 public/
   backgrounds/          # 实拍与设计背景（WebP + 缩略图）
   icons/                # 内置图标（320px WebP）
   fonts/                # 霞鹜文楷 WOFF2
 scripts/
   ai.mjs                # AI 接口：HTTP 服务 / 单次渲染 / schema
+  mcp.mjs               # MCP server（stdio）：render_poster / get_schema / list_styles
+  lib/renderer.mjs      # Vite + 无头浏览器的渲染内核，ai.mjs 与 mcp.mjs 共用
+  verify-layout.mjs     # 真实浏览器里的排版校验（模板 × 画幅 × 内容）
+  capture-gallery.mjs   # 生成 README 用的截图与 GIF
+  sw.template.js        # Service Worker 模板，构建时注入缓存清单
 examples/ai/            # 书单、音乐、榜单的 brief 示例
+docs/
+  assets/               # README 截图（styles.jpg / editor.jpg / demo.gif）
+  dev/                  # 内部工作文档，不对外承诺
+  template-preview/     # 80 个风格的设计归档工作台，不参与构建
 release/
-  standalone/           # 三个独立单页，不参与构建
+  standalone/           # 三个独立单页，不参与构建，也不进 SW 缓存
 ```
 
 ---
@@ -182,7 +237,9 @@ release/
 | [docs/content-model.md](./docs/content-model.md) | **内容模型与产品路线图**：内容 / 版式 / 风格三层模型、7 类已上线内容、8 套版式、P0–P3 完成记录、Markdown 导出规范、P0–P4 路线与决策记录（Q1–Q5 已定案） |
 | [docs/index-template.md](./docs/index-template.md) | 名录（AI 创作者与信息源）内容的编辑说明 |
 | [docs/avatar-sourcing.md](./docs/avatar-sourcing.md) | 头像与站点图标的核对流程 |
-| [docs/ai-interface.md](./docs/ai-interface.md) | **AI 接口**：HTTP / CLI 用法、brief 字段、图片封面、给 Agent 的系统提示词 |
+| [docs/ai-interface.md](./docs/ai-interface.md) | **AI 接口**：HTTP / CLI / MCP 用法、brief 字段、图片封面、给 Agent 的系统提示词 |
+| [docs/template-preview/模板工作台-说明.md](./docs/template-preview/模板工作台-说明.md) | 80 个风格的设计归档与审阅工作台（双击 HTML 即可打开） |
+| [docs/dev/项目评估与优化建议.md](./docs/dev/项目评估与优化建议.md) | 内部评估记录，含已知问题与后续优先级 |
 
 ---
 

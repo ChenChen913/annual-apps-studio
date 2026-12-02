@@ -13,6 +13,7 @@
     "capture:gallery": "node scripts/capture-gallery.mjs",
     "ai": "node scripts/ai.mjs",
     "ai:serve": "node scripts/ai.mjs serve",
+    "mcp": "node scripts/mcp.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
