@@ -17,3 +17,6 @@ docs/** linguist-documentation
 docs/template-preview/** linguist-vendored linguist-detectable=false
 release/standalone/** linguist-vendored linguist-detectable=false
 release/standalone/*.html linguist-generated
+
+# 仓库里的 HTML 只有入口壳与归档产物，真实源码是 TS / CSS。
+*.html linguist-detectable=false
