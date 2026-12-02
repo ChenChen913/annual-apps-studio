@@ -8,6 +8,7 @@ import { usePosterStore } from '../../store/posterStore'
 import { useUiStore } from '../../store/uiStore'
 import { IconPicker, type IconPick } from '../IconPicker'
 import { SectionTitle } from '../ui'
+import { BatchImport } from './BatchImport'
 import { ContentTypes } from './ContentTypes'
 
 type PickerState =
@@ -157,6 +158,7 @@ export function ContentPanel() {
   return (
     <>
       <ContentTypes />
+      <BatchImport />
 
       <div className="panel-section">
         <SectionTitle icon={<Type size={13} />}>标题</SectionTitle>

@@ -7,7 +7,9 @@ import { getTemplate, resolveTemplateLayout } from '../data/templates'
 import { getCanvas, type RatioId } from '../data/ratios'
 import { isDarkColor } from '../lib/color'
 import { uid } from '../lib/id'
+import { matchLibraryIcon } from '../lib/iconMatch'
 import { sanitizeDoc } from '../lib/project'
+import type { BatchGroup } from '../lib/batchImport'
 import { idbStorage } from '../lib/storage'
 import type { AppItem, Category, ContentKind, ExportFormat, PosterDoc, TemplateId } from '../types'
 
@@ -31,6 +33,8 @@ type PosterStore = {
   removeCategory: (id: string) => void
   moveCategory: (id: string, direction: -1 | 1) => void
   addApp: (categoryId: string, app: { name: string } & AppIconPatch) => void
+  /** 批量粘贴导入：同名分组复用已有分类，一次进撤销栈 */
+  batchAddApps: (groups: BatchGroup[]) => void
   renameApp: (categoryId: string, appId: string, name: string) => void
   removeApp: (categoryId: string, appId: string) => void
   setAppIcon: (categoryId: string, appId: string, icon: AppIconPatch) => void
@@ -187,6 +191,37 @@ export const usePosterStore = create<PosterStore>()(
             'add-app',
           ),
         ),
+
+      batchAddApps: (groups) =>
+        set((state) => {
+          const categories = state.doc.categories.map((category) => ({
+            ...category,
+            apps: [...category.apps],
+          }))
+          for (const group of groups) {
+            const name = group.name.trim() || '新分类'
+            let target = categories.find((category) => category.name.trim() === name)
+            if (!target) {
+              target = { id: uid('cat'), name, apps: [] }
+              categories.push(target)
+            }
+            for (const entry of group.entries) {
+              target.apps.push({
+                id: uid('app'),
+                name: entry.name,
+                libraryId: matchLibraryIcon(entry.name),
+                iconSrc: null,
+                note: entry.note,
+                rating: 0,
+                tags: [],
+                subtitle: entry.subtitle ?? '',
+                focusX: 50,
+                focusY: 50,
+              })
+            }
+          }
+          return withHistory(state, { ...state.doc, categories }, 'batch-add')
+        }),
 
       renameApp: (categoryId, appId, name) =>
         set((state) =>

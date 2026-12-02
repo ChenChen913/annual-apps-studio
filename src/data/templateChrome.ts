@@ -1,4 +1,4 @@
-import type { TemplateId } from '../types'
+import type { ContentKind, TemplateId } from '../types'
 import type { RatioId } from './ratios'
 
 /**
@@ -39,7 +39,17 @@ export type TemplateChrome = {
   columnsLocked: boolean
   /** 该模板效果最好的画幅，只在面板上作为提示展示 */
   recommendedRatio?: RatioId
+  /**
+   * 这套模板「设计目标」的内容类型。
+   *
+   * 不在列表里的组合仍然可以渲染（内容不会丢），但版式会降级：
+   * 书单的 2:3 封面会被压成方形图标、清单的勾选框不显示。
+   * 风格面板据此标「适配」与提示，避免用户把降级当成 bug。
+   */
+  kinds: ContentKind[]
 }
+
+const APPS = ['apps', 'creators'] as const
 
 export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
   elegant: {
@@ -50,6 +60,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     paper: false,
     supportsMeta: false,
     columnsLocked: false,
+    kinds: [...APPS],
   },
   index: {
     layout: 'absolute',
@@ -60,6 +71,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     supportsMeta: true,
     columnsLocked: false,
     recommendedRatio: '4:5',
+    kinds: ['creators'],
   },
   pixel: {
     layout: 'flow',
@@ -69,6 +81,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     paper: false,
     supportsMeta: false,
     columnsLocked: false,
+    kinds: [...APPS],
   },
   cute: {
     layout: 'flow',
@@ -78,6 +91,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     paper: true,
     supportsMeta: false,
     columnsLocked: false,
+    kinds: [...APPS],
   },
   magazine: {
     layout: 'flow',
@@ -87,6 +101,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     paper: true,
     supportsMeta: true,
     columnsLocked: false,
+    kinds: [...APPS],
   },
   minimal: {
     layout: 'flow',
@@ -96,6 +111,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     paper: true,
     supportsMeta: true,
     columnsLocked: false,
+    kinds: [...APPS],
   },
   cyber: {
     layout: 'flow',
@@ -105,6 +121,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     paper: false,
     supportsMeta: false,
     columnsLocked: false,
+    kinds: [...APPS],
   },
   journal: {
     layout: 'flow',
@@ -114,6 +131,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     paper: true,
     supportsMeta: true,
     columnsLocked: false,
+    kinds: [...APPS],
   },
   brutalist: {
     layout: 'flow',
@@ -123,6 +141,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     paper: true,
     supportsMeta: false,
     columnsLocked: false,
+    kinds: [...APPS],
   },
   terminal: {
     layout: 'flow',
@@ -132,6 +151,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     paper: true,
     supportsMeta: true,
     columnsLocked: true,
+    kinds: [...APPS],
   },
   y2k: {
     layout: 'flow',
@@ -141,6 +161,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     paper: false,
     supportsMeta: false,
     columnsLocked: false,
+    kinds: [...APPS],
   },
   film: {
     layout: 'flow',
@@ -150,6 +171,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     paper: false,
     supportsMeta: true,
     columnsLocked: false,
+    kinds: [...APPS],
   },
   newspaper: {
     layout: 'flow',
@@ -159,6 +181,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     paper: true,
     supportsMeta: true,
     columnsLocked: false,
+    kinds: [...APPS],
   },
   receipt: {
     layout: 'flow',
@@ -169,6 +192,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     supportsMeta: true,
     columnsLocked: true,
     recommendedRatio: '9:16',
+    kinds: ['list'],
   },
   todo: {
     layout: 'flow',
@@ -179,6 +203,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     supportsMeta: true,
     columnsLocked: true,
     recommendedRatio: '4:5',
+    kinds: ['list'],
   },
   coverWall: {
     layout: 'flow',
@@ -189,6 +214,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     supportsMeta: true,
     columnsLocked: true,
     recommendedRatio: '4:5',
+    kinds: ['films', 'music'],
   },
   shelf: {
     layout: 'flow',
@@ -199,9 +225,15 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     supportsMeta: true,
     columnsLocked: true,
     recommendedRatio: '16:9',
+    kinds: ['books'],
   },
 }
 
 export function templateChrome(id: TemplateId): TemplateChrome {
   return TEMPLATE_CHROME[id] ?? TEMPLATE_CHROME.elegant
+}
+
+/** 某套模板是否完整支持这类内容（遍历风格面板、AI brief 提示共用）。 */
+export function templateSupports(id: TemplateId, kind: ContentKind): boolean {
+  return templateChrome(id).kinds.includes(kind)
 }

@@ -1,6 +1,5 @@
 import { BACKGROUNDS, BACKGROUND_MAP } from '../data/backgrounds'
 import { CONTENT_KINDS, CONTENT_KIND_LIST, type ContentKindSpec } from '../data/contentKinds'
-import { ICON_LIBRARY } from '../data/icons'
 import { RATIOS, getCanvas, type RatioId } from '../data/ratios'
 import { TEMPLATES, getTemplate, resolveTemplateLayout } from '../data/templates'
 import type {
@@ -15,6 +14,7 @@ import type {
 import { renderPosterDataUrl } from './export'
 import { isDarkColor } from './color'
 import { uid } from './id'
+import { matchLibraryIcon } from './iconMatch'
 import { sanitizeDoc } from './project'
 import { usePosterStore } from '../store/posterStore'
 
@@ -128,31 +128,6 @@ const SUGGESTED_TEMPLATES: Record<ContentKind, TemplateId[]> = {
 
 const RATIO_IDS = new Set<string>(RATIOS.map((ratio) => ratio.id))
 const TEMPLATE_IDS = new Set<string>(TEMPLATES.map((template) => template.id))
-
-function normalizeIconName(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g, '')
-}
-
-const ICON_BY_NAME = new Map<string, string>()
-for (const icon of ICON_LIBRARY) {
-  const names = [icon.id, icon.label, ...icon.keywords.split(/\s+/)]
-  for (const name of names) {
-    const normalized = normalizeIconName(name)
-    if (normalized && !ICON_BY_NAME.has(normalized)) ICON_BY_NAME.set(normalized, icon.id)
-  }
-}
-
-function matchLibraryIcon(name: string): string | null {
-  const normalized = normalizeIconName(name)
-  if (!normalized) return null
-  if (ICON_BY_NAME.has(normalized)) return ICON_BY_NAME.get(normalized) ?? null
-  // 「Notion AI」这类带 AI 后缀的写法，去掉后缀再匹配一次。
-  if (normalized.endsWith('ai')) {
-    const withoutSuffix = normalized.slice(0, -2)
-    if (ICON_BY_NAME.has(withoutSuffix)) return ICON_BY_NAME.get(withoutSuffix) ?? null
-  }
-  return null
-}
 
 function dataImage(value: unknown): string | null {
   return typeof value === 'string' && value.startsWith('data:image/') ? value : null

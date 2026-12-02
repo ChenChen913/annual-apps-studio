@@ -48,3 +48,17 @@
   background: var(--card);
   color: var(--warn);
 }
+
+/* 「适配」标记：当前内容类型能完整用到这套版式，只是提示，不锁死选择 */
+.template-fit {
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  vertical-align: 1px;
+}

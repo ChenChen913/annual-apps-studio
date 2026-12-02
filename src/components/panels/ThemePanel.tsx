@@ -6,6 +6,7 @@ import { computeFit, sliderBounds } from '../../lib/layout'
 import { usePosterStore } from '../../store/posterStore'
 import { usePrefsStore } from '../../store/prefsStore'
 import { useUiStore } from '../../store/uiStore'
+import type { ContentKind } from '../../types'
 import { RangeField, SectionTitle } from '../ui'
 
 const COLOR_PRESETS = [
@@ -14,6 +15,15 @@ const COLOR_PRESETS = [
   { name: '墨黑', value: '#232a25' },
   { name: '薄荷', value: '#c9fff3' },
 ]
+
+/** 用非专用风格渲染时，具体会丢什么——写清楚，用户才不会当成 bug。 */
+const DEGRADE_HINT: Partial<Record<ContentKind, string>> = {
+  creators: '头像按图标网格重排，网址不再单列',
+  list: '条目排成图标网格，勾选框与完成进度不再显示',
+  films: '2:3 封面裁成方形图标',
+  books: '书脊摊平成方形图标',
+  music: '专辑封面裁成方形图标',
+}
 
 export function ThemePanel() {
   const doc = usePosterStore((state) => state.doc)
@@ -24,14 +34,26 @@ export function ThemePanel() {
   const favorites = usePrefsStore((state) => state.favoriteTemplates)
   const toggleFavorite = usePrefsStore((state) => state.toggleFavorite)
   const [onlyFavorites, setOnlyFavorites] = useState(false)
+  const [onlyFit, setOnlyFit] = useState(false)
   const current = getTemplate(doc.templateId)
   const isCreators = doc.templateId === 'index'
   const isTier = doc.kind === 'tier'
   const isWorkLayout = doc.templateId === 'coverWall' || doc.templateId === 'shelf'
   const kindSpec = CONTENT_KINDS[doc.kind]
-  const visibleTemplates = onlyFavorites
-    ? THEMES.filter((template) => favorites.includes(template.id))
-    : THEMES
+  const supports = (template: (typeof THEMES)[number]) => template.chrome.kinds.includes(doc.kind)
+  const fitTemplates = THEMES.filter(supports)
+  const showFit = doc.kind !== 'apps' && !isTier
+  const visibleTemplates = THEMES.filter(
+    (template) =>
+      (!onlyFavorites || favorites.includes(template.id)) && (!onlyFit || supports(template)),
+  )
+  const degradeHint = DEGRADE_HINT[doc.kind]
+  const degraded =
+    showFit &&
+    doc.kind !== 'creators' &&
+    Boolean(degradeHint) &&
+    fitTemplates.length > 0 &&
+    fitTemplates.length < THEMES.length
 
   const fit = computeFit(doc)
   const bounds = sliderBounds(doc.ratio)
@@ -44,22 +66,41 @@ export function ThemePanel() {
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="panel-note">
             共 {THEMES.length} 套 · 收藏 {favorites.length} 套
+            {showFit && ` · 适配 ${fitTemplates.length} 套`}
           </span>
-          <button
-            className={`chip ${onlyFavorites ? 'active' : ''}`}
-            type="button"
-            onClick={() => setOnlyFavorites((value) => !value)}
-          >
-            <Star size={11} fill={onlyFavorites ? 'currentColor' : 'none'} />
-            只看收藏
-          </button>
+          <div className="flex flex-wrap gap-1.5">
+            {showFit && fitTemplates.length < THEMES.length && (
+              <button
+                className={`chip ${onlyFit ? 'active' : ''}`}
+                type="button"
+                onClick={() => setOnlyFit((value) => !value)}
+              >
+                只看适配
+              </button>
+            )}
+            <button
+              className={`chip ${onlyFavorites ? 'active' : ''}`}
+              type="button"
+              onClick={() => setOnlyFavorites((value) => !value)}
+            >
+              <Star size={11} fill={onlyFavorites ? 'currentColor' : 'none'} />
+              只看收藏
+            </button>
+          </div>
         </div>
         {isTier && (
           <p className="style-lock-note">
             当前内容是「年度榜单」，使用分档专用版式。风格暂不生效，等榜单接入主题令牌后开放。
           </p>
         )}
-        {!isTier && isCreators && (
+        {degraded && !isTier && (
+          <p className="style-lock-note">
+            当前内容是「{kindSpec.name}」，只有
+            {fitTemplates.map((template) => `「${template.name}」`).join(' / ')}
+            保留完整版式；其他风格下，{degradeHint}。
+          </p>
+        )}
+        {isCreators && !isTier && (
           <p className="style-lock-note">
             当前内容是「AI 创作者与信息源」，使用名录专用排版。选任一风格会把内容按图标网格重排。
           </p>
@@ -96,6 +137,9 @@ export function ThemePanel() {
                     <b>
                       {template.name}
                       <em>{template.english}</em>
+                      {showFit && supports(template) && (
+                        <span className="template-fit">适配</span>
+                      )}
                     </b>
                     <small>{template.description}</small>
                   </span>
@@ -113,8 +157,12 @@ export function ThemePanel() {
             )
           })}
         </div>
-        {onlyFavorites && !visibleTemplates.length && (
-          <p className="panel-note mt-2">还没有收藏的风格，点击卡片右上角的星标即可收藏。</p>
+        {!visibleTemplates.length && (
+          <p className="panel-note mt-2">
+            {onlyFavorites
+              ? '还没有收藏的风格，点击卡片右上角的星标即可收藏。'
+              : '当前筛选下没有风格，试试关掉「只看适配」。'}
+          </p>
         )}
 
         <div className="recommend-row">
