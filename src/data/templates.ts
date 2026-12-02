@@ -2,6 +2,7 @@ import type { RatioId } from './ratios'
 import { getCanvas, RATIO_COLUMNS, RATIO_FRAME } from './ratios'
 import { TEMPLATE_CHROME, type TemplateChrome } from './templateChrome'
 import { createDefaultFooter, currentYear } from './defaultProject'
+import { defaultFontPairing } from './fonts'
 import { computeFit, countRows } from '../lib/layout'
 import type { Category, PosterDoc, TemplateId } from '../types'
 
@@ -552,6 +553,7 @@ function createLayoutDoc(layout: TemplateDefaults, ratio: RatioId, templateId: T
     year: currentYear(),
     footer: createDefaultFooter(),
     templateId,
+    fontPairing: defaultFontPairing(templateId),
     ratio,
     exportFormat: 'png',
     bg: 'forest',

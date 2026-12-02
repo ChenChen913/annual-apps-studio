@@ -62,3 +62,64 @@
   letter-spacing: 0.02em;
   vertical-align: 1px;
 }
+
+/* 字体搭配：只换标题 / 分类，正文保持模板自己的等宽或手写设定 */
+.font-pairing-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.font-pairing-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  text-align: left;
+  transition: 0.15s ease;
+}
+
+.font-pairing-card:hover {
+  border-color: var(--accent);
+}
+
+.font-pairing-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.font-pairing-card > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.font-pairing-sample {
+  flex: none;
+  width: 40px;
+  font-size: 22px;
+  line-height: 1;
+  text-align: center;
+}
+
+.font-pairing-meta {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.font-pairing-meta b {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.font-pairing-meta small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+

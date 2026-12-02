@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { BACKGROUND_MAP } from '../data/backgrounds'
 import { createDefaultDoc } from '../data/defaultProject'
+import { defaultFontPairing, fontPairingScope, sanitizeFontPairing } from '../data/fonts'
 import { CONTENT_KINDS } from '../data/contentKinds'
 import { getTemplate, resolveTemplateLayout } from '../data/templates'
 import { getCanvas, type RatioId } from '../data/ratios'
@@ -11,7 +12,15 @@ import { matchLibraryIcon } from '../lib/iconMatch'
 import { sanitizeDoc } from '../lib/project'
 import type { BatchGroup } from '../lib/batchImport'
 import { idbStorage } from '../lib/storage'
-import type { AppItem, Category, ContentKind, ExportFormat, PosterDoc, TemplateId } from '../types'
+import type {
+  AppItem,
+  Category,
+  ContentKind,
+  ExportFormat,
+  FontPairingId,
+  PosterDoc,
+  TemplateId,
+} from '../types'
 
 const HISTORY_LIMIT = 50
 const MERGE_WINDOW = 700
@@ -48,6 +57,8 @@ type PosterStore = {
   moveAppTo: (categoryId: string, appId: string, targetCategoryId: string, targetIndex: number) => void
   moveAppToCategory: (categoryId: string, appId: string, targetCategoryId: string) => void
   applyTemplate: (id: TemplateId) => void
+  /** 只换标题 / 分类字体，正文保持模板自己的排版 */
+  setFontPairing: (id: FontPairingId) => void
   /** 按内容类型载入示例（软件 / 名录 / 榜单） */
   loadKindSample: (kind: ContentKind) => void
   /** 按内容类型载入空白文档，保留该类型的基本骨架 */
@@ -350,7 +361,23 @@ export const usePosterStore = create<PosterStore>()(
       applyTemplate: (id) =>
         set((state) => {
           const layout = resolveTemplateLayout(id, state.doc.ratio, state.doc.categories)
-          return withHistory(state, { ...state.doc, templateId: id, ...layout }, 'template')
+          return withHistory(
+            state,
+            {
+              ...state.doc,
+              templateId: id,
+              ...layout,
+              fontPairing: state.doc.kind === 'tier' ? defaultFontPairing('tier') : defaultFontPairing(id),
+            },
+            'template',
+          )
+        }),
+
+      setFontPairing: (id) =>
+        set((state) => {
+          const fontPairing = sanitizeFontPairing(id, fontPairingScope(state.doc))
+          if (state.doc.fontPairing === fontPairing) return {}
+          return withHistory(state, { ...state.doc, fontPairing }, 'font-pairing')
         }),
 
       loadKindSample: (kind) =>

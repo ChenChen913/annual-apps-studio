@@ -2,6 +2,7 @@ import { BACKGROUND_MAP } from '../data/backgrounds'
 import { getCanvas, getLayoutBounds } from '../data/ratios'
 import { getTemplate, TEMPLATES } from '../data/templates'
 import { createDefaultDoc } from '../data/defaultProject'
+import { sanitizeFontPairing } from '../data/fonts'
 import { uid } from './id'
 import type {
   AppItem,
@@ -153,6 +154,7 @@ export function sanitizeDoc(input: unknown): PosterDoc {
         : baseTemplateId
   const template = getTemplate(templateId)
   const fallback = template.defaults
+  const fontPairing = sanitizeFontPairing(raw.fontPairing, kind === 'tier' ? 'tier' : templateId)
 
   const color = hexColor(raw.color, fallback.color)
   const ratio = getCanvas(typeof raw.ratio === 'string' ? (raw.ratio as never) : '16:9').id
@@ -171,6 +173,7 @@ export function sanitizeDoc(input: unknown): PosterDoc {
     year: sanitizeYear(raw.year, defaults.year),
     footer: sanitizeFooter(raw.footer, defaults.footer),
     templateId,
+    fontPairing,
     ratio,
     exportFormat,
     bg,

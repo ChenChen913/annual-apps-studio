@@ -78,6 +78,7 @@ function createTierBase(): PosterDoc {
     kind: 'tier',
     title: `${base.year} 年我的 AI 工具榜单`,
     templateId: 'minimal',
+    fontPairing: 'tier-bold',
     ratio: '4:5',
     bg: 'forest',
     dim: 30,

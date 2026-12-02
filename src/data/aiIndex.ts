@@ -161,6 +161,7 @@ export function createAiIndexDoc(): PosterDoc {
     kind: 'creators',
     title: `${base.year} 年我推荐的 AI 创作者与信息源`,
     templateId: 'index',
+    fontPairing: 'index-song',
     ratio: '4:5',
     exportFormat: 'png',
     bg: 'photo-forestfog-tall',

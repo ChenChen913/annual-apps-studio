@@ -1,5 +1,6 @@
 import type { AppItem, Category, ContentKind, PosterDoc, TemplateId } from '../types'
 import { createDefaultDoc } from './defaultProject'
+import { defaultFontPairing } from './fonts'
 import { uid } from '../lib/id'
 
 /**
@@ -94,6 +95,7 @@ function workDoc(
     kind,
     title,
     templateId,
+    fontPairing: defaultFontPairing(templateId),
     ratio,
     bg,
     color,

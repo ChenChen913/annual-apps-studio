@@ -28,7 +28,7 @@ const PRECACHE = [
   '/fonts/lxgw-regular.woff2',
   '/fonts/lxgw-medium.woff2',
   // 默认「雅致」与最常用的「名录」用到的字体；其余字体仍按需缓存，
-  // 避免把 22.5 MB 全部塞进 PWA 安装包。
+  // 避免把 39 MB 全部塞进 PWA 安装包。
   '/fonts/huiwen-400.woff2',
   '/fonts/chillround-400.woff2',
   '/fonts/inter-400.woff2',

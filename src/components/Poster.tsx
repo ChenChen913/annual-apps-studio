@@ -1,5 +1,6 @@
-import { forwardRef } from 'react'
+import { forwardRef, type CSSProperties } from 'react'
 import { getIconSrc } from '../data/icons'
+import { FONT_STACKS, fontPairingScope, getFontPairing } from '../data/fonts'
 import { getCanvas, ratioClass } from '../data/ratios'
 import { computeFit } from '../lib/layout'
 import type { CategoryView, PosterDoc } from '../types'
@@ -54,14 +55,22 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
   const totalApps = doc.categories.reduce((total, category) => total + category.apps.length, 0)
   // 榜单是一类内容，有自己的版式；其余内容仍按风格模板渲染
   const isTier = doc.kind === 'tier'
+  const pairing = getFontPairing(doc.fontPairing, fontPairingScope(doc))
+  const posterStyle = {
+    width: canvas.width,
+    height: canvas.height,
+    '--poster-title-font': FONT_STACKS[pairing.title],
+    '--poster-cat-font': FONT_STACKS[pairing.category],
+  } as CSSProperties
 
   return (
     <div
       ref={ref}
       className={`poster ${isTier ? 'tpl-tier' : `tpl-${doc.templateId}`} shape-${doc.iconShape} ${ratioClass(doc.ratio)} ${props.fit.dense ? 'is-dense' : ''} ${doc.categories.length >= 6 ? 'is-many-cats' : ''} ${totalApps > 30 ? 'is-cat-dense' : ''} ${totalApps > 0 && totalApps <= 6 ? 'is-sparse' : ''}`}
-      style={{ width: canvas.width, height: canvas.height }}
+      style={posterStyle}
       data-template={isTier ? 'tier' : doc.templateId}
       data-ratio={doc.ratio}
+      data-font-pairing={pairing.id}
     >
       <PosterBackground doc={doc} />
       <div

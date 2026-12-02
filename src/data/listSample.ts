@@ -62,6 +62,7 @@ function createListBase(): PosterDoc {
     kind: 'list',
     title: `${base.year} 想换的设备与想做的事`,
     templateId: 'todo',
+    fontPairing: 'todo-note',
     ratio: '4:5',
     bg: 'paper',
     dim: 0,

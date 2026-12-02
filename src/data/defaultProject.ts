@@ -83,6 +83,7 @@ export function createDefaultDoc(): PosterDoc {
     year,
     footer: createDefaultFooter(),
     templateId: 'elegant',
+    fontPairing: 'huiwen-editorial',
     ratio: '16:9',
     exportFormat: 'png',
     bg: 'forest',

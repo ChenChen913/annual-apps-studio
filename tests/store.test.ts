@@ -174,6 +174,29 @@ describe('模板与画幅', () => {
     expect(store().doc.categories.flatMap((category) => category.apps)).toHaveLength(apps)
   })
 
+  it('切换模板会回到该模板的默认字体搭配', () => {
+    store().setFontPairing('gumo-print')
+    expect(store().doc.fontPairing).toBe('gumo-print')
+    store().applyTemplate('newspaper')
+    expect(store().doc.fontPairing).toBe('newspaper-print')
+  })
+
+  it('换字体搭配只改字体字段，撤销可回退', () => {
+    store().applyTemplate('magazine')
+    store().setFontPairing('huiwen-editorial')
+    expect(store().doc.fontPairing).toBe('huiwen-editorial')
+    const title = store().doc.title
+    store().undo()
+    expect(store().doc.fontPairing).toBe('magazine-serif')
+    expect(store().doc.title).toBe(title)
+  })
+
+  it('不属于当前模板的字体搭配会被忽略', () => {
+    const before = store().doc.fontPairing
+    store().setFontPairing('pixel-arcade')
+    expect(store().doc.fontPairing).toBe(before)
+  })
+
   it('纸面模板换深色背景时不会把文字翻成白色', () => {
     store().applyTemplate('magazine')
     const before = store().doc.color

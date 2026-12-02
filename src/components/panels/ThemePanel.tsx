@@ -1,7 +1,14 @@
-import { Check, LayoutGrid, Palette, RotateCcw, Star } from 'lucide-react'
+import { Check, LayoutGrid, Palette, RotateCcw, Star, Type } from 'lucide-react'
 import { useState } from 'react'
 import { THEMES, getTemplate } from '../../data/templates'
 import { CONTENT_KINDS } from '../../data/contentKinds'
+import {
+  FONT_PAIRINGS,
+  FONT_STACKS,
+  TEMPLATE_FONT_PAIRINGS,
+  fontPairingScope,
+  sanitizeFontPairing,
+} from '../../data/fonts'
 import { computeFit, sliderBounds } from '../../lib/layout'
 import { usePosterStore } from '../../store/posterStore'
 import { usePrefsStore } from '../../store/prefsStore'
@@ -29,6 +36,7 @@ export function ThemePanel() {
   const doc = usePosterStore((state) => state.doc)
   const setField = usePosterStore((state) => state.setField)
   const applyTemplate = usePosterStore((state) => state.applyTemplate)
+  const setFontPairing = usePosterStore((state) => state.setFontPairing)
   const setBackground = usePosterStore((state) => state.setBackground)
   const showToast = useUiStore((state) => state.showToast)
   const favorites = usePrefsStore((state) => state.favoriteTemplates)
@@ -38,6 +46,9 @@ export function ThemePanel() {
   const current = getTemplate(doc.templateId)
   const isCreators = doc.templateId === 'index'
   const isTier = doc.kind === 'tier'
+  const pairingScope = fontPairingScope(doc)
+  const pairingOptions = TEMPLATE_FONT_PAIRINGS[pairingScope].options
+  const activePairing = sanitizeFontPairing(doc.fontPairing, pairingScope)
   const isWorkLayout = doc.templateId === 'coverWall' || doc.templateId === 'shelf'
   const kindSpec = CONTENT_KINDS[doc.kind]
   const supports = (template: (typeof THEMES)[number]) => template.chrome.kinds.includes(doc.kind)
@@ -181,6 +192,38 @@ export function ThemePanel() {
             <span className="recommend-hint">推荐画幅 {chrome.recommendedRatio}</span>
           )}
           <span className="recommend-hint">切换模板不会改变已选背景</span>
+        </div>
+      </div>
+
+      <div className="panel-section">
+        <SectionTitle icon={<Type size={13} />}>字体搭配</SectionTitle>
+        <p className="panel-note">只换标题与分类的字体，正文保持模板默认。</p>
+        <div className="font-pairing-list">
+          {pairingOptions.map((id) => {
+            const pairing = FONT_PAIRINGS[id]
+            const active = activePairing === id
+            return (
+              <button
+                key={id}
+                className={`font-pairing-card ${active ? 'active' : ''}`}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFontPairing(id)}
+              >
+                <span
+                  className="font-pairing-sample"
+                  style={{ fontFamily: FONT_STACKS[pairing.title] }}
+                >
+                  Aa
+                </span>
+                <span className="font-pairing-meta">
+                  <b>{pairing.name}</b>
+                  <small>{pairing.note}</small>
+                </span>
+                {active && <Check size={14} />}
+              </button>
+            )
+          })}
         </div>
       </div>
 

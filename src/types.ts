@@ -27,6 +27,28 @@ export type ExportFormat = 'png' | 'jpg' | 'webp'
  */
 export type ContentKind = 'apps' | 'creators' | 'tier' | 'list' | 'films' | 'books' | 'music'
 
+/** 标题 / 分类的字体搭配预设，具体栈定义在 data/fonts.ts。 */
+export type FontPairingId =
+  | 'huiwen-editorial'
+  | 'zhuque-editorial'
+  | 'index-song'
+  | 'gumo-print'
+  | 'newspaper-print'
+  | 'coverwall-print'
+  | 'shelf-print'
+  | 'modern-sans'
+  | 'soft-round'
+  | 'brush-note'
+  | 'todo-note'
+  | 'mono-terminal'
+  | 'pixel-arcade'
+  | 'cyber-display'
+  | 'brutal-display'
+  | 'y2k-display'
+  | 'film-poster'
+  | 'magazine-serif'
+  | 'tier-bold'
+
 export type AppItem = {
   id: string
   name: string
@@ -78,6 +100,8 @@ export type PosterDoc = {
   year: number
   footer: PosterFooter
   templateId: TemplateId
+  /** 标题 / 分类字体搭配；旧文档在 sanitizeDoc 里补当前模板默认值 */
+  fontPairing: FontPairingId
   ratio: RatioId
   exportFormat: ExportFormat
   bg: string

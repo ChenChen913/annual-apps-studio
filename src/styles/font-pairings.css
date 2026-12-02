@@ -1,0 +1,60 @@
+/**
+ * 字体搭配层：只覆盖「标题 / 分类」两个角色。
+ *
+ * 具体字族由 Poster.tsx 写在 .poster 的内联 CSS 变量里：
+ *   --poster-title-font / --poster-cat-font
+ * 这里不重复模板名，所有模板共用同一组选择器，新增模板时只需把标题/分类
+ * 类名补进下面的 :is() 列表。
+ */
+
+.poster {
+  --poster-title-font: var(--font-huiwen);
+  --poster-cat-font: var(--font-huiwen);
+}
+
+.poster :is(
+  .poster-title,
+  .idx-title,
+  .idx2-title,
+  .px-title,
+  .cute-title,
+  .mag-title,
+  .min-title,
+  .cy-title,
+  .jr-title,
+  .br-title,
+  .tm-title,
+  .y2k-title,
+  .film-title,
+  .np-title,
+  .receipt-title,
+  .todo-title,
+  .cw-title,
+  .shelf-head h1,
+  .tier-title
+) {
+  font-family: var(--poster-title-font) !important;
+}
+
+.poster :is(
+  .poster-category,
+  .idx-cat-name,
+  .idx2-cat-name,
+  .px-catbar b,
+  .cute-cat-name,
+  .mag-cat-head h2,
+  .min-label,
+  .cy-cat-head b,
+  .jr-cat-head h2,
+  .br-cat-head h2,
+  .tm-cat-head,
+  .y2k-cat-head,
+  .film-cat-head h2,
+  .np-cat-head,
+  .receipt-group-name,
+  .todo-group-name,
+  .shelf-label b,
+  .tier-label b
+) {
+  font-family: var(--poster-cat-font) !important;
+}
