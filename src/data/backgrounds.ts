@@ -1,3 +1,5 @@
+import { asset } from '../lib/asset'
+
 export type BackgroundFamily = '自然' | '抽象' | '科技' | '极简' | '人物' | '经典'
 
 export type PosterBackground = {
@@ -42,8 +44,8 @@ function photo(
     name,
     family,
     kind: 'image',
-    src: `/backgrounds/${id}.webp`,
-    thumb: `/backgrounds/${id}-thumb.webp`,
+    src: asset(`/backgrounds/${id}.webp`),
+    thumb: asset(`/backgrounds/${id}-thumb.webp`),
     base,
     light,
     tag,
@@ -720,8 +722,8 @@ export const BACKGROUNDS: PosterBackground[] = [
     name: '林间夜灯',
     family: '经典',
     kind: 'image',
-    src: '/backgrounds/bg_forest.webp',
-    thumb: '/backgrounds/bg_forest-thumb.webp',
+    src: asset('/backgrounds/bg_forest.webp'),
+    thumb: asset('/backgrounds/bg_forest-thumb.webp'),
     tag: '项目原有 · 夜灯',
     base: '#0b1512',
     light: false,
@@ -738,8 +740,8 @@ export const BACKGROUNDS: PosterBackground[] = [
     name: '海湾暮色',
     family: '经典',
     kind: 'image',
-    src: '/backgrounds/bg_bay.webp',
-    thumb: '/backgrounds/bg_bay-thumb.webp',
+    src: asset('/backgrounds/bg_bay.webp'),
+    thumb: asset('/backgrounds/bg_bay-thumb.webp'),
     tag: '项目原有 · 海湾',
     base: '#1a2226',
     light: false,
@@ -756,8 +758,8 @@ export const BACKGROUNDS: PosterBackground[] = [
     name: '城市夜眺',
     family: '经典',
     kind: 'image',
-    src: '/backgrounds/bg_night.webp',
-    thumb: '/backgrounds/bg_night-thumb.webp',
+    src: asset('/backgrounds/bg_night.webp'),
+    thumb: asset('/backgrounds/bg_night-thumb.webp'),
     tag: '项目原有 · 城市夜景',
     base: '#0b1014',
     light: false,

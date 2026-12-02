@@ -28,3 +28,9 @@ jobs:
 
       - name: 类型检查与构建
         run: npm run build
+
+      # ubuntu-latest 自带 Google Chrome，脚本直接用系统浏览器，不下载 Playwright 浏览器包
+      - name: 排版校验（真实浏览器）
+        run: npm run verify:layout
+        env:
+          CHROME_PATH: /usr/bin/google-chrome

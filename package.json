@@ -1,7 +1,7 @@
 {
   "name": "annual-apps-studio",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "test": "vitest run",
     "check": "npm run lint && npm run test && npm run build",
     "verify:layout": "node scripts/verify-layout.mjs",
+    "capture:gallery": "node scripts/capture-gallery.mjs",
     "ai": "node scripts/ai.mjs",
     "ai:serve": "node scripts/ai.mjs serve",
     "preview": "vite preview"

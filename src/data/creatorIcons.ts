@@ -5,7 +5,9 @@
  * 数据里用 `libraryId: "creator:<key>"` 引用，避免把几十张人物头像塞进软件图标库。
  * 来源与核对信息见 public/creators_sources.json 与 ASSETS_LICENSE.md。
  */
-export const CREATOR_ICON_MAP: Record<string, string> = {
+import { asset } from '../lib/asset'
+
+const CREATOR_ICON_SEED: Record<string, string> = {
   qiuzhi2046: '/creators/qiuzhi2046.webp',
   xuan_jiang: '/creators/xuan_jiang.webp',
   xuanli199: '/creators/xuanli199.webp',
@@ -73,3 +75,8 @@ export const CREATOR_ICON_MAP: Record<string, string> = {
   site_x: '/creators/site_x.webp',
   site_youtube: '/creators/site_youtube.webp',
 }
+
+/** 头像路径补部署基址；数据里保留站内绝对路径。 */
+export const CREATOR_ICON_MAP: Record<string, string> = Object.fromEntries(
+  Object.entries(CREATOR_ICON_SEED).map(([key, src]) => [key, asset(src)]),
+)

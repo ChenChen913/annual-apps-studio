@@ -1,4 +1,5 @@
 import { CREATOR_ICON_MAP } from './creatorIcons'
+import { asset } from '../lib/asset'
 
 export type IconCategory = 'AI' | '浏览器' | '开发' | '办公' | '设计' | '媒体' | '效率' | '系统'
 
@@ -22,7 +23,7 @@ export type LibraryIcon = {
  *  - Dashboard Icons（Apache-2.0）
  *  - 少量项目内置的官方应用图标
  */
-export const ICON_LIBRARY: LibraryIcon[] = [
+const ICON_SEED: LibraryIcon[] = [
   {
     id: "chatgpt",
     label: "ChatGPT",
@@ -1174,6 +1175,9 @@ export const ICON_LIBRARY: LibraryIcon[] = [
     license: "Apache-2.0",
   },
 ]
+
+/** 导出时统一补部署基址，数据本身仍写站内绝对路径，便于脚本生成与校对。 */
+export const ICON_LIBRARY: LibraryIcon[] = ICON_SEED.map((icon) => ({ ...icon, src: asset(icon.src) }))
 
 export const ICON_CATEGORIES: IconCategory[] = ['AI', '浏览器', '开发', '办公', '设计', '媒体', '效率', '系统']
 

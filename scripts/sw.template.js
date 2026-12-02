@@ -4,8 +4,9 @@
  * 构建时由 `vite.config.ts` 里的 `serviceWorkerPlugin` 读取，在文件最前面插入三个
  * 构建常量后输出到 `dist/sw.js`：
  *  - SW_VERSION：本次构建的内容哈希，决定缓存名；
+ *  - SW_BASE：部署基址（`/` 或 GitHub Pages 的 `/<repo>/`），离线回退页要用它；
  *  - SW_ASSETS：构建产出的 hashed 资源（js / css）；
- *  - SW_PRECACHE：公共目录里需要离线可用的固定资源。
+ *  - SW_PRECACHE：公共目录里需要离线可用的固定资源（已含基址）。
  *
  * 相比旧版的两个关键改动：
  *  1. 缓存名带构建哈希。旧版固定 `annual-apps-studio-v1`，发版后旧缓存永远不失效。
@@ -59,10 +60,10 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put('/', copy))
+          caches.open(CACHE_NAME).then((cache) => cache.put(SW_BASE, copy))
           return response
         })
-        .catch(async () => (await caches.match('/', { ignoreVary: true })) ?? Response.error()),
+        .catch(async () => (await caches.match(SW_BASE, { ignoreVary: true })) ?? Response.error()),
     )
     return
   }

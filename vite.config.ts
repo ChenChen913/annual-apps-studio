@@ -1,9 +1,17 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
+
+/**
+ * 部署基址。GitHub Pages 的项目站点在子路径下（`/<repo>/`），
+ * CI 里通过 `VITE_BASE` 传入；本地与根域部署仍是 `/`。
+ */
+const BASE = `${(process.env.VITE_BASE ?? '/').replace(/^([^/])/, '/$1').replace(/\/+$/, '')}/`
+const withBase = (path: string) => `${BASE.replace(/\/$/, '')}${path}`
 
 /**
  * 需要离线可用的固定资源（不参与 hash 命名，直接来自 `public/`）。
@@ -47,6 +55,21 @@ const PRECACHE = [
 ]
 
 /**
+ * 预缓存清单是手写的，图标改名或背景替换时最容易漏。
+ * 构建前逐条核对 `public/` 是否真的存在：失败在构建期，而不是上线后由
+ * Service Worker 的 `.catch()` 静默跳过（那会让离线能力悄悄缺一块）。
+ */
+const PUBLIC_DIR = fileURLToPath(new URL('./public', import.meta.url))
+const missingAssets = PRECACHE.filter((path) => !existsSync(join(PUBLIC_DIR, path)))
+if (missingAssets.length > 0) {
+  throw new Error(
+    `[precache] public/ 下缺少 ${missingAssets.length} 个预缓存文件，构建已中止：\n` +
+      missingAssets.map((path) => `  - ${path}`).join('\n') +
+      '\n如果是资源改名，请同步更新 vite.config.ts 的 PRECACHE。',
+  )
+}
+
+/**
  * 构建时生成 `dist/sw.js`。
  *
  * 手写 Service Worker 的问题有两个：缓存名永远不变，以及预缓存列表要靠人同步。
@@ -58,10 +81,14 @@ function serviceWorkerPlugin(): Plugin {
     apply: 'build',
     generateBundle(_options, bundle) {
       const files = Object.keys(bundle).sort()
-      const assets = files.filter((file) => file.startsWith('assets/')).map((file) => `/${file}`)
+      const assets = files
+        .filter((file) => file.startsWith('assets/'))
+        .map((file) => withBase(`/${file}`))
+      const precache = PRECACHE.map(withBase)
       const version = createHash('sha256')
         .update(files.join('|'))
-        .update(PRECACHE.join('|'))
+        .update(precache.join('|'))
+        .update(BASE)
         .digest('hex')
         .slice(0, 10)
 
@@ -72,8 +99,9 @@ function serviceWorkerPlugin(): Plugin {
       // 常量必须放在模板前面：CACHE_NAME 在模块顶层就会读到 SW_VERSION
       const source = `/* ---------- build-time constants ---------- */
 const SW_VERSION = ${JSON.stringify(version)}
+const SW_BASE = ${JSON.stringify(BASE)}
 const SW_ASSETS = ${JSON.stringify(assets, null, 2)}
-const SW_PRECACHE = ${JSON.stringify(PRECACHE, null, 2)}
+const SW_PRECACHE = ${JSON.stringify(precache, null, 2)}
 
 ${template}`
 
@@ -84,6 +112,7 @@ ${template}`
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: BASE,
   plugins: [react(), tailwindcss(), serviceWorkerPlugin()],
   build: {
     // 把 React 与导出库拆成独立 chunk，首屏只下载应用代码
