@@ -314,4 +314,4 @@ release/
 
 ## 素材许可
 
-详见 [ASSETS_LICENSE.md](./ASSETS_LICENSE.md)：逐张背景的作者与来源页、图标集许可、字体许可（逐款见 [FONT-SOURCES.md](./FONT-SOURCES.md)；CC0 1.0 + SIL OFL 1.1）、商标声明与发布前检查清单。
+详见 [ASSETS_LICENSE.md](./ASSETS_LICENSE.md)：逐张背景的作者与来源页、图标集许可、字体许可（逐款见 [FONT-SOURCES.md](./FONT-SOURCES.md)；CC0 1.0 / MIT / SIL OFL 1.1）、商标声明与发布前检查清单。
