@@ -1,4 +1,4 @@
-import { Maximize2, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { getCanvas } from '../data/ratios'
@@ -84,10 +84,6 @@ export function FullscreenPreview({ doc, onClose }: FullscreenPreviewProps) {
     >
       <header className="fullscreen-preview__bar">
         <div className="fullscreen-preview__meta">
-          <span className="fullscreen-preview__eyebrow">
-            <Maximize2 size={12} />
-            全屏预览
-          </span>
           <b>{doc.title || '未命名海报'}</b>
           <span>
             {doc.ratio} · {canvas.width} × {canvas.height}

@@ -50,6 +50,7 @@ function App() {
 
   const posterRef = useRef<HTMLDivElement>(null)
   const previewAreaRef = useRef<HTMLDivElement>(null)
+  const panelScrollRef = useRef<HTMLDivElement>(null)
   const [fitScale, setFitScale] = useState(0.55)
   const [previewZoom, setPreviewZoom] = useState(1)
   const [tab, setTab] = useState<TabId>('content')
@@ -65,6 +66,10 @@ function App() {
     setPreviewZoom(next)
     showToast(next > 1 ? '已放大预览，可在预览内滑动查看' : '已恢复适应窗口')
   }, [previewZoom, showToast])
+
+  useLayoutEffect(() => {
+    panelScrollRef.current?.scrollTo({ top: 0 })
+  }, [tab])
 
   const template = getTemplate(doc.templateId)
   const kindSpec = CONTENT_KINDS[doc.kind]
@@ -133,16 +138,29 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen">
-      <header className="topbar flex-wrap">
-        <div className="brand-mark">{String(doc.year).slice(-2)}</div>
-        <div className="min-w-0">
-          <h1 className="truncate text-[14px] font-semibold tracking-tight">
-            {doc.kind === 'apps' ? '我的年度软件' : kindSpec.name}
+    <div className="app-root">
+      <header className="topbar">
+        <div className="brand" aria-label={`ANNUAL ${doc.year}`}>
+          <span className="brand-wordmark">ANNUAL</span>
+          <span className="brand-issue">{String(doc.year).slice(-2)}</span>
+        </div>
+
+        <div className="doc-head">
+          <h1 className="doc-title" title={doc.title}>
+            {doc.title || (doc.kind === 'apps' ? '我的年度软件' : kindSpec.name)}
           </h1>
-          <p className="topbar-sub truncate text-[11px] text-[#75827a]">
-            {doc.kind === 'apps' ? `${template.name}风格` : kindSpec.summary} ·{' '}
-            {doc.categories.length} 个{kindSpec.sectionLabel} · {appCount} 个{kindSpec.entryLabel}
+          <p className="topbar-sub">
+            <span>{kindSpec.name}</span>
+            <span className="topbar-sub-sep">/</span>
+            <span>{template.name}</span>
+            <span className="topbar-sub-sep">/</span>
+            <span>
+              {doc.categories.length} 个{kindSpec.sectionLabel}
+            </span>
+            <span className="topbar-sub-sep">·</span>
+            <span>
+              {appCount} 个{kindSpec.entryLabel}
+            </span>
           </p>
         </div>
 
@@ -171,7 +189,7 @@ function App() {
           </div>
 
           <span
-            className={`hidden items-center text-[11px] text-[#75827a] sm:inline-flex ${saveFailed ? 'save-error' : ''}`}
+            className={`save-state ${saveFailed ? 'save-error' : ''}`}
             title={
               saveState === 'read-error'
                 ? 'IndexedDB 读取失败，自动保存已暂停，避免用默认内容覆盖原有海报'
@@ -184,48 +202,47 @@ function App() {
             {SAVE_LABEL[saveState]}
           </span>
 
-          <select
-            className="rounded-[9px] border border-[#dfe4dd] bg-white px-2.5 py-2 text-[11.5px] text-[#1e2723] outline-none"
-            value={doc.exportFormat}
-            onChange={(event) =>
-              setField('exportFormat', event.target.value as ExportFormat, 'exportFormat')
-            }
-            aria-label="导出格式"
-          >
-            <option value="png">PNG</option>
-            <option value="jpg">JPG</option>
-            <option value="webp">WebP</option>
-          </select>
-          <select
-            className="rounded-[9px] border border-[#dfe4dd] bg-white px-2.5 py-2 text-[11.5px] text-[#1e2723] outline-none"
-            value={doc.exportScale}
-            onChange={(event) =>
-              setField('exportScale', Number(event.target.value) as 1 | 2 | 3, 'exportScale')
-            }
-            aria-label="导出倍率"
-          >
-            <option value={1}>1× · {canvas.width}×{canvas.height}</option>
-            <option value={2}>2× · {canvas.width * 2}×{canvas.height * 2}</option>
-            <option value={3}>3× · {canvas.width * 3}×{canvas.height * 3}</option>
-          </select>
-          <button className="btn btn-primary" type="button" onClick={handleExport} disabled={exporting}>
-            {exporting ? <Loader2 className="animate-spin" size={14} /> : <Download size={14} />}
-            下载 {doc.exportFormat.toUpperCase()}
-          </button>
+          <div className="export-controls">
+            <select
+              className="export-select"
+              value={doc.exportFormat}
+              onChange={(event) =>
+                setField('exportFormat', event.target.value as ExportFormat, 'exportFormat')
+              }
+              aria-label="导出格式"
+            >
+              <option value="png">PNG</option>
+              <option value="jpg">JPG</option>
+              <option value="webp">WebP</option>
+            </select>
+            <select
+              className="export-select"
+              value={doc.exportScale}
+              onChange={(event) =>
+                setField('exportScale', Number(event.target.value) as 1 | 2 | 3, 'exportScale')
+              }
+              aria-label="导出倍率"
+            >
+              <option value={1}>1× · {canvas.width}×{canvas.height}</option>
+              <option value={2}>2× · {canvas.width * 2}×{canvas.height * 2}</option>
+              <option value={3}>3× · {canvas.width * 3}×{canvas.height * 3}</option>
+            </select>
+            <button className="btn btn-primary export-btn" type="button" onClick={handleExport} disabled={exporting}>
+              {exporting ? <Loader2 className="animate-spin" size={14} /> : <Download size={14} />}
+              下载 {doc.exportFormat.toUpperCase()}
+            </button>
+          </div>
         </div>
       </header>
 
       {saveState === 'read-error' && (
-        <div
-          role="alert"
-          className="border-b border-[#efd4cf] bg-[#fff4f1] px-5 py-2.5 text-center text-[12px] leading-5 text-[#8b3d32]"
-        >
+        <div role="alert" className="save-banner">
           本地存档读取失败，自动保存已暂停，避免用默认内容覆盖原有海报。请刷新页面重试；恢复前不要继续编辑。
         </div>
       )}
 
-      <main className="mx-auto grid max-w-[1900px] gap-4 p-4 lg:grid-cols-[400px_minmax(0,1fr)] lg:p-5">
-        <aside className="panel h-fit max-h-[calc(100vh-92px)] overflow-hidden lg:sticky lg:top-[72px]">
+      <main className="studio-main">
+        <aside className="panel studio-panel">
           <nav className="panel-tabs" aria-label="编辑面板">
             {TABS.map((item) => (
               <button
@@ -239,7 +256,7 @@ function App() {
               </button>
             ))}
           </nav>
-          <div className="panel-scroll">
+          <div className="panel-scroll" ref={panelScrollRef}>
             {tab === 'content' && <ContentPanel />}
             {tab === 'style' && <ThemePanel />}
             {tab === 'background' && <BackgroundPanel />}
@@ -247,10 +264,12 @@ function App() {
           </div>
         </aside>
 
-        <section className="stage">
+        <section className="stage studio-stage">
           <div className="stage-bar">
-            <span>实时预览 · {doc.ratio}</span>
-            <div className="ratio-switch ml-3">
+            <span className="stage-title">
+              画布 <b>{doc.ratio}</b>
+            </span>
+            <div className="ratio-switch">
               {RATIOS.map((ratio) => (
                 <button
                   key={ratio.id}
@@ -264,7 +283,7 @@ function App() {
                 </button>
               ))}
             </div>
-            <div className="ml-auto flex items-center gap-2">
+            <div className="stage-actions">
               <span className="stage-badge">
                 {doc.kind === 'tier' ? '榜单' : template.name}
               </span>
@@ -277,7 +296,7 @@ function App() {
                       : '在预览里按住软件图标拖动，可换顺序或拖到别的分类'
                   }
                 >
-                  <GripVertical size={11} />
+                  <GripVertical size={12} />
                   <span className="stage-tip__label">
                     {doc.kind === 'tier' ? '拖动条目换档' : '拖动图标排序'}
                   </span>
@@ -304,7 +323,7 @@ function App() {
                 <Maximize2 size={12} />
                 <span className="stage-expand__label">全屏查看</span>
               </button>
-              <span className="text-[10px] text-white/35">
+              <span className="stage-scale">
                 {Math.round(previewScale * 100)}%{zoomed ? ` · ${previewZoom}×` : ''}
               </span>
             </div>
@@ -339,9 +358,8 @@ function App() {
               </PreviewDrag>
             </div>
           </div>
-          <div className="border-t border-white/10 px-5 py-3 text-[10.5px] leading-5 text-white/40">
-            {THEMES.length} 套风格 · {BACKGROUNDS.length} 张背景 · {ICON_LIBRARY.length} 个内置软件图标 · 6 种画幅 ·
-            图标、背景、字体全部本地加载，断网也能编辑和导出。
+          <div className="stage-foot">
+            {THEMES.length} 套风格 · {BACKGROUNDS.length} 张背景 · {ICON_LIBRARY.length} 个内置图标 · 全部资源本地加载，断网可用。
           </div>
         </section>
       </main>
@@ -350,7 +368,7 @@ function App() {
       <AiBridge />
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1e2723] px-4 py-2 text-[12px] text-white shadow-xl">
+        <div className="app-toast" role="status">
           {toast}
         </div>
       )}

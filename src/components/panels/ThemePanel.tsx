@@ -157,19 +157,19 @@ export function ThemePanel() {
                     <b>
                       {template.name}
                       <em>{template.english}</em>
-                      {showFit && compatibility.level === 'fallback' && (
-                        <span className="template-fit is-tuned" title={compatibility.reason}>
-                          需微调
+                    </b>
+                    {showFit && compatibility.level === 'fallback' && (
+                      <span className="template-fit is-tuned" title={compatibility.reason}>
+                        需微调
+                      </span>
+                    )}
+                    {showFit &&
+                      (compatibility.level === 'native' ||
+                        compatibility.level === 'recommended') && (
+                        <span className="template-fit" title={compatibility.reason}>
+                          适配
                         </span>
                       )}
-                      {showFit &&
-                        (compatibility.level === 'native' ||
-                          compatibility.level === 'recommended') && (
-                          <span className="template-fit" title={compatibility.reason}>
-                            适配
-                          </span>
-                        )}
-                    </b>
                     <small>{template.description}</small>
                   </span>
                 </button>
