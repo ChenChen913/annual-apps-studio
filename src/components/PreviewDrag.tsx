@@ -174,6 +174,30 @@ export function PreviewDrag({ doc, children }: { doc: PosterDoc; children: React
         return
       }
 
+      // 空分类（没有可落条目）优先按分类容器接住，否则会被最近的其他分类图标吸走
+      const categoryEl = under?.closest<HTMLElement>('[data-category-id]')
+      const categoryId = categoryEl?.dataset.categoryId
+      const emptyCategory =
+        categoryEl &&
+        categoryId &&
+        root.contains(categoryEl) &&
+        !session.candidates.some((candidate) => candidate.categoryId === categoryId)
+      if (emptyCategory) {
+        if (session.categoryTarget !== categoryId) {
+          const rect = categoryEl.getBoundingClientRect()
+          session.categoryTarget = categoryId
+          session.target = null
+          setMarker(null)
+          setCategoryHit({
+            left: rect.left - 6,
+            top: rect.top - 6,
+            width: rect.width + 12,
+            height: rect.height + 12,
+          })
+        }
+        return
+      }
+
       // 不设距离上限：落在图标之间、行距里、分类留白上都会吸到最近的条目，
       // 再按目标分类的行列结构换算插入位置
       const hit = resolveDrop(x, y, session.candidates)
@@ -199,9 +223,7 @@ export function PreviewDrag({ doc, children }: { doc: PosterDoc; children: React
         return
       }
 
-      // 分类里一个条目都没有时，指针落在分类容器上就追加到末尾
-      const categoryEl = under?.closest<HTMLElement>('[data-category-id]')
-      const categoryId = categoryEl?.dataset.categoryId
+      // 没有任何可落条目时，指针落在分类容器上就追加到末尾（兜底）
       if (!categoryEl || !categoryId || !root.contains(categoryEl)) {
         clearIndicators()
         return
