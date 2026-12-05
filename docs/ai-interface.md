@@ -30,6 +30,7 @@ http://127.0.0.1:4310
 ```bash
 AI_PORT=4310
 AI_VITE_PORT=4180
+AI_RENDER_TIMEOUT_MS=60000
 CHROME_PATH=/path/to/chrome
 ```
 
@@ -292,7 +293,7 @@ npm run ai -- render --input examples/ai/ranking.json --out ai-output/ranking.pn
 - **只监听本机**：`127.0.0.1`，没有鉴权。不要加 `--host 0.0.0.0` 后暴露到公网。
 - **跨源边界**：只接受 Host 为 `127.0.0.1:<AI_PORT>` / `localhost:<AI_PORT>` 的请求（防 DNS rebinding）；浏览器请求的 `Origin` 必须是本机 `http://127.0.0.1:*` 或 `http://localhost:*`，否则返回 403。响应不再发送 `Access-Control-Allow-Origin: *`，只回显通过校验的本机 Origin；curl / CLI / MCP 这类不带 Origin 的请求仍然放行。
 - **一次只渲染一张**：服务内部串行排队，最多 8 个请求等待，超出返回 429，避免恶意页面用大量请求拖垮本机浏览器。
-- **请求体与超时**：JSON 请求体上限 40MB；请求头 15 秒、请求体 60 秒超时，渲染本身不受这个超时限制。
+- **请求体与超时**：JSON 请求体上限 40MB；请求头 15 秒、请求体 60 秒超时。单张渲染默认 60 秒超时（`AI_RENDER_TIMEOUT_MS` 可改）；超时后当前请求返回错误，浏览器会自动重建，下一张可继续渲染。
 - **浏览器依赖**：需要 Chrome 或 Edge；找不到时设置 `CHROME_PATH`。`playwright-core` 不自带浏览器。
 - **端口占用**：`AI_PORT` / `AI_VITE_PORT` 可改；Vite 使用 `--strictPort`，端口被占用会直接报错。
 - **大图**：2 倍 / 3 倍会显著增大 PNG；分享优先 2 倍，印刷再上 3 倍。

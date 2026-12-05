@@ -107,12 +107,13 @@ npm run lint         # oxlint
 npm run test         # vitest run（数据校验 / store / 存储异常保护 / HTTP 边界 / 草稿迁移 / 内容与风格分层 / v4 迁移 / Markdown / 模板渲染 / AI brief）
 npm run verify:layout # 真实浏览器里逐个切换模板 × 画幅，检查越界与报错
 npm run verify:risk   # 真实浏览器里验证 AI 存档隔离、读取失败保护、旧草稿迁移与 PWA 离线
+npm run verify:renderer # 验证渲染超时后会重建浏览器，下一张仍能渲染（含 CLI 烟测）
 npm run build        # tsc -b + vite build
 npm run capture:gallery # 重新生成 docs/assets 下的风格拼图、编辑器截图与 GIF
 ```
 
-> `verify:layout`、`verify:risk` 与 `capture:gallery` 需要本机装有 Chrome 或 Edge（脚本直接用系统浏览器，不下载 Playwright 浏览器包），
-> 前两者还需要先 `npm run build` 生成 `dist/`；GIF 另需 `ffmpeg`。
+> `verify:layout`、`verify:risk`、`verify:renderer` 与 `capture:gallery` 需要本机装有 Chrome 或 Edge（脚本直接用系统浏览器，不下载 Playwright 浏览器包），
+> `verify:layout` 与 `verify:risk` 还需要先 `npm run build` 生成 `dist/`；GIF 另需 `ffmpeg`。
 >
 > Service Worker 只在生产构建注册，缓存名带构建哈希，发版后旧缓存自动清理；部署到线上需要 HTTPS。
 >
@@ -221,6 +222,7 @@ scripts/
   lib/renderer.mjs      # Vite + 无头浏览器的渲染内核，ai.mjs 与 mcp.mjs 共用
   verify-layout.mjs     # 真实浏览器里的排版校验（模板 × 画幅 × 内容）
   verify-risk.mjs       # 真实浏览器里的高风险回归（存档隔离 / 读取失败 / 旧草稿 / PWA）
+  verify-renderer.mjs   # 渲染器超时与浏览器自动恢复
   capture-gallery.mjs   # 生成 README 用的截图与 GIF
   sw.template.js        # Service Worker 模板，构建时注入缓存清单
 examples/ai/            # 书单、音乐、榜单的 brief 示例

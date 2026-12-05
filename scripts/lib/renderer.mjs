@@ -97,66 +97,182 @@ async function startVite(port) {
   throw new Error(`等待 Vite 超时：\n${logs}`)
 }
 
+class RenderTimeoutError extends Error {
+  constructor(timeoutMs) {
+    super(`渲染超时（${timeoutMs}ms）`)
+    this.name = 'RenderTimeoutError'
+    this.code = 'RENDER_TIMEOUT'
+  }
+}
+
+function normalizeTimeout(value, fallback) {
+  const parsed = Number(value)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
+}
+
 /**
  * 启动页面并返回渲染器。一次启动可以连续渲染多张，避免每个请求都开浏览器。
+ *
+ * 渲染超时或页面崩溃后会重建 browser/context/page，再把错误抛给调用方。
+ * 当前请求不会自动重试（避免同一个大任务连续超时两次），但下一张可以继续。
  */
-export async function startRenderer({ vitePort = Number(process.env.AI_VITE_PORT || 4180) } = {}) {
+export async function startRenderer({
+  vitePort = Number(process.env.AI_VITE_PORT || 4180),
+  renderTimeoutMs = Number(process.env.AI_RENDER_TIMEOUT_MS || 60_000),
+} = {}) {
   const vite = await startVite(vitePort)
+  const executablePath = findBrowser()
+  const defaultTimeoutMs = normalizeTimeout(renderTimeoutMs, 60_000)
   let browser
-  try {
-    browser = await chromium.launch({
-      executablePath: findBrowser(),
+  let page
+  let schema
+  let consoleErrors = []
+  let crashedPage
+  let closed = false
+
+  function sessionAlive() {
+    return Boolean(
+      browser?.isConnected() && page && !page.isClosed() && page !== crashedPage,
+    )
+  }
+
+  async function createSession() {
+    const nextBrowser = await chromium.launch({
+      executablePath,
       headless: true,
       args: ['--disable-gpu', '--hide-scrollbars'],
     })
-    const context = await browser.newContext({
-      viewport: { width: 1600, height: 1000 },
-      deviceScaleFactor: 1,
-      locale: 'zh-CN',
-    })
-    const page = await context.newPage()
-    const consoleErrors = []
-    page.on('console', (message) => {
-      if (message.type() === 'error') consoleErrors.push(message.text())
-    })
-    page.on('pageerror', (error) => consoleErrors.push(error.message))
+    try {
+      const nextContext = await nextBrowser.newContext({
+        viewport: { width: 1600, height: 1000 },
+        deviceScaleFactor: 1,
+        locale: 'zh-CN',
+      })
+      const nextPage = await nextContext.newPage()
+      const nextErrors = []
+      nextPage.on('console', (message) => {
+        if (message.type() === 'error') nextErrors.push(message.text())
+      })
+      nextPage.on('pageerror', (error) => nextErrors.push(error.message))
+      nextPage.on('crash', () => {
+        crashedPage = nextPage
+        nextErrors.push('页面崩溃')
+      })
 
-    await page.goto(`http://${HOST}:${vitePort}/?ai=1`, {
-      waitUntil: 'domcontentloaded',
-      timeout: 30_000,
-    })
-    await page.waitForFunction(() => Boolean(window.__annualAI?.ready), undefined, {
-      timeout: 30_000,
-    })
-    const schema = await page.evaluate(() => window.__annualAI.schema())
+      await nextPage.goto(`http://${HOST}:${vitePort}/?ai=1`, {
+        waitUntil: 'domcontentloaded',
+        timeout: 30_000,
+      })
+      await nextPage.waitForFunction(() => Boolean(window.__annualAI?.ready), undefined, {
+        timeout: 30_000,
+      })
+      const nextSchema = await nextPage.evaluate(() => window.__annualAI.schema())
 
-    return {
-      schema,
-      async render(brief, options = {}) {
+      browser = nextBrowser
+      page = nextPage
+      crashedPage = undefined
+      schema = nextSchema
+      consoleErrors = nextErrors
+    } catch (error) {
+      await nextBrowser.close().catch(() => {})
+      throw error
+    }
+  }
+
+  async function closeSession() {
+    const current = browser
+    browser = undefined
+    page = undefined
+    schema = undefined
+    consoleErrors = []
+    if (!current) return
+
+    // 页面挂起时 browser.close() 可能很慢；超时后不再阻塞下一个请求。
+    const closing = current.close().catch(() => {})
+    try {
+      await Promise.race([closing, sleep(5000)])
+    } catch {
+      // 已经超时，旧进程交给操作系统回收。
+    }
+  }
+
+  async function restartSession(reason) {
+    console.warn(`[renderer] ${reason}，重建浏览器`)
+    await closeSession()
+    await createSession()
+  }
+
+  async function ensureSession() {
+    if (closed) throw new Error('渲染器已关闭')
+    if (!sessionAlive()) {
+      await restartSession('渲染器页面不可用')
+    }
+  }
+
+  try {
+    await createSession()
+  } catch (error) {
+    await closeSession()
+    stopChild(vite)
+    throw error
+  }
+
+  return {
+    get schema() {
+      return schema
+    },
+
+    async render(brief, options = {}) {
+      if (closed) throw new Error('渲染器已关闭')
+      await ensureSession()
+
+      const { timeoutMs: timeoutOverride, ...nextOptions } = options
+      const timeoutMs = normalizeTimeout(timeoutOverride, defaultTimeoutMs)
+      const activePage = page
+      const activeErrors = consoleErrors
+      const errorStart = activeErrors.length
+      const evaluation = activePage.evaluate(
+        async ({ nextBrief, nextOptions: renderOptions }) =>
+          window.__annualAI.render(nextBrief, renderOptions),
+        { nextBrief: brief, nextOptions },
+      )
+      // 超时后 evaluation 才 reject 时，避免产生未处理的 Promise rejection。
+      evaluation.catch(() => {})
+
+      let timer
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new RenderTimeoutError(timeoutMs)), timeoutMs)
+      })
+
+      try {
+        const result = await Promise.race([evaluation, timeout])
         // 只返回本次渲染产生的控制台错误。旧实现直接 slice(-8)，
         // 上一张图的报错会污染下一张图的诊断，Agent 很难判断真正原因。
-        const errorStart = consoleErrors.length
-        const result = await page.evaluate(
-          async ({ nextBrief, nextOptions }) => window.__annualAI.render(nextBrief, nextOptions),
-          { nextBrief: brief, nextOptions: options },
-        )
-        return { ...result, consoleErrors: consoleErrors.slice(errorStart).slice(-8) }
-      },
-      async close() {
-        try {
-          await browser.close()
-        } finally {
-          stopChild(vite)
+        return { ...result, consoleErrors: activeErrors.slice(errorStart).slice(-8) }
+      } catch (error) {
+        const timedOut = error instanceof RenderTimeoutError
+        if (timedOut || !sessionAlive()) {
+          try {
+            await restartSession(timedOut ? `渲染超时（${timeoutMs}ms）` : '页面已关闭')
+          } catch (restartError) {
+            throw new Error(
+              `${timedOut ? `渲染超时（${timeoutMs}ms）` : '页面已关闭'}，浏览器重建失败：${
+                restartError instanceof Error ? restartError.message : String(restartError)
+              }`,
+            )
+          }
         }
-      },
-    }
-  } catch (error) {
-    try {
-      if (browser) await browser.close()
-    } finally {
+        throw error
+      } finally {
+        clearTimeout(timer)
+      }
+    },
+
+    async close() {
+      closed = true
+      await closeSession()
       stopChild(vite)
-    }
-    throw error
+    },
   }
 }
 

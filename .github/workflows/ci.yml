@@ -39,3 +39,8 @@ jobs:
         run: npm run verify:risk
         env:
           CHROME_PATH: /usr/bin/google-chrome
+
+      - name: 渲染器超时恢复（真实浏览器）
+        run: npm run verify:renderer
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
