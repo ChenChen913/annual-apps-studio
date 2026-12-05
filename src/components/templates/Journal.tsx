@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function JournalTemplate({ doc, categories, fit }: TemplateProps) {
   const totalApps = categories.reduce((total, category) => total + category.apps.length, 0)
@@ -28,7 +29,7 @@ export function JournalTemplate({ doc, categories, fit }: TemplateProps) {
 
       <div className="jr-cats">
         {categories.map((category, index) => (
-          <section className="jr-cat" key={category.id}>
+          <section className="jr-cat" key={category.id} {...categoryDragAttrs(category.id)}>
             <div className="jr-cat-head">
               <span className="jr-index">{String(index + 1).padStart(2, '0')}</span>
               <h2>{category.name || '未命名分类'}</h2>
@@ -40,6 +41,7 @@ export function JournalTemplate({ doc, categories, fit }: TemplateProps) {
                   className="jr-app"
                   key={app.id}
                   style={{ transform: `rotate(${(appIndex % 3) - 1}deg)` }}
+                  {...appDragAttrs(category.id, app, appIndex)}
                 >
                   <div className="jr-photo">
                     <AppIconView src={app.src} name={app.name} size={iconSize} />

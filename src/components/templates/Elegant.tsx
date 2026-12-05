@@ -1,6 +1,7 @@
 import { getCanvas } from '../../data/ratios'
 import { isDarkColor } from '../../lib/color'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 const TITLE_LAYOUT = {
   '16:9': { x: 72, y: 134 },
@@ -109,6 +110,7 @@ export function ElegantTemplate({ doc, categories, fit }: TemplateProps) {
                 color: doc.color,
                 textShadow: categoryShadow,
               }}
+              {...categoryDragAttrs(category.id)}
             >
               {category.name || `分类 ${catIndex + 1}`}
             </div>
@@ -118,7 +120,7 @@ export function ElegantTemplate({ doc, categories, fit }: TemplateProps) {
               const y = top + Math.floor(index / columns) * pitch - fit.iconSize / 2
               const labelWidth = Math.max(40, Math.round(cell - 12))
               return (
-                <div key={app.id}>
+                <div key={app.id} {...appDragAttrs(category.id, app, index)}>
                   <AppIconView
                     className="poster-icon"
                     src={app.src}

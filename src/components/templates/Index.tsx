@@ -2,6 +2,7 @@ import { AI_INDEX_LEGEND } from '../../data/aiIndex'
 import { getCanvas } from '../../data/ratios'
 import { isSiteCategory } from '../../lib/category'
 import { AppIconView, type TemplateProps } from './shared'
+import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 const FALLBACK_COLOR = '#D8D2C4'
 
@@ -140,6 +141,7 @@ export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
                 width: sparse ? canvas.width - padX * 2 : labelWidth - Math.round(10 * sx),
                 color: doc.color,
               }}
+              {...categoryDragAttrs(category.id)}
             >
               <span className="idx2-cat-name" style={{ fontSize: catFont, textShadow: shade }}>
                 <i style={{ background: categoryColor }} />
@@ -157,6 +159,7 @@ export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
                   key={app.id}
                   className="idx2-item"
                   style={{ left, top: itemTop, width: Math.round(cell) }}
+                  {...appDragAttrs(category.id, app, index)}
                 >
                   <div
                     className="idx2-avatar"
@@ -206,6 +209,7 @@ export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
               width: sparse ? canvas.width - padX * 2 : labelWidth - Math.round(10 * sx),
               color: doc.color,
             }}
+            {...(siteCategories.length === 1 ? categoryDragAttrs(siteCategories[0].id) : {})}
           >
             <span className="idx2-cat-name" style={{ fontSize: catFont, textShadow: shade }}>
               <i style={{ background: colorFor(siteCategories[0]?.id ?? 'ai-sites') }} />
@@ -218,11 +222,18 @@ export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
             const row = Math.floor(index / siteColumns)
             const left = Math.round(startX + column * siteCell)
             const top = siteTop + row * (siteItemHeight + siteRowGap)
+            const siteCategory = siteCategories.find((category) =>
+              category.apps.some((entry) => entry.id === app.id),
+            )
+            const siteIndex = siteCategory
+              ? siteCategory.apps.findIndex((entry) => entry.id === app.id)
+              : index
             return (
               <div
                 key={app.id}
                 className="idx2-site-item"
                 style={{ left, top, width: Math.round(siteCell - Math.round(14 * sx)) }}
+                {...(siteCategory ? appDragAttrs(siteCategory.id, app, siteIndex) : {})}
               >
                 <div
                   className="idx2-site-avatar"

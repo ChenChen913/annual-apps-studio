@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { getCanvas } from '../../data/ratios'
 import type { TemplateProps } from './shared'
+import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 /** 竖版画幅下档位更高，图标按比例放大，避免大片留白 */
 const RATIO_SCALE: Record<string, number> = {
@@ -54,7 +55,7 @@ export function TierTemplate({ doc, categories, fit }: TemplateProps) {
 
       <div className="tier-bands">
         {categories.map((category) => (
-          <section className="tier-band" key={category.id}>
+          <section className="tier-band" key={category.id} {...categoryDragAttrs(category.id)}>
             <div className="tier-label">
               <b>{category.name || '—'}</b>
             </div>
@@ -65,10 +66,10 @@ export function TierTemplate({ doc, categories, fit }: TemplateProps) {
                 gridTemplateColumns: `repeat(${Math.min(maxCols, Math.max(1, category.apps.length))}, minmax(0, 1fr))`,
               }}
             >
-              {category.apps.map((app) => (
-                <div className="tier-item" key={app.id}>
+              {category.apps.map((app, index) => (
+                <div className="tier-item" key={app.id} {...appDragAttrs(category.id, app, index)}>
                   {app.src ? (
-                    <img className="tier-icon" src={app.src} alt="" />
+                    <img className="tier-icon" src={app.src} alt="" draggable={false} />
                   ) : (
                     <span className="tier-icon tier-icon-empty">
                       {(app.name || '?').slice(0, 1)}

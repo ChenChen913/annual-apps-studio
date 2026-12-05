@@ -55,7 +55,13 @@ type PosterStore = {
     historyKey?: string,
   ) => void
   moveApp: (categoryId: string, appId: string, direction: -1 | 1) => void
-  moveAppTo: (categoryId: string, appId: string, targetCategoryId: string, targetIndex: number) => void
+  moveAppTo: (
+    categoryId: string,
+    appId: string,
+    targetCategoryId: string,
+    targetIndex: number,
+    historyKey?: string | null,
+  ) => void
   moveAppToCategory: (categoryId: string, appId: string, targetCategoryId: string) => void
   applyTemplate: (id: TemplateId) => void
   /** 只换标题 / 分类字体，正文保持模板自己的排版 */
@@ -303,7 +309,7 @@ export const usePosterStore = create<PosterStore>()(
           ),
         ),
 
-      moveAppTo: (categoryId, appId, targetCategoryId, targetIndex) =>
+      moveAppTo: (categoryId, appId, targetCategoryId, targetIndex, historyKey = 'move-app-drag') =>
         set((state) => {
           const source = state.doc.categories.find((category) => category.id === categoryId)
           const app = source?.apps.find((item) => item.id === appId)
@@ -319,7 +325,7 @@ export const usePosterStore = create<PosterStore>()(
             return withHistory(
               state,
               mapCategory(state.doc, categoryId, (category) => ({ ...category, apps: same })),
-              'move-app-drag',
+              historyKey,
             )
           }
           const categories = state.doc.categories.map((category) => {
@@ -334,7 +340,7 @@ export const usePosterStore = create<PosterStore>()(
             }
             return category
           })
-          return withHistory(state, { ...state.doc, categories }, 'move-app-drag')
+          return withHistory(state, { ...state.doc, categories }, historyKey)
         }),
 
       moveAppToCategory: (categoryId, appId, targetCategoryId) =>

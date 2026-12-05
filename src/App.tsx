@@ -1,9 +1,10 @@
-import { Download, Loader2, Maximize2, Redo2, Undo2 } from 'lucide-react'
+import { Download, GripVertical, Loader2, Maximize2, Redo2, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AiBridge } from './components/AiBridge'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { FullscreenPreview } from './components/FullscreenPreview'
 import { Poster } from './components/Poster'
+import { PreviewDrag } from './components/PreviewDrag'
 import { BackgroundPanel } from './components/panels/BackgroundPanel'
 import { ContentPanel } from './components/panels/ContentPanel'
 import { ProjectPanel } from './components/panels/ProjectPanel'
@@ -59,6 +60,7 @@ function App() {
   const kindSpec = CONTENT_KINDS[doc.kind]
   const canvas = getCanvas(doc.ratio)
   const appCount = doc.categories.reduce((total, category) => total + category.apps.length, 0)
+  const canDragEntries = doc.kind === 'apps' || doc.kind === 'creators' || doc.kind === 'tier'
 
   useLayoutEffect(() => {
     const element = previewAreaRef.current
@@ -245,6 +247,21 @@ function App() {
               <span className="stage-badge">
                 {doc.kind === 'tier' ? '榜单' : template.name}
               </span>
+              {canDragEntries && (
+                <span
+                  className="stage-tip"
+                  title={
+                    doc.kind === 'tier'
+                      ? '在预览里按住条目拖动，可换到别的档位'
+                      : '在预览里按住软件图标拖动，可换顺序或拖到别的分类'
+                  }
+                >
+                  <GripVertical size={11} />
+                  <span className="stage-tip__label">
+                    {doc.kind === 'tier' ? '拖动条目换档' : '拖动图标排序'}
+                  </span>
+                </span>
+              )}
               <button
                 className="stage-expand"
                 type="button"
@@ -265,16 +282,18 @@ function App() {
               className="preview-frame"
               style={{ width: canvas.width * previewScale, height: canvas.height * previewScale }}
             >
-              <div
-                style={{
-                  width: canvas.width,
-                  height: canvas.height,
-                  transform: `scale(${previewScale})`,
-                  transformOrigin: 'top left',
-                }}
-              >
-                <Poster ref={posterRef} doc={doc} />
-              </div>
+              <PreviewDrag doc={doc}>
+                <div
+                  style={{
+                    width: canvas.width,
+                    height: canvas.height,
+                    transform: `scale(${previewScale})`,
+                    transformOrigin: 'top left',
+                  }}
+                >
+                  <Poster ref={posterRef} doc={doc} />
+                </div>
+              </PreviewDrag>
             </div>
           </div>
           <div className="border-t border-white/10 px-5 py-3 text-[10.5px] leading-5 text-white/40">

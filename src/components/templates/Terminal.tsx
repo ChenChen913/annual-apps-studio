@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { getCanvas } from '../../data/ratios'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function TerminalTemplate({ doc, categories, fit }: TemplateProps) {
   const canvas = getCanvas(doc.ratio)
@@ -50,15 +51,15 @@ export function TerminalTemplate({ doc, categories, fit }: TemplateProps) {
 
         <div className="tm-grid">
           {categories.map((category, index) => (
-            <section className="tm-cat" key={category.id}>
+            <section className="tm-cat" key={category.id} {...categoryDragAttrs(category.id)}>
               <div className="tm-cat-head">
                 <span>[0{index + 1}]</span>
                 {category.name || '未命名分类'}
                 <i />
               </div>
               <div className="tm-apps">
-                {category.apps.map((app) => (
-                  <div className="tm-app" key={app.id}>
+                {category.apps.map((app, index) => (
+                  <div className="tm-app" key={app.id} {...appDragAttrs(category.id, app, index)}>
                     <AppIconView src={app.src} name={app.name} size={iconSize} />
                     <div className="tm-info">
                       {doc.names && (

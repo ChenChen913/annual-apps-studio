@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
   const totalApps = categories.reduce((total, category) => total + category.apps.length, 0)
@@ -55,15 +56,15 @@ export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
 
           <div className="mag-body">
             {categories.map((category, index) => (
-              <section className="mag-cat" key={category.id}>
+              <section className="mag-cat" key={category.id} {...categoryDragAttrs(category.id)}>
                 <header className="mag-cat-head">
                   <span className="mag-index">{String(index + 1).padStart(2, '0')}</span>
                   <h2>{category.name || '未命名分类'}</h2>
                   <i />
                 </header>
                 <div className="mag-apps">
-                  {category.apps.map((app) => (
-                    <div className="mag-app" key={app.id}>
+                  {category.apps.map((app, index) => (
+                    <div className="mag-app" key={app.id} {...appDragAttrs(category.id, app, index)}>
                       <AppIconView
                         className="mag-icon"
                         src={app.src}

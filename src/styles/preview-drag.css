@@ -1,0 +1,86 @@
+/* 预览拖拽层：只作用于右侧实时预览，不参与导出与打印。 */
+
+.preview-drag {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 模板里的图标多半设了 pointer-events: none，预览里要能接住指针 */
+.preview-drag [data-app-id] {
+  cursor: grab;
+}
+
+.preview-drag [data-app-id] img,
+.preview-drag [data-app-id] .tile-fallback {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.preview-drag [data-app-id]:hover img,
+.preview-drag [data-app-id]:hover .tile-fallback {
+  box-shadow:
+    0 0 0 2px rgba(126, 240, 190, 0.9),
+    0 0 14px rgba(126, 240, 190, 0.45);
+  border-radius: 22%;
+}
+
+body.is-preview-dragging,
+body.is-preview-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+.preview-drag-ghost {
+  position: fixed;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 22%;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.46),
+    0 0 0 2px rgba(255, 255, 255, 0.45);
+  transform: translate(-50%, -50%) rotate(-3deg) scale(1.04);
+  backdrop-filter: blur(2px);
+}
+
+.preview-drag-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-drag-ghost span {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.preview-drag-marker {
+  position: fixed;
+  z-index: 121;
+  width: 3px;
+  border-radius: 3px;
+  pointer-events: none;
+  background: #7ef0be;
+  box-shadow:
+    0 0 0 1px rgba(10, 30, 22, 0.55),
+    0 0 14px rgba(126, 240, 190, 0.9);
+}
+
+.preview-drag-category {
+  position: fixed;
+  z-index: 120;
+  border: 2px dashed rgba(126, 240, 190, 0.9);
+  border-radius: 10px;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1px rgba(10, 30, 22, 0.35),
+    0 0 18px rgba(126, 240, 190, 0.25);
+}

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function CuteTemplate({ doc, categories, fit }: TemplateProps) {
   const style = {
@@ -26,14 +27,14 @@ export function CuteTemplate({ doc, categories, fit }: TemplateProps) {
 
         <div className="cute-cats">
           {categories.map((category, catIndex) => (
-            <section className="cute-cat" key={category.id}>
+            <section className="cute-cat" key={category.id} {...categoryDragAttrs(category.id)}>
               <div className="cute-cat-name">
                 <span>{String(catIndex + 1).padStart(2, '0')}</span>
                 {category.name || '未命名分类'}
               </div>
               <div className="cute-apps">
                 {category.apps.map((app, index) => (
-                  <div className="cute-app" key={app.id}>
+                  <div className="cute-app" key={app.id} {...appDragAttrs(category.id, app, index)}>
                     <div
                       className="cute-icon-ring"
                       style={{

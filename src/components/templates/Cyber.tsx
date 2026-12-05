@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function CyberTemplate({ doc, categories, fit }: TemplateProps) {
   const style = {
@@ -32,7 +33,7 @@ export function CyberTemplate({ doc, categories, fit }: TemplateProps) {
 
       <div className="cy-cats">
         {categories.map((category, index) => (
-          <section className="cy-cat" key={category.id}>
+          <section className="cy-cat" key={category.id} {...categoryDragAttrs(category.id)}>
             <div className="cy-cat-head">
               <span className="cy-index">[0{index + 1}]</span>
               <b>{category.name || '未命名分类'}</b>
@@ -40,8 +41,8 @@ export function CyberTemplate({ doc, categories, fit }: TemplateProps) {
               <span className="cy-status">ONLINE</span>
             </div>
             <div className="cy-apps">
-              {category.apps.map((app) => (
-                <div className="cy-app" key={app.id}>
+              {category.apps.map((app, index) => (
+                <div className="cy-app" key={app.id} {...appDragAttrs(category.id, app, index)}>
                   <div className="cy-icon-wrap">
                     <AppIconView src={app.src} name={app.name} size={fit.iconSize} />
                   </div>

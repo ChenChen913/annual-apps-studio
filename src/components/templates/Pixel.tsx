@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function PixelTemplate({ doc, categories, fit }: TemplateProps) {
   const style = {
@@ -24,7 +25,7 @@ export function PixelTemplate({ doc, categories, fit }: TemplateProps) {
 
       <div className="px-cats">
         {categories.map((category, index) => (
-          <section className="px-cat" key={category.id}>
+          <section className="px-cat" key={category.id} {...categoryDragAttrs(category.id)}>
             <div className="px-catbar">
               <span className="px-index">{String(index + 1).padStart(2, '0')}</span>
               <b>{category.name || '未命名分类'}</b>
@@ -33,8 +34,8 @@ export function PixelTemplate({ doc, categories, fit }: TemplateProps) {
               </span>
             </div>
             <div className="px-apps">
-              {category.apps.map((app) => (
-                <div className="px-app" key={app.id}>
+              {category.apps.map((app, index) => (
+                <div className="px-app" key={app.id} {...appDragAttrs(category.id, app, index)}>
                   <AppIconView
                     className="px-icon"
                     src={app.src}

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function MinimalTemplate({ doc, categories, fit }: TemplateProps) {
   const totalApps = categories.reduce((total, category) => total + category.apps.length, 0)
@@ -24,14 +25,14 @@ export function MinimalTemplate({ doc, categories, fit }: TemplateProps) {
 
         <div className="min-cats">
           {categories.map((category, index) => (
-            <section className="min-cat" key={category.id}>
+            <section className="min-cat" key={category.id} {...categoryDragAttrs(category.id)}>
               <div className="min-label">
                 <i>{String(index + 1).padStart(2, '0')}</i>
                 {category.name || '未命名分类'}
               </div>
               <div className="min-apps">
-                {category.apps.map((app) => (
-                  <div className="min-app" key={app.id}>
+                {category.apps.map((app, index) => (
+                  <div className="min-app" key={app.id} {...appDragAttrs(category.id, app, index)}>
                     <AppIconView
                       className="min-icon"
                       src={app.src}

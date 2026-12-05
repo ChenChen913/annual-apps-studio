@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties } from 'react'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function NewspaperTemplate({ doc, categories, fit }: TemplateProps) {
   const totalApps = categories.reduce((total, category) => total + category.apps.length, 0)
@@ -42,15 +43,15 @@ export function NewspaperTemplate({ doc, categories, fit }: TemplateProps) {
         <div className="np-body">
           {categories.map((category, index) => (
             <Fragment key={category.id}>
-              <section className="np-cat">
+              <section className="np-cat" {...categoryDragAttrs(category.id)}>
                 <div className="np-cat-head">
                   <span>{category.name || '未命名分类'}</span>
                   <i />
                   <em>SECTION {String(index + 1).padStart(2, '0')}</em>
                 </div>
                 <div className="np-apps">
-                  {category.apps.map((app) => (
-                    <div className="np-app" key={app.id}>
+                  {category.apps.map((app, index) => (
+                    <div className="np-app" key={app.id} {...appDragAttrs(category.id, app, index)}>
                       <AppIconView src={app.src} name={app.name} size={iconSize} />
                       {doc.names && (
                         <AppCaption

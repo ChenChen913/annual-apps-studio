@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function Y2KTemplate({ doc, categories, fit }: TemplateProps) {
   const style = {
@@ -26,15 +27,15 @@ export function Y2KTemplate({ doc, categories, fit }: TemplateProps) {
 
       <div className="y2k-cats">
         {categories.map((category, index) => (
-          <section className="y2k-cat" key={category.id}>
+          <section className="y2k-cat" key={category.id} {...categoryDragAttrs(category.id)}>
             <div className="y2k-cat-head">
               <span>0{index + 1}</span>
               {category.name || '未命名分类'}
               <i />
             </div>
             <div className="y2k-apps">
-              {category.apps.map((app) => (
-                <div className="y2k-app" key={app.id}>
+              {category.apps.map((app, index) => (
+                <div className="y2k-app" key={app.id} {...appDragAttrs(category.id, app, index)}>
                   <div className="y2k-bubble" style={{ boxShadow: doc.shadow ? '0 10px 24px rgba(80, 120, 255, .35)' : undefined }}>
                     <AppIconView src={app.src} name={app.name} size={fit.iconSize} />
                   </div>
