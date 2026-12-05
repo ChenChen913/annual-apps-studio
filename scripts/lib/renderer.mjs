@@ -199,6 +199,7 @@ export async function startRenderer({
   async function restartSession(reason) {
     console.warn(`[renderer] ${reason}，重建浏览器`)
     await closeSession()
+    if (closed) return
     await createSession()
   }
 
@@ -250,16 +251,20 @@ export async function startRenderer({
         // 上一张图的报错会污染下一张图的诊断，Agent 很难判断真正原因。
         return { ...result, consoleErrors: activeErrors.slice(errorStart).slice(-8) }
       } catch (error) {
+        if (closed) throw error
         const timedOut = error instanceof RenderTimeoutError
         if (timedOut || !sessionAlive()) {
           try {
             await restartSession(timedOut ? `渲染超时（${timeoutMs}ms）` : '页面已关闭')
           } catch (restartError) {
-            throw new Error(
+            const wrapped = new Error(
               `${timedOut ? `渲染超时（${timeoutMs}ms）` : '页面已关闭'}，浏览器重建失败：${
                 restartError instanceof Error ? restartError.message : String(restartError)
               }`,
+              { cause: restartError },
             )
+            wrapped.code = timedOut ? 'RENDER_TIMEOUT' : 'RENDER_REBUILD_FAILED'
+            throw wrapped
           }
         }
         throw error

@@ -35,7 +35,7 @@ try {
     timeoutError = error
   }
   assert(timeoutError, '1ms 超时没有抛出错误')
-  assert(timeoutError.code === 'RENDER_TIMEOUT', `超时错误码错误：${timeoutError.code}`)
+  assert(timeoutError.code === 'RENDER_TIMEOUT', `超时错误码错误：${timeoutError.code}，信息：${timeoutError.message}`)
   assert(/渲染超时/.test(timeoutError.message), `超时错误信息不明确：${timeoutError.message}`)
   console.log(`超时已触发：${timeoutError.message}`)
 
@@ -90,3 +90,85 @@ assert(existsSync(cliOut), 'CLI render 没有生成输出文件')
 assert(cliStdout.includes('"ok": true'), `CLI render 输出异常：${cliStdout}`)
 rmSync(cliOut, { force: true })
 console.log('CLI render 烟测通过。')
+
+// HTTP 路径也必须把渲染超时暴露为 504，而不是让请求一直挂着。
+const HTTP_PORT = PORT + 2
+const HTTP_VITE_PORT = PORT + 3
+const httpServer = spawn(
+  process.execPath,
+  [join(ROOT, 'scripts', 'ai.mjs'), 'serve'],
+  {
+    cwd: ROOT,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: {
+      ...process.env,
+      AI_PORT: String(HTTP_PORT),
+      AI_VITE_PORT: String(HTTP_VITE_PORT),
+      AI_RENDER_TIMEOUT_MS: '1',
+    },
+    detached: process.platform !== 'win32',
+  },
+)
+let httpServerOutput = ''
+httpServer.stdout.on('data', (chunk) => {
+  httpServerOutput = (httpServerOutput + chunk.toString()).slice(-4000)
+})
+httpServer.stderr.on('data', (chunk) => {
+  httpServerOutput = (httpServerOutput + chunk.toString()).slice(-4000)
+})
+
+async function stopProcessTree(child) {
+  if (!child || child.exitCode !== null) return
+  await new Promise((resolveStop) => {
+    const killer =
+      process.platform === 'win32'
+        ? spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' })
+        : null
+    if (killer) {
+      killer.once('error', resolveStop)
+      killer.once('exit', resolveStop)
+      return
+    }
+    try {
+      process.kill(-child.pid, 'SIGTERM')
+    } catch {
+      child.kill('SIGTERM')
+    }
+    setTimeout(resolveStop, 500)
+  })
+}
+
+try {
+  let httpReady = false
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${HTTP_PORT}/api/schema`, {
+        signal: AbortSignal.timeout(2000),
+      })
+      if (response.ok) {
+        httpReady = true
+        break
+      }
+    } catch {
+      // 服务尚未启动完成。
+    }
+    await new Promise((resolveWait) => setTimeout(resolveWait, 500))
+  }
+  assert(httpReady, `HTTP 服务没有启动：${httpServerOutput}`)
+
+  const timeoutResponse = await fetch(`http://127.0.0.1:${HTTP_PORT}/api/render?json=1`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(BRIEF),
+    signal: AbortSignal.timeout(30_000),
+  })
+  const timeoutPayload = await timeoutResponse.json()
+  assert(
+    timeoutResponse.status === 504,
+    `HTTP 渲染超时应返回 504，实际 ${timeoutResponse.status}：${JSON.stringify(timeoutPayload)}`,
+  )
+  assert(/渲染超时/.test(timeoutPayload.error || ''), `HTTP 超时错误不明确：${JSON.stringify(timeoutPayload)}`)
+  console.log('HTTP 渲染超时返回 504。')
+} finally {
+  await stopProcessTree(httpServer)
+}

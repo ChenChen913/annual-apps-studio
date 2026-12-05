@@ -295,7 +295,8 @@ async function runServer() {
       jsonResponse(response, 404, { ok: false, error: '接口不存在' })
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-      const status = error instanceof HttpError ? error.status : 400
+      const status =
+        error instanceof HttpError ? error.status : error?.code === 'RENDER_TIMEOUT' ? 504 : 400
       if (!response.headersSent) jsonResponse(response, status, { ok: false, error: message })
       else response.destroy()
     }

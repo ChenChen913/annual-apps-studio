@@ -107,7 +107,7 @@ npm run lint         # oxlint
 npm run test         # vitest run（数据校验 / store / 存储异常保护 / HTTP 边界 / 草稿迁移 / 内容与风格分层 / v4 迁移 / Markdown / 模板渲染 / AI brief）
 npm run verify:layout # 真实浏览器里逐个切换模板 × 画幅，检查越界与报错
 npm run verify:risk   # 真实浏览器里验证 AI 存档隔离、读取失败保护、旧草稿迁移与 PWA 离线
-npm run verify:renderer # 验证渲染超时后会重建浏览器，下一张仍能渲染（含 CLI 烟测）
+npm run verify:renderer # 验证渲染超时后重建浏览器、下一张可渲染，并检查 HTTP 504 与 CLI 烟测
 npm run build        # tsc -b + vite build
 npm run capture:gallery # 重新生成 docs/assets 下的风格拼图、编辑器截图与 GIF
 ```
