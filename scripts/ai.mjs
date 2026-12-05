@@ -151,17 +151,22 @@ async function runCli(args) {
   throw new Error(`未知命令：${command}\n\n${help()}`)
 }
 
-function jsonResponse(response, status, value) {
+function jsonResponse(response, status, value, extraHeaders = {}) {
   const body = JSON.stringify(value)
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': Buffer.byteLength(body),
     'Cache-Control': 'no-store',
+    ...extraHeaders,
   })
   response.end(body)
 }
 
 async function readJsonBody(request) {
+  const declaredLength = Number(request.headers['content-length'])
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY) {
+    throw new HttpError(413, '请求体超过 40MB')
+  }
   const chunks = []
   let size = 0
   for await (const chunk of request) {
@@ -169,6 +174,7 @@ async function readJsonBody(request) {
     if (size > MAX_BODY) throw new HttpError(413, '请求体超过 40MB')
     chunks.push(chunk)
   }
+  if (!request.complete) throw new HttpError(400, '请求体不完整')
   const raw = Buffer.concat(chunks).toString('utf8').trim()
   if (!raw) return {}
   try {
@@ -182,16 +188,24 @@ async function runServer() {
   const renderer = await startRenderer()
   let queue = Promise.resolve()
   let queued = 0
-  const serial = (task) => {
+
+  // 先占队列槽位，再读请求体。否则并发请求会先把 40MB body 全部读进内存，
+  // 最后才在入队时拿到 429，背压来得太晚。
+  const reserveSlot = () => {
     if (queued >= MAX_QUEUE) {
-      return Promise.reject(
-        new HttpError(429, `渲染队列已满（最多 ${MAX_QUEUE} 个），请稍后重试`),
-      )
+      throw new HttpError(429, `渲染队列已满（最多 ${MAX_QUEUE} 个），请稍后重试`)
     }
     queued += 1
-    const run = queue.then(task, task).finally(() => {
+    let released = false
+    return () => {
+      if (released) return
+      released = true
       queued -= 1
-    })
+    }
+  }
+
+  const enqueue = (task, release) => {
+    const run = queue.then(task, task).finally(release)
     queue = run.catch(() => {})
     return run
   }
@@ -252,56 +266,78 @@ async function runServer() {
       }
 
       if (request.method === 'POST' && url.pathname === '/api/render') {
-        const body = await readJsonBody(request)
-        const brief = body.brief ?? body
-        const options = body.options && typeof body.options === 'object' ? body.options : {}
-        const format = normalizeFormat(options.format ?? url.searchParams.get('format'))
-        const result = await serial(() => renderer.render(brief, { ...options, format }))
+        let release
+        try {
+          release = reserveSlot()
+          const body = await readJsonBody(request)
+          const brief = body.brief ?? body
+          const options = body.options && typeof body.options === 'object' ? body.options : {}
+          const format = normalizeFormat(options.format ?? url.searchParams.get('format'))
+          const result = await enqueue(() => renderer.render(brief, { ...options, format }), release)
+          release = undefined
 
-        if (url.searchParams.get('json') === '1' || String(request.headers.accept || '').includes('application/json')) {
-          jsonResponse(response, 200, {
-            ok: true,
-            width: result.width,
-            height: result.height,
-            scale: result.scale,
-            capped: result.capped,
-            format,
-            kind: result.doc.kind,
-            template: result.doc.kind === 'tier' ? 'tier' : result.doc.templateId,
-            ratio: result.doc.ratio,
-            dataUrl: result.dataUrl,
-            consoleErrors: result.consoleErrors,
+          if (url.searchParams.get('json') === '1' || String(request.headers.accept || '').includes('application/json')) {
+            jsonResponse(response, 200, {
+              ok: true,
+              width: result.width,
+              height: result.height,
+              scale: result.scale,
+              capped: result.capped,
+              format,
+              kind: result.doc.kind,
+              template: result.doc.kind === 'tier' ? 'tier' : result.doc.templateId,
+              ratio: result.doc.ratio,
+              dataUrl: result.dataUrl,
+              consoleErrors: result.consoleErrors,
+            })
+            return
+          }
+
+          const { mime, buffer } = parseDataUrl(result.dataUrl)
+          const extension = extensionFor(format)
+          response.writeHead(200, {
+            'Content-Type': mime,
+            'Content-Length': buffer.length,
+            'Content-Disposition': `inline; filename="annual-poster.${extension}"`,
+            'Cache-Control': 'no-store',
+            'X-Annual-Width': String(result.width),
+            'X-Annual-Height': String(result.height),
+            'X-Annual-Scale': String(result.scale),
+            'X-Annual-Template': result.doc.kind === 'tier' ? 'tier' : result.doc.templateId,
+            'X-Annual-Ratio': result.doc.ratio,
           })
+          response.end(buffer)
           return
+        } finally {
+          release?.()
         }
-
-        const { mime, buffer } = parseDataUrl(result.dataUrl)
-        const extension = extensionFor(format)
-        response.writeHead(200, {
-          'Content-Type': mime,
-          'Content-Length': buffer.length,
-          'Content-Disposition': `inline; filename="annual-poster.${extension}"`,
-          'Cache-Control': 'no-store',
-          'X-Annual-Width': String(result.width),
-          'X-Annual-Height': String(result.height),
-          'X-Annual-Scale': String(result.scale),
-          'X-Annual-Template': result.doc.kind === 'tier' ? 'tier' : result.doc.templateId,
-          'X-Annual-Ratio': result.doc.ratio,
-        })
-        response.end(buffer)
-        return
       }
 
       jsonResponse(response, 404, { ok: false, error: '接口不存在' })
     } catch (error) {
+      if (response.destroyed || (request.destroyed && !request.complete)) return
       const message = error instanceof Error ? error.message : String(error)
       const status =
         error instanceof HttpError ? error.status : error?.code === 'RENDER_TIMEOUT' ? 504 : 400
-      if (!response.headersSent) jsonResponse(response, status, { ok: false, error: message })
-      else response.destroy()
+      // 队列满或大包被拒时请求体还没读完：响应后关闭连接，
+      // 不再继续接收剩余 body，也避免 keep-alive 把未消费的数据留给下一个请求。
+      const closeConnection = !request.complete
+      if (closeConnection && !response.headersSent) {
+        response.once('finish', () => request.destroy())
+      }
+      if (!response.headersSent) {
+        jsonResponse(
+          response,
+          status,
+          { ok: false, error: message },
+          closeConnection ? { Connection: 'close' } : {},
+        )
+      } else response.destroy()
     }
   })
 
+  // 防止慢速/大量连接无限占用文件描述符；队列本身仍负责渲染背压。
+  server.maxConnections = 16
   // 防止慢速请求长期占住连接；渲染本身不受这两个超时限制。
   server.requestTimeout = 60_000
   server.headersTimeout = 15_000

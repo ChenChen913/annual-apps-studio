@@ -14,6 +14,7 @@
     "verify:layout": "node scripts/verify-layout.mjs",
     "verify:risk": "node scripts/verify-risk.mjs",
     "verify:renderer": "node scripts/verify-renderer.mjs",
+    "verify:http": "node scripts/verify-http.mjs",
     "capture:gallery": "node scripts/capture-gallery.mjs",
     "ai": "node scripts/ai.mjs",
     "ai:serve": "node scripts/ai.mjs serve",
