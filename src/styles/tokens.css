@@ -17,45 +17,44 @@
 }
 
 :root {
-  /* 编辑器底色与文字 */
-  --paper: #eef0ea;
-  --card: #ffffff;
-  --field: #fbfcfa;
-  --field-soft: #f6f8f5;
-  --ink: #1e2723;
-  --ink-soft: #3a463f;
-  --muted: #75827a;
-  --muted-weak: #a4aea7;
-  --line: #dfe4dd;
-  --line-soft: #e8ece5;
+  /* 纸面与文字 */
+  --paper: #f2f0e8;
+  --panel: #f7f4ec;
+  --card: #fbf9f2;
+  --field: #f8f5ed;
+  --field-soft: #efebe1;
+  --ink: #121510;
+  --ink-soft: #343a31;
+  --muted: #5c6359;
+  --muted-weak: #62695f;
+  --line: #d3cfc2;
+  --line-soft: #e3dfd4;
 
-  /* 强调色 */
-  --accent: #2f6b58;
-  --accent-hover: #265846;
-  --accent-soft: #e4efe9;
+  /* 强调色与语义色 */
+  --accent: #2446ff;
+  --accent-hover: #1734d6;
+  --accent-soft: #e7e9ff;
+  --signal: #c53a12;
+  --signal-soft: #fff0ea;
+  --danger: #b72f25;
+  --danger-soft: #fbe9e6;
+  --warn: #a36116;
 
-  /* 画布与舞台（编辑器右侧的深色区域） */
-  --stage: #1d2521;
-  --stage-deep: #16211d;
-  --stage-fg: #f3efe6;
-  --stage-line: rgba(255, 255, 255, 0.1);
+  /* 舞台 */
+  --stage: #0b0e14;
+  --stage-deep: #07090d;
+  --stage-fg: #f5f3ea;
+  --stage-line: rgba(255, 255, 255, 0.13);
 
-  /* 状态色 */
-  --danger: #b44a4a;
-  --danger-soft: #fdf5f5;
-  --warn: #d69b2d;
+  /* 尺度与形状 */
+  --topbar-h: 76px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-pill: 0px;
+  --shadow-pop: 0 24px 70px rgba(8, 10, 14, 0.28);
 
-  /* 形状 */
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-pill: 999px;
-
-  /* 阴影 */
-  --shadow-card: 0 12px 30px rgba(30, 39, 35, 0.07);
-  --shadow-pop: 0 18px 44px rgba(30, 39, 35, 0.16);
-
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+  font-family: var(--font-ui);
   color: var(--ink);
   background: var(--paper);
   font-synthesis: none;
@@ -76,15 +75,17 @@ body,
 }
 
 body {
-  background:
-    radial-gradient(circle at 15% 0%, rgba(255, 255, 255, 0.9), transparent 34rem),
-    radial-gradient(circle at 85% 100%, rgba(207, 221, 212, 0.55), transparent 30rem),
-    var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 

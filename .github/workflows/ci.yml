@@ -49,3 +49,37 @@ jobs:
         run: npm run verify:http
         env:
           CHROME_PATH: /usr/bin/google-chrome
+
+      - name: 可访问性回归（真实浏览器）
+        run: npm run verify:a11y
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+
+  visual:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 类型检查与构建
+        run: npm run build
+
+      - name: 视觉回归（1440 / 1024 / 768 / 390）
+        run: npm run verify:visual
+
+      - name: 保存视觉差异
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-regression
+          path: test-results/visual
+          if-no-files-found: ignore
+          retention-days: 14

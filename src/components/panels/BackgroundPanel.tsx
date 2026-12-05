@@ -105,6 +105,7 @@ export function BackgroundPanel() {
                 key={background.id}
                 className={`bg-card ${active ? 'active' : ''}`}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setBackground(background.id)}
                 title={`${background.family} · ${background.name}`}
               >
@@ -131,6 +132,7 @@ export function BackgroundPanel() {
             <button
               className={`bg-card ${doc.bg === 'custom' ? 'active' : ''}`}
               type="button"
+              aria-pressed={doc.bg === 'custom'}
               onClick={useCustomBackground}
               title="我上传的照片"
             >

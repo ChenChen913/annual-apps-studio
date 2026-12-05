@@ -12,6 +12,7 @@ dist
 dist-ssr
 ai-output
 .cache
+test-results
 *.local
 
 # Editor directories and files

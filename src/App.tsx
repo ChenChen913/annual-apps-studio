@@ -243,20 +243,49 @@ function App() {
 
       <main className="studio-main">
         <aside className="panel studio-panel">
-          <nav className="panel-tabs" aria-label="编辑面板">
-            {TABS.map((item) => (
+          <nav className="panel-tabs" role="tablist" aria-label="编辑面板">
+            {TABS.map((item, index) => (
               <button
                 key={item.id}
+                id={`panel-tab-${item.id}`}
                 type="button"
+                role="tab"
                 data-tab={item.id}
+                aria-selected={tab === item.id}
+                aria-controls={tab === item.id ? `panel-${item.id}` : undefined}
+                tabIndex={tab === item.id ? 0 : -1}
                 className={tab === item.id ? 'active' : ''}
                 onClick={() => setTab(item.id)}
+                onKeyDown={(event) => {
+                  const key = event.key
+                  if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') {
+                    return
+                  }
+                  event.preventDefault()
+                  const next =
+                    key === 'Home'
+                      ? 0
+                      : key === 'End'
+                        ? TABS.length - 1
+                        : (index + (key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length
+                  setTab(TABS[next].id)
+                  const buttons =
+                    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+                  buttons?.[next]?.focus()
+                }}
               >
                 {item.label}
               </button>
             ))}
           </nav>
-          <div className="panel-scroll" ref={panelScrollRef}>
+          <div
+            className="panel-scroll"
+            id={`panel-${tab}`}
+            role="tabpanel"
+            aria-labelledby={`panel-tab-${tab}`}
+            tabIndex={0}
+            ref={panelScrollRef}
+          >
             {tab === 'content' && <ContentPanel />}
             {tab === 'style' && <ThemePanel />}
             {tab === 'background' && <BackgroundPanel />}
@@ -276,6 +305,7 @@ function App() {
                   type="button"
                   data-ratio={ratio.id}
                   className={doc.ratio === ratio.id ? 'active' : ''}
+                  aria-pressed={doc.ratio === ratio.id}
                   onClick={() => setRatio(ratio.id)}
                   title={ratio.hint}
                 >

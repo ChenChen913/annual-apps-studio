@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { getCanvas } from '../data/ratios'
+import { trapTabKey } from '../lib/focusTrap'
 import type { PosterDoc } from '../types'
 import { Poster } from './Poster'
 
@@ -21,6 +22,7 @@ export function FullscreenPreview({ doc, onClose }: FullscreenPreviewProps) {
   const canvas = getCanvas(doc.ratio)
   const stageRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
   const [fitScale, setFitScale] = useState(0.5)
   const [actualSize, setActualSize] = useState(false)
@@ -62,7 +64,11 @@ export function FullscreenPreview({ doc, onClose }: FullscreenPreviewProps) {
     closeRef.current?.focus()
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') {
+        onClose()
+        return
+      }
+      trapTabKey(dialogRef.current, event)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
@@ -75,6 +81,8 @@ export function FullscreenPreview({ doc, onClose }: FullscreenPreviewProps) {
   return createPortal(
     <div
       className="fullscreen-preview"
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="海报全屏预览"

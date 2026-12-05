@@ -74,7 +74,7 @@
 }
 
 .draft-load:hover {
-  border-color: rgba(47, 107, 88, 0.4);
+  border-color: rgba(36, 70, 255, 0.4);
   background: var(--accent-soft);
 }
 
@@ -105,7 +105,7 @@
 }
 
 .preset-card:hover {
-  border-color: rgba(47, 107, 88, 0.35);
+  border-color: rgba(36, 70, 255, 0.35);
   background: var(--card);
 }
 
@@ -129,14 +129,14 @@
 }
 
 .template-card:hover {
-  border-color: rgba(47, 107, 88, 0.35);
+  border-color: rgba(36, 70, 255, 0.35);
   background: var(--card);
 }
 
 .template-card.active {
   border-color: var(--accent);
   background: var(--card);
-  box-shadow: 0 0 0 3px rgba(47, 107, 88, 0.1);
+  box-shadow: 0 0 0 3px rgba(36, 70, 255, 0.1);
 }
 
 .template-thumb {

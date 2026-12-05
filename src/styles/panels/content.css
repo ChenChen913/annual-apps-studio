@@ -118,12 +118,12 @@
 
 .app-list.drop-end {
   border-radius: 6px;
-  outline: 2px dashed rgba(47, 107, 88, 0.35);
+  outline: 2px dashed rgba(36, 70, 255, 0.35);
   outline-offset: 3px;
 }
 
 .icon-btn.active {
-  border-color: rgba(47, 107, 88, 0.4);
+  border-color: rgba(36, 70, 255, 0.4);
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -306,7 +306,7 @@
 }
 
 .app-thumb:hover {
-  border-color: rgba(47, 107, 88, 0.4);
+  border-color: rgba(36, 70, 255, 0.4);
 }
 
 .app-thumb img {
@@ -375,7 +375,7 @@
 
 .focus-row input[type="range"] {
   flex: 1;
-  accent-color: #2f6b58;
+  accent-color: var(--accent);
 }
 
 .focus-row b {

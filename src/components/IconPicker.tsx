@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { ICON_CATEGORIES, ICON_LIBRARY, ICON_MAP, type IconCategory } from '../data/icons'
 import { processIconFile } from '../lib/icon'
+import { getFocusableElements, trapTabKey } from '../lib/focusTrap'
 import {
   assertDataImageSize,
   assertImageFileSize,
@@ -89,6 +90,7 @@ export function IconPicker({
   const [savingKey, setSavingKey] = useState<string | null>(null)
 
   const fileRef = useRef<HTMLInputElement>(null)
+  const modalRef = useRef<HTMLDivElement>(null)
   const abortRef = useRef<AbortController | null>(null)
 
   const favorites = useIconLibraryStore((state) => state.favorites)
@@ -110,10 +112,22 @@ export function IconPicker({
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current()
+      if (event.key === 'Escape') {
+        onCloseRef.current()
+        return
+      }
+      trapTabKey(modalRef.current, event)
     }
     window.addEventListener('keydown', onKey)
+    const focusTimer = window.setTimeout(() => {
+      const target =
+        modalRef.current?.querySelector<HTMLElement>('.icon-modal .text-input, .modal-search input') ??
+        getFocusableElements(modalRef.current)[0] ??
+        modalRef.current
+      target?.focus()
+    }, 0)
     return () => {
+      window.clearTimeout(focusTimer)
       window.removeEventListener('keydown', onKey)
       abortRef.current?.abort()
     }
@@ -296,7 +310,7 @@ export function IconPicker({
 
   return createPortal(
     <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div className="icon-modal" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="icon-modal" ref={modalRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title}>
         <header className="modal-head">
           <div>
             <h3>{title}</h3>

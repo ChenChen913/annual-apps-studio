@@ -19,9 +19,9 @@
 }
 
 .content-type-card.is-active {
-  border-color: rgba(47, 107, 88, 0.45);
+  border-color: rgba(36, 70, 255, 0.45);
   background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px rgba(47, 107, 88, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(36, 70, 255, 0.1);
 }
 
 /* 类型为奇数时，最后一张跨两列，避免右下角留空 */
@@ -91,7 +91,7 @@
 .style-lock-note {
   margin-bottom: 8px;
   padding: 7px 9px;
-  border: 1px solid rgba(47, 107, 88, 0.22);
+  border: 1px solid rgba(36, 70, 255, 0.22);
   border-radius: 9px;
   background: var(--accent-soft);
   color: var(--ink-soft);

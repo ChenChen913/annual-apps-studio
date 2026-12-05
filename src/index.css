@@ -2,28 +2,18 @@
 
 @import "./styles/tokens.css";
 @import "./styles/poster.css";
-@import "./styles/shell.css";
 @import "./styles/poster-background.css";
-@import "./styles/controls-base.css";
-@import "./styles/stage.css";
 @import "./styles/preview-drag.css";
-@import "./styles/fullscreen-preview.css";
-@import "./styles/panels/controls.css";
 @import "./styles/panels/content.css";
 @import "./styles/panels/template.css";
 @import "./styles/panels/content-types.css";
 @import "./styles/panels/drafts.css";
-@import "./styles/panels/background.css";
-@import "./styles/panels/project.css";
-@import "./styles/panels/icon-picker.css";
 @import "./styles/templates/base.css";
 @import "./styles/templates/pixel.css";
 @import "./styles/templates/cute.css";
 @import "./styles/templates/magazine.css";
 @import "./styles/templates/minimal.css";
 @import "./styles/templates/cyber.css";
-@import "./styles/shell-mobile.css";
-@import "./styles/shell-ratio.css";
 @import "./styles/templates/ratio-overrides.css";
 @import "./styles/templates/journal.css";
 @import "./styles/templates/brutalist.css";
@@ -41,3 +31,4 @@
 @import "./styles/font-pairings.css";
 @import "./styles/error.css";
 @import "./styles/studio.css";
+@import "./styles/panels/icon-picker.css";

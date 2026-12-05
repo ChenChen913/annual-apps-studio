@@ -111,12 +111,14 @@ npm run verify:layout # 真实浏览器里逐个切换模板 × 画幅，检查�
 npm run verify:risk   # 真实浏览器里验证 AI 存档隔离、读取失败保护、旧草稿迁移与 PWA 离线
 npm run verify:renderer # 验证渲染超时后重建浏览器、下一张可渲染，并检查 HTTP 504 与 CLI 烟测
 npm run verify:http   # 验证队列满时先返回 429（不读 body）、槽位释放与 40MB 请求体边界
+npm run verify:a11y   # 面板 tab 语义 / 键盘切换 / aria 状态 / 模态焦点陷阱 / 文字对比度
+npm run verify:visual # 1440 / 1024 / 768 / 390 的视觉回归；加 -- --update 更新基线
 npm run build        # tsc -b + vite build
 npm run capture:gallery # 重新生成 docs/assets 下的风格拼图、编辑器截图与 GIF
 ```
 
-> `verify:layout`、`verify:risk`、`verify:renderer`、`verify:http` 与 `capture:gallery` 需要本机装有 Chrome 或 Edge（脚本直接用系统浏览器，不下载 Playwright 浏览器包），
-> `verify:layout` 与 `verify:risk` 还需要先 `npm run build` 生成 `dist/`；GIF 另需 `ffmpeg`。
+> `verify:layout`、`verify:risk`、`verify:renderer`、`verify:http`、`verify:a11y`、`verify:visual` 与 `capture:gallery` 需要本机装有 Chrome 或 Edge（脚本直接用系统浏览器，不下载 Playwright 浏览器包），
+> `verify:layout`、`verify:risk`、`verify:a11y` 与 `verify:visual` 还需要先 `npm run build` 生成 `dist/`；GIF 另需 `ffmpeg`。
 >
 > Service Worker 只在生产构建注册，缓存名带构建哈希，发版后旧缓存自动清理；部署到线上需要 HTTPS。
 >
@@ -203,9 +205,10 @@ src/
     IconPicker.tsx      # 图标选择器（内置 / 我的 / 在线 三 Tab）
     templates/          # 通用模板组件 + Tier（榜单）+ Receipt（小票）+ Todo（便签）+ CoverWall（封面墙）+ Shelf（书架）
   styles/
-    tokens.css          # 设计令牌（配色、圆角、阴影）
-    shell.css           # 顶栏与页面骨架
-    panels/*.css        # 四个面板 + 图标选择器
+    tokens.css          # 设计令牌与全局基础样式（配色、字体、圆角、阴影）
+    studio.css          # ANNUAL 26 工作台界面层：外壳、面板、舞台、全屏
+    preview-drag.css    # 预览内拖拽的 ghost / marker
+    panels/*.css        # 面板的结构性样式 + 图标选择器
     templates/*.css     # 每套模板一份，index.css 按原顺序 @import
   store/
     posterStore.ts      # 文档状态、撤销重做、持久化
@@ -234,8 +237,11 @@ scripts/
   verify-risk.mjs       # 真实浏览器里的高风险回归（存档隔离 / 读取失败 / 旧草稿 / PWA）
   verify-renderer.mjs   # 渲染器超时与浏览器自动恢复
   verify-http.mjs       # HTTP 队列背压、槽位释放与请求体边界
+  verify-a11y.mjs       # 面板 tab 语义、aria 状态、模态焦点陷阱与对比度
+  verify-visual.mjs     # 1440 / 1024 / 768 / 390 的视觉回归（pixelmatch）
   capture-gallery.mjs   # 生成 README 用的截图与 GIF
   sw.template.js        # Service Worker 模板，构建时注入缓存清单
+tests/visual/baseline/  # 视觉回归基线截图
 examples/ai/            # 书单、音乐、榜单的 brief 示例
 docs/
   assets/               # README 截图（styles.jpg / editor.jpg / demo.gif）
