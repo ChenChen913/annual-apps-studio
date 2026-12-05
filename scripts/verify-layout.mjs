@@ -13,8 +13,11 @@
  */
 import { spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const PORT = 4178
 const CANDIDATES = [
   process.env.CHROME_PATH,
@@ -33,10 +36,20 @@ if (!executablePath) {
   process.exit(2)
 }
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
-  shell: true,
-  stdio: 'ignore',
-})
+const server = spawn(
+  process.execPath,
+  [join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--port', String(PORT), '--strictPort'],
+  { cwd: ROOT, stdio: 'ignore' },
+)
+
+function stopChild(child) {
+  if (!child || child.exitCode !== null) return
+  if (process.platform === 'win32') {
+    spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' })
+    return
+  }
+  child.kill('SIGTERM')
+}
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -257,7 +270,9 @@ try {
   }
 
   await browser.close()
-  console.log(`已检查 ${checked} 个「模板 × 画幅」组合`)} finally {  server.kill()
+  console.log(`已检查 ${checked} 个「模板 × 画幅」组合`)
+} finally {
+  stopChild(server)
 }
 
 if (problems.length) {
