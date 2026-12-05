@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { pickDropTarget, resolveInsertIndex, type DropCandidate, type DropTarget } from '../lib/previewDrag'
+import { resolveDrop, type DropCandidate, type DropResolution } from '../lib/previewDrag'
 import { usePosterStore } from '../store/posterStore'
 import { useUiStore } from '../store/uiStore'
 import type { PosterDoc } from '../types'
@@ -13,7 +13,7 @@ type GhostState = {
   size: number
 }
 
-type MarkerState = { left: number; top: number; height: number }
+type MarkerState = { left: number; top: number; width: number; height: number }
 
 type CategoryState = { left: number; top: number; width: number; height: number }
 
@@ -31,7 +31,7 @@ type Session = {
   iconSize: number
   started: boolean
   candidates: Candidate[]
-  target: DropTarget | null
+  target: DropResolution | null
   categoryTarget: string | null
   sourceEl: HTMLElement
 }
@@ -62,7 +62,7 @@ export function PreviewDrag({ doc, children }: { doc: PosterDoc; children: React
   const commitMove = (session: Session) => {
     if (session.target) {
       const target = session.target
-      const insert = resolveInsertIndex(target)
+      const insert = target.index
       // 拖回原位：before 自己 / after 自己都不产生新顺序，也不该记一步撤销
       if (target.categoryId === session.fromCategoryId) {
         if (insert === session.fromIndex || insert === session.fromIndex + 1) return
@@ -157,35 +157,49 @@ export function PreviewDrag({ doc, children }: { doc: PosterDoc; children: React
     }
 
     const updateTarget = (x: number, y: number) => {
-      const hit = pickDropTarget(x, y, session.candidates)
+      // 指针离开画布就不再吸附，避免在舞台空白处松手也把图标移走
+      const rootRect = root.getBoundingClientRect()
+      if (x < rootRect.left || x > rootRect.right || y < rootRect.top || y > rootRect.bottom) {
+        clearIndicators()
+        return
+      }
+
+      const under =
+        typeof document.elementFromPoint === 'function'
+          ? document.elementFromPoint(x, y)
+          : null
+      // 拖回自己身上：保持原位，不找邻居顶替
+      if (under?.closest<HTMLElement>('[data-app-id]') === sourceEl) {
+        clearIndicators()
+        return
+      }
+
+      // 不设距离上限：落在图标之间、行距里、分类留白上都会吸到最近的条目，
+      // 再按目标分类的行列结构换算插入位置
+      const hit = resolveDrop(x, y, session.candidates)
       if (hit) {
         const changed =
           !session.target ||
           session.target.appId !== hit.appId ||
-          session.target.side !== hit.side
+          session.target.index !== hit.index
         session.target = hit
         session.categoryTarget = null
         if (changed) {
+          const gap = 5
+          const thickness = 3
+          const { rect, side } = hit.anchor
           setMarker({
-            left: hit.side === 'before' ? hit.rect.left - 5 : hit.rect.left + hit.rect.width + 5,
-            top: hit.rect.top,
-            height: hit.rect.height,
+            left: side === 'before' ? rect.left - gap : rect.left + rect.width + gap,
+            top: rect.top,
+            width: thickness,
+            height: rect.height,
           })
           setCategoryHit(null)
         }
         return
       }
 
-      // 没有落到图标上：看指针是否落在某个分类容器里，落在里面就追加到该分类末尾
-      const under =
-        typeof document.elementFromPoint === 'function'
-          ? document.elementFromPoint(x, y)
-          : null
-      const underApp = under?.closest<HTMLElement>('[data-app-id]')
-      if (underApp === sourceEl) {
-        clearIndicators()
-        return
-      }
+      // 分类里一个条目都没有时，指针落在分类容器上就追加到末尾
       const categoryEl = under?.closest<HTMLElement>('[data-category-id]')
       const categoryId = categoryEl?.dataset.categoryId
       if (!categoryEl || !categoryId || !root.contains(categoryEl)) {
@@ -302,7 +316,12 @@ export function PreviewDrag({ doc, children }: { doc: PosterDoc; children: React
         createPortal(
           <div
             className="preview-drag-marker"
-            style={{ left: marker.left, top: marker.top, height: marker.height }}
+            style={{
+              left: marker.left,
+              top: marker.top,
+              width: marker.width,
+              height: marker.height,
+            }}
             aria-hidden="true"
           />,
           document.body,
