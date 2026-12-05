@@ -27,6 +27,7 @@ vi.mock('../src/lib/storage', () => {
 })
 
 import { buildAiDoc, getAiSchema, type AiBrief } from '../src/lib/aiBridge'
+import { IMAGE_LIMITS } from '../src/lib/limits'
 
 const COVER = 'data:image/png;base64,iVBORw0KGgo='
 
@@ -161,6 +162,19 @@ describe('AI brief → 海报文档', () => {
     expect(() => buildAiDoc({ kind: 'nope' } as unknown as AiBrief)).toThrow(/kind/)
     const items = Array.from({ length: 121 }, (_, index) => ({ name: `条目 ${index}` }))
     expect(() => buildAiDoc({ kind: 'list', items })).toThrow(/120/)
+  })
+
+  it('拒绝超限的显式封面与背景 data URL', () => {
+    const prefix = 'data:image/png;base64,'
+    const oversizedCover = `${prefix}${'A'.repeat(IMAGE_LIMITS.cover.dataUrlChars)}`
+    expect(() =>
+      buildAiDoc({ kind: 'films', items: [{ name: '奥德赛', cover: oversizedCover }] }),
+    ).toThrow(/封面数据超过 5MB/)
+
+    const oversizedBackground = `${prefix}${'A'.repeat(IMAGE_LIMITS.background.dataUrlChars)}`
+    expect(() =>
+      buildAiDoc({ kind: 'books', backgroundImage: oversizedBackground, items: [{ name: '一本书' }] }),
+    ).toThrow(/背景图片数据超过 20MB/)
   })
 })
 

@@ -4,6 +4,7 @@ import { EXPORT_PRESETS } from '../../data/presets'
 import { CONTENT_KINDS } from '../../data/contentKinds'
 import { getCanvas } from '../../data/ratios'
 import { downloadProjectFile, readProjectFile } from '../../lib/project'
+import { assertProjectFileSize } from '../../lib/limits'
 import type { Draft } from '../../lib/drafts'
 import { downloadMarkdown, downloadPlainText } from '../../lib/markdown'
 import { printPoster } from '../../lib/print'
@@ -59,10 +60,25 @@ export function ProjectPanel() {
       preset.format === doc.exportFormat,
   )
 
+  const handleExport = () => {
+    try {
+      downloadProjectFile(doc)
+    } catch (error) {
+      console.error(error)
+      showToast(error instanceof Error ? error.message : '项目文件导出失败')
+    }
+  }
+
   const handleImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
+    try {
+      assertProjectFileSize(file.size)
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : '项目文件过大')
+      return
+    }
     const confirmed = await askConfirm({
       title: '导入项目文件？',
       message: '导入会覆盖当前海报的全部内容。建议先导出一份当前项目，或用 Ctrl / Cmd + Z 撤销。',
@@ -107,7 +123,7 @@ export function ProjectPanel() {
           当前内容会自动保存到浏览器本地数据库（IndexedDB），刷新或关闭页面都不会丢失。上传的图片也包含在项目里。
         </p>
         <div className="mt-3 flex flex-col gap-2">
-          <button className="btn w-full" type="button" onClick={() => downloadProjectFile(doc)}>
+          <button className="btn w-full" type="button" onClick={handleExport}>
             <FileJson size={14} />
             导出项目文件
           </button>

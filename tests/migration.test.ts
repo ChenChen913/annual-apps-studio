@@ -3,7 +3,8 @@ import { CONTENT_KIND_LIST, CONTENT_KINDS } from '../src/data/contentKinds'
 import { createDefaultDoc } from '../src/data/defaultProject'
 import { TEMPLATES } from '../src/data/templates'
 import { createTierBlankDoc, createTierDoc } from '../src/data/tierSample'
-import { createProjectFile, readProjectData, sanitizeDoc, sanitizeProject } from '../src/lib/project'
+import { createProjectFile, readProjectData, readProjectFile, sanitizeDoc, sanitizeProject } from '../src/lib/project'
+import { IMAGE_LIMITS, MAX_PROJECT_FILE_BYTES } from '../src/lib/limits'
 
 describe('schema v4 迁移', () => {
   it('13 个模板的旧文档都能补出 kind', () => {
@@ -71,6 +72,26 @@ describe('schema v4 迁移', () => {
       activePageId: 'p2',
     }
     expect(() => readProjectData(file)).toThrow(/只支持单页项目/)
+  })
+
+  it('超大项目文件在 file.text() 之前就被拒绝', async () => {
+    const file = {
+      size: MAX_PROJECT_FILE_BYTES + 1,
+      text: async () => {
+        throw new Error('不应读取超大文件')
+      },
+    } as unknown as File
+    await expect(readProjectFile(file)).rejects.toThrow(/32MB/)
+  })
+
+  it('项目内单张背景图超过 20MB 时拒绝导入', () => {
+    const prefix = 'data:image/webp;base64,'
+    const doc = {
+      ...createDefaultDoc(),
+      bg: 'custom',
+      customBg: `${prefix}${'A'.repeat(IMAGE_LIMITS.background.dataUrlChars)}`,
+    }
+    expect(() => readProjectData(doc)).toThrow(/背景图片数据超过 20MB/)
   })
 })
 

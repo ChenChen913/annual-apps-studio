@@ -666,6 +666,7 @@ export function ContentPanel() {
               : `添加${entryLabel}`
           }
           assetLabel={spec.showCover ? '封面' : '图标'}
+          assetKind={spec.showCover ? 'cover' : 'icon'}
           processFile={spec.showCover ? processCoverFile : undefined}
           currentLibraryId={picker.mode === 'replace' ? picker.libraryId : null}
           canReset={picker.mode === 'replace' && picker.canReset}

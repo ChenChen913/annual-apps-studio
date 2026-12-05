@@ -16,6 +16,11 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { ICON_CATEGORIES, ICON_LIBRARY, ICON_MAP, type IconCategory } from '../data/icons'
 import { processIconFile } from '../lib/icon'
+import {
+  assertDataImageSize,
+  assertImageFileSize,
+  type ImageKind,
+} from '../lib/limits'
 import { rasterizeRemoteIcon, searchOnlineIcons, type OnlineIcon } from '../lib/onlineIcons'
 import { useIconLibraryStore, type SavedIcon } from '../store/iconLibraryStore'
 import { useUiStore } from '../store/uiStore'
@@ -31,6 +36,8 @@ type IconPickerProps = {
   canReset?: boolean
   /** 上传按钮与文案里的素材名：默认「图标」，封面场景传「封面」 */
   assetLabel?: string
+  /** 素材类型决定文件/数据体积上限；默认图标，封面场景传 cover */
+  assetKind?: ImageKind
   /** 上传处理函数：图标走方形圆角裁切，封面走原比例压缩 */
   processFile?: (file: File) => Promise<string>
   onClose: () => void
@@ -61,6 +68,7 @@ export function IconPicker({
   currentLibraryId,
   canReset,
   assetLabel = '图标',
+  assetKind = 'icon',
   processFile = processIconFile,
   onClose,
   onPick,
@@ -151,6 +159,14 @@ export function IconPicker({
   if (!open) return null
 
   const pick = (icon: IconPick, pickedName?: string, recentKey?: string) => {
+    if (icon.iconSrc) {
+      try {
+        assertDataImageSize(icon.iconSrc, assetKind)
+      } catch (error) {
+        setError(error instanceof Error ? error.message : `${assetLabel}数据过大`)
+        return
+      }
+    }
     if (recentKey) touchRecent(recentKey)
     if (mode === 'replace') {
       onPick(icon)
@@ -176,6 +192,12 @@ export function IconPicker({
       pick({ libraryId: null, iconSrc: icon.src }, undefined, icon.id)
       return
     }
+    try {
+      assertDataImageSize(icon.src, assetKind)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : `${assetLabel}数据过大`)
+      return
+    }
     setSelection({ libraryId: null, iconSrc: icon.src })
     if (!name.trim()) setName(icon.label)
   }
@@ -186,6 +208,7 @@ export function IconPicker({
     setError(null)
     try {
       const src = await rasterizeRemoteIcon(icon.url)
+      assertDataImageSize(src, assetKind)
       if (alsoSave) {
         const id = saveIcon({
           label: icon.name,
@@ -206,7 +229,12 @@ export function IconPicker({
       if (alsoSave) setTab('mine')
     } catch (err) {
       console.error(err)
-      setError('在线图标加载失败，请检查网络后重试；也可以改用本地上传')
+      const message = err instanceof Error ? err.message : ''
+      setError(
+        /数据超过/.test(message)
+          ? message
+          : '在线图标加载失败，请检查网络后重试；也可以改用本地上传',
+      )
     } finally {
       setSavingKey(null)
     }
@@ -238,14 +266,17 @@ export function IconPicker({
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
-    if (file.size > 5 * 1024 * 1024) {
-      setError('图标文件请控制在 5MB 以内')
+    try {
+      assertImageFileSize(file, assetKind)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : `${assetLabel}文件过大`)
       return
     }
     setBusy(true)
     setError(null)
     try {
       const dataUrl = await processFile(file)
+      assertDataImageSize(dataUrl, assetKind)
       if (mode === 'replace') {
         onPick({ libraryId: null, iconSrc: dataUrl })
         onClose()
@@ -255,7 +286,7 @@ export function IconPicker({
       if (!name.trim()) setName(file.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 30))
     } catch (err) {
       console.error(err)
-      setError('图片处理失败，请换一张试试')
+      setError(err instanceof Error ? err.message : '图片处理失败，请换一张试试')
     } finally {
       setBusy(false)
     }

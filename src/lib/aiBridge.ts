@@ -14,6 +14,7 @@ import type {
 import { renderPosterDataUrl } from './export'
 import { isDarkColor } from './color'
 import { uid } from './id'
+import { assertDataImageSize } from './limits'
 import { matchLibraryIcon } from './iconMatch'
 import { sanitizeDoc } from './project'
 import { usePosterStore } from '../store/posterStore'
@@ -129,8 +130,10 @@ const SUGGESTED_TEMPLATES: Record<ContentKind, TemplateId[]> = {
 const RATIO_IDS = new Set<string>(RATIOS.map((ratio) => ratio.id))
 const TEMPLATE_IDS = new Set<string>(TEMPLATES.map((template) => template.id))
 
-function dataImage(value: unknown): string | null {
-  return typeof value === 'string' && value.startsWith('data:image/') ? value : null
+function dataImage(value: unknown, kind: 'icon' | 'cover' | 'background' = 'icon'): string | null {
+  if (typeof value !== 'string' || !value.startsWith('data:image/')) return null
+  assertDataImageSize(value, kind)
+  return value
 }
 
 const COVER_PALETTES: [string, string, string][] = [
@@ -239,7 +242,10 @@ function buildItem(input: AiItem, kind: ContentKind, allowAutoCover: boolean): A
   if (!input || typeof input !== 'object') return null
   const name = textValue(input.name, 30).trim()
   const explicitLibraryId = typeof input.libraryId === 'string' ? input.libraryId : null
-  const explicitIcon = dataImage(input.cover ?? input.icon ?? input.iconSrc)
+  const explicitIcon =
+    dataImage(input.cover, 'cover') ??
+    dataImage(input.icon, 'icon') ??
+    dataImage(input.iconSrc, 'icon')
   const isWork = kind === 'films' || kind === 'books' || kind === 'music'
   const iconSrc =
     explicitIcon ??
@@ -334,7 +340,7 @@ export function buildAiDoc(brief: AiBrief): PosterDoc {
 
   const footerInput =
     brief.footer && typeof brief.footer === 'object' ? brief.footer : undefined
-  const backgroundImage = dataImage(brief.backgroundImage)
+  const backgroundImage = dataImage(brief.backgroundImage, 'background')
   const background =
     typeof brief.background === 'string' && BACKGROUND_MAP.has(brief.background)
       ? brief.background

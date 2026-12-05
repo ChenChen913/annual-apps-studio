@@ -4,6 +4,7 @@ import { getTemplate, TEMPLATES } from '../data/templates'
 import { createDefaultDoc } from '../data/defaultProject'
 import { getFontPairing, sanitizeFontPairing, sanitizePosterFonts } from '../data/fonts'
 import { uid } from './id'
+import { assertProjectAssets, assertProjectFileSize } from './limits'
 import type {
   AppItem,
   Category,
@@ -276,9 +277,13 @@ export function projectFileName(doc: PosterDoc) {
 }
 
 export function downloadProjectFile(doc: PosterDoc) {
-  const blob = new Blob([JSON.stringify(createProjectFile(doc), null, 2)], {
+  const project = createProjectFile(doc)
+  assertProjectAssets(project, '导出')
+  const content = JSON.stringify(project, null, 2)
+  const blob = new Blob([content], {
     type: 'application/json',
   })
+  assertProjectFileSize(blob.size, '导出')
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
@@ -296,10 +301,12 @@ export function readProjectData(data: unknown): PosterDoc {
       `当前版本只支持单页项目，文件包含 ${project.pages.length} 页；已取消导入，避免丢失其他页面`,
     )
   }
+  assertProjectAssets(project)
   return doc
 }
 
 export async function readProjectFile(file: File): Promise<PosterDoc> {
+  assertProjectFileSize(file.size)
   const content = await file.text()
   let data: unknown
   try {

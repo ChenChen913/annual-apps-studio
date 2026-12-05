@@ -2,6 +2,7 @@ import { ImagePlus, Loader2, RotateCcw, Search, SlidersHorizontal, Upload } from
 import { useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { BACKGROUNDS, BACKGROUND_GROUPS, type BackgroundFamily } from '../../data/backgrounds'
 import { processBackgroundFile } from '../../lib/icon'
+import { assertDataImageSize, assertImageFileSize } from '../../lib/limits'
 import { usePosterStore } from '../../store/posterStore'
 import { useUiStore } from '../../store/uiStore'
 import { RangeField, SectionTitle } from '../ui'
@@ -38,18 +39,21 @@ export function BackgroundPanel() {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
-    if (file.size > 20 * 1024 * 1024) {
-      showToast('背景图片请控制在 20MB 以内')
+    try {
+      assertImageFileSize(file, 'background')
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : '背景图片文件过大')
       return
     }
     setBusy(true)
     try {
       const dataUrl = await processBackgroundFile(file)
+      assertDataImageSize(dataUrl, 'background')
       applyCustomBackground(dataUrl)
       showToast('背景已上传并应用')
     } catch (error) {
       console.error(error)
-      showToast('背景处理失败，请换一张图片试试')
+      showToast(error instanceof Error ? error.message : '背景处理失败，请换一张图片试试')
     } finally {
       setBusy(false)
     }

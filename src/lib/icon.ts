@@ -1,3 +1,5 @@
+import { assertDataImageSize, assertImageFileSize } from './limits'
+
 const ICON_SIZE = 512
 const MASK_N = 4.6
 let maskCache: Uint8ClampedArray | null = null
@@ -68,6 +70,7 @@ function getAlphaBounds(data: Uint8ClampedArray, width: number, height: number) 
 }
 
 export async function processIconFile(file: File): Promise<string> {
+  assertImageFileSize(file, 'icon')
   const image = await loadImage(file)
   const maxSource = 1600
   const ratio = Math.min(1, maxSource / Math.max(image.width, image.height))
@@ -113,10 +116,13 @@ export async function processIconFile(file: File): Promise<string> {
   }
   context.putImageData(imageData, 0, 0)
 
-  return target.toDataURL('image/webp', 0.92)
+  const dataUrl = target.toDataURL('image/webp', 0.92)
+  assertDataImageSize(dataUrl, 'icon')
+  return dataUrl
 }
 
 export async function processCoverFile(file: File): Promise<string> {
+  assertImageFileSize(file, 'cover')
   const image = await loadImage(file)
   const maxSide = 1440
   const ratio = Math.min(1, maxSide / Math.max(image.width, image.height))
@@ -130,10 +136,13 @@ export async function processCoverFile(file: File): Promise<string> {
   context.imageSmoothingQuality = 'high'
   // 封面保留原始比例，不裁方、不加圆角；裁切交给海报上的焦点
   context.drawImage(image, 0, 0, width, height)
-  return canvas.toDataURL('image/webp', 0.9)
+  const dataUrl = canvas.toDataURL('image/webp', 0.9)
+  assertDataImageSize(dataUrl, 'cover')
+  return dataUrl
 }
 
 export async function processBackgroundFile(file: File): Promise<string> {
+  assertImageFileSize(file, 'background')
   const image = await loadImage(file)
   const maxWidth = 2400
   const maxHeight = 1600
@@ -148,5 +157,7 @@ export async function processBackgroundFile(file: File): Promise<string> {
   if (!context) throw new Error('无法处理背景图片')
   context.imageSmoothingQuality = 'high'
   context.drawImage(image, 0, 0, width, height)
-  return canvas.toDataURL('image/webp', 0.88)
+  const dataUrl = canvas.toDataURL('image/webp', 0.88)
+  assertDataImageSize(dataUrl, 'background')
+  return dataUrl
 }

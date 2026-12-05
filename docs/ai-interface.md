@@ -294,6 +294,7 @@ npm run ai -- render --input examples/ai/ranking.json --out ai-output/ranking.pn
 - **跨源边界**：只接受 Host 为 `127.0.0.1:<AI_PORT>` / `localhost:<AI_PORT>` 的请求（防 DNS rebinding）；浏览器请求的 `Origin` 必须是本机 `http://127.0.0.1:*` 或 `http://localhost:*`，否则返回 403。响应不再发送 `Access-Control-Allow-Origin: *`，只回显通过校验的本机 Origin；curl / CLI / MCP 这类不带 Origin 的请求仍然放行。
 - **一次只渲染一张**：服务内部串行排队，最多 8 个请求处于排队/处理状态。队列容量在读取请求体之前检查；超出立即返回 429 并关闭连接，不再继续接收 body。连接数另限制为 16，避免慢连接占满文件描述符。
 - **请求体与超时**：JSON 请求体上限 40MB；`Content-Length` 超限会在读取前直接返回 413，chunked 超限会中断连接；请求体不完整返回 400。请求头 15 秒、请求体 60 秒超时。单张渲染默认 60 秒超时（`AI_RENDER_TIMEOUT_MS` 可改）；超时返回 504，当前请求失败，浏览器会自动重建，下一张可继续渲染。
+- **图片 data URL**：brief 里的图标 / 封面 data URL 上限 5MB，背景 data URL 上限 20MB；超限会返回明确错误，避免 Agent 传入超大 base64 拖慢渲染。
 - **浏览器依赖**：需要 Chrome 或 Edge；找不到时设置 `CHROME_PATH`。`playwright-core` 不自带浏览器。
 - **端口占用**：`AI_PORT` / `AI_VITE_PORT` 可改；Vite 使用 `--strictPort`，端口被占用会直接报错。
 - **大图**：2 倍 / 3 倍会显著增大 PNG；分享优先 2 倍，印刷再上 3 倍。
