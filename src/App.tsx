@@ -1,4 +1,4 @@
-import { Download, GripVertical, Loader2, Maximize2, Redo2, Undo2 } from 'lucide-react'
+import { Download, GripVertical, Loader2, Maximize2, Redo2, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AiBridge } from './components/AiBridge'
 import { ConfirmDialog } from './components/ConfirmDialog'
@@ -50,13 +50,21 @@ function App() {
 
   const posterRef = useRef<HTMLDivElement>(null)
   const previewAreaRef = useRef<HTMLDivElement>(null)
-  const [previewScale, setPreviewScale] = useState(0.55)
+  const [fitScale, setFitScale] = useState(0.55)
+  const [previewZoom, setPreviewZoom] = useState(1)
   const [tab, setTab] = useState<TabId>('content')
   const [exporting, setExporting] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const saveState = useSyncExternalStore(subscribeSaveState, getSaveState, getSaveState)
   const saveFailed = saveState === 'error' || saveState === 'read-error'
   const closeFullscreen = useCallback(() => setFullscreen(false), [])
+  const previewScale = Math.min(fitScale * previewZoom, 1)
+  const zoomed = previewZoom > 1
+  const togglePreviewZoom = useCallback(() => {
+    const next = previewZoom > 1 ? 1 : 2
+    setPreviewZoom(next)
+    showToast(next > 1 ? '已放大预览，可在预览内滑动查看' : '已恢复适应窗口')
+  }, [previewZoom, showToast])
 
   const template = getTemplate(doc.templateId)
   const kindSpec = CONTENT_KINDS[doc.kind]
@@ -71,7 +79,7 @@ function App() {
       const rect = element.getBoundingClientRect()
       const width = Math.max(280, rect.width - 52)
       const height = Math.max(200, rect.height - 52)
-      setPreviewScale(Math.min(width / canvas.width, height / canvas.height, 1))
+      setFitScale(Math.min(width / canvas.width, height / canvas.height, 1))
     }
     update()
     const observer = new ResizeObserver(update)
@@ -276,6 +284,17 @@ function App() {
                 </span>
               )}
               <button
+                className={`stage-zoom ${zoomed ? 'is-active' : ''}`}
+                type="button"
+                onClick={togglePreviewZoom}
+                aria-pressed={zoomed}
+                aria-label={zoomed ? '恢复适应窗口预览' : '放大预览，便于精细查看和拖动'}
+                title={zoomed ? '恢复适应窗口' : '放大预览，便于精细查看和拖动'}
+              >
+                {zoomed ? <ZoomOut size={12} /> : <ZoomIn size={12} />}
+                <span className="stage-zoom__label">{zoomed ? '适应' : '放大'}</span>
+              </button>
+              <button
                 className="stage-expand"
                 type="button"
                 onClick={() => setFullscreen(true)}
@@ -286,11 +305,22 @@ function App() {
                 <span className="stage-expand__label">全屏查看</span>
               </button>
               <span className="text-[10px] text-white/35">
-                {Math.round(previewScale * 100)}%
+                {Math.round(previewScale * 100)}%{zoomed ? ` · ${previewZoom}×` : ''}
               </span>
             </div>
           </div>
-          <div className="preview-area" ref={previewAreaRef}>
+          <div
+            className={`preview-area ${zoomed ? 'is-zoomed' : ''}`}
+            ref={previewAreaRef}
+            onDoubleClick={(event) => {
+              if (
+                event.target === event.currentTarget &&
+                window.matchMedia('(max-width: 1023px)').matches
+              ) {
+                togglePreviewZoom()
+              }
+            }}
+          >
             <div
               className="preview-frame"
               style={{ width: canvas.width * previewScale, height: canvas.height * previewScale }}

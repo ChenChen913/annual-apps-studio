@@ -81,6 +81,10 @@ try {
 
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
 
+  if (await page.locator('.stage-zoom').isVisible()) {
+    problems.push({ kind: 'layout', text: '桌面端不应显示移动端放大按钮' })
+  }
+
   // 模板卡片在「模板」页签里，先切过去
   await page.click('[data-tab="style"]')
   await sleep(150)
@@ -268,6 +272,69 @@ try {
       }
     }
   }
+
+  // 移动端预览：390px 下放大到 2× 后应可滚动查看，且不能撑出横向页面。
+  const mobile = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  })
+  mobile.on('console', (message) => {
+    if (message.type() === 'error') problems.push({ kind: 'console', text: `mobile: ${message.text()}` })
+  })
+  mobile.on('pageerror', (error) => problems.push({ kind: 'pageerror', text: `mobile: ${error.message}` }))
+  await mobile.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
+  await mobile.waitForSelector('nav[aria-label="编辑面板"]')
+  await mobile.click('button[data-ratio="4:5"]')
+  await sleep(400)
+
+  const measurePreview = (target) =>
+    target.evaluate(() => {
+      const frame = document.querySelector('.preview-frame')?.getBoundingClientRect()
+      const area = document.querySelector('.preview-area')
+      if (!frame || !area) return null
+      return {
+        width: frame.width,
+        scrollWidth: area.scrollWidth,
+        clientWidth: area.clientWidth,
+        scrollHeight: area.scrollHeight,
+        clientHeight: area.clientHeight,
+      }
+    })
+
+  const beforeZoom = await measurePreview(mobile)
+  const zoomButton = mobile.getByRole('button', { name: '放大预览，便于精细查看和拖动' })
+  if (!(await zoomButton.isVisible())) {
+    problems.push({ kind: 'mobile', text: '390px 下没有显示放大预览按钮' })
+  } else {
+    await zoomButton.click()
+    await sleep(300)
+    const afterZoom = await measurePreview(mobile)
+    if (!beforeZoom || !afterZoom) {
+      problems.push({ kind: 'mobile', text: '移动端预览节点缺失' })
+    } else {
+      const scale = afterZoom.width / beforeZoom.width
+      if (scale < 1.8 || scale > 2.2) {
+        problems.push({ kind: 'mobile', text: `移动端放大比例为 ${scale.toFixed(2)}×，应为 2×` })
+      }
+      if (afterZoom.scrollHeight <= afterZoom.clientHeight) {
+        problems.push({ kind: 'mobile', text: '移动端放大后纵向不可滚动' })
+      }
+      const pageOverflow = await mobile.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      )
+      if (pageOverflow) problems.push({ kind: 'mobile', text: '移动端放大后出现横向页面溢出' })
+      await mobile.getByRole('button', { name: '恢复适应窗口预览' }).click()
+      await sleep(250)
+      const restored = await measurePreview(mobile)
+      if (restored && Math.abs(restored.width - beforeZoom.width) > 4) {
+        problems.push({ kind: 'mobile', text: '移动端恢复适应窗口后宽度未还原' })
+      }
+    }
+  }
+  await mobile.close()
+  console.log('移动端预览放大 2× 校验通过')
 
   await browser.close()
   console.log(`已检查 ${checked} 个「模板 × 画幅」组合`)

@@ -61,6 +61,10 @@
     border-radius: 14px;
   }
 
+  .stage-zoom {
+    display: inline-flex;
+  }
+
   .stage-bar {
     flex-wrap: wrap;
     gap: 6px;

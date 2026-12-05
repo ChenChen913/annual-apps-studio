@@ -68,6 +68,49 @@
   outline-offset: 2px;
 }
 
+/* 移动端预览放大：只在窄屏出现，放大后可滚动查看细节。 */
+.stage-zoom {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(141, 227, 183, 0.32);
+  border-radius: 7px;
+  padding: 4px 6px;
+  background: rgba(47, 107, 88, 0.28);
+  color: #c9f5df;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  transition: 0.16s ease;
+}
+
+.stage-zoom:hover,
+.stage-zoom.is-active {
+  border-color: rgba(141, 227, 183, 0.56);
+  background: rgba(47, 107, 88, 0.52);
+  color: #fff;
+}
+
+.stage-zoom:focus-visible {
+  outline: 2px solid rgba(126, 232, 184, 0.8);
+  outline-offset: 2px;
+}
+
+.preview-area.is-zoomed {
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding-right: 0;
+  padding-left: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.preview-area.is-zoomed .preview-frame {
+  flex: none;
+  margin: 0 auto;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
