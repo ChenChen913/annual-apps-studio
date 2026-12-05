@@ -12,6 +12,7 @@
     "check": "npm run lint && npm run test && npm run build",
     "check:fonts": "node scripts/check-fonts.mjs",
     "verify:layout": "node scripts/verify-layout.mjs",
+    "verify:risk": "node scripts/verify-risk.mjs",
     "capture:gallery": "node scripts/capture-gallery.mjs",
     "ai": "node scripts/ai.mjs",
     "ai:serve": "node scripts/ai.mjs serve",
