@@ -287,6 +287,18 @@ export function downloadProjectFile(doc: PosterDoc) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+export function readProjectData(data: unknown): PosterDoc {
+  const { project, doc } = sanitizeProject(data)
+  // 当前 UI 只渲染单页。多页文件如果只取 activePage，其他页会被静默丢掉；
+  // 在真正支持多页之前直接拒绝，并明确告诉用户原因。
+  if (project.pages.length > 1) {
+    throw new Error(
+      `当前版本只支持单页项目，文件包含 ${project.pages.length} 页；已取消导入，避免丢失其他页面`,
+    )
+  }
+  return doc
+}
+
 export async function readProjectFile(file: File): Promise<PosterDoc> {
   const content = await file.text()
   let data: unknown
@@ -295,5 +307,5 @@ export async function readProjectFile(file: File): Promise<PosterDoc> {
   } catch {
     throw new Error('文件不是有效的 JSON，可能已损坏')
   }
-  return sanitizeProject(data).doc
+  return readProjectData(data)
 }

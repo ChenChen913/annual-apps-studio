@@ -1,15 +1,11 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { normalizeDraft, type Draft } from '../lib/drafts'
 import { idbStorage } from '../lib/storage'
 import { uid } from '../lib/id'
 import type { PosterDoc } from '../types'
 
-export type Draft = {
-  id: string
-  name: string
-  savedAt: number
-  doc: PosterDoc
-}
+export type { Draft } from '../lib/drafts'
 
 type DraftsStore = {
   drafts: Draft[]
@@ -52,6 +48,19 @@ export const useDraftsStore = create<DraftsStore>()(
     {
       name: 'annual-apps-drafts-v1',
       storage: createJSONStorage(() => idbStorage),
+      // 草稿格式跨越过 v4，没有单独的 version；merge 每次都会执行，
+      // 在这里统一补齐旧字段，避免旧草稿缺 kind 时把项目面板打崩。
+      merge: (persisted, current) => {
+        const rawDrafts = (persisted as { drafts?: unknown })?.drafts
+        if (!Array.isArray(rawDrafts)) return current
+        return {
+          ...current,
+          drafts: rawDrafts
+            .map((draft) => normalizeDraft(draft))
+            .filter((draft): draft is Draft => draft !== null)
+            .slice(0, MAX_DRAFTS),
+        }
+      },
       partialize: (state) => ({ drafts: state.drafts }),
     },
   ),

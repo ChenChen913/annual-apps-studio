@@ -26,10 +26,19 @@ import {
   parseDataUrl,
   startRenderer,
 } from './lib/renderer.mjs'
+import { isAllowedHost, isAllowedOrigin } from './lib/http-security.mjs'
 
 const apiPort = Number(process.env.AI_PORT || 4310)
 const defaultOutput = join(root, 'ai-output', 'poster.png')
 const MAX_BODY = 40 * 1024 * 1024
+const MAX_QUEUE = 8
+
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message)
+    this.status = status
+  }
+}
 
 function readStdin() {
   return new Promise((resolveRead, rejectRead) => {
@@ -147,7 +156,6 @@ function jsonResponse(response, status, value) {
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': Buffer.byteLength(body),
-    'Access-Control-Allow-Origin': '*',
     'Cache-Control': 'no-store',
   })
   response.end(body)
@@ -158,7 +166,7 @@ async function readJsonBody(request) {
   let size = 0
   for await (const chunk of request) {
     size += chunk.length
-    if (size > MAX_BODY) throw new Error('请求体超过 40MB')
+    if (size > MAX_BODY) throw new HttpError(413, '请求体超过 40MB')
     chunks.push(chunk)
   }
   const raw = Buffer.concat(chunks).toString('utf8').trim()
@@ -166,15 +174,24 @@ async function readJsonBody(request) {
   try {
     return JSON.parse(raw)
   } catch {
-    throw new Error('请求体不是合法 JSON')
+    throw new HttpError(400, '请求体不是合法 JSON')
   }
 }
 
 async function runServer() {
   const renderer = await startRenderer()
   let queue = Promise.resolve()
+  let queued = 0
   const serial = (task) => {
-    const run = queue.then(task, task)
+    if (queued >= MAX_QUEUE) {
+      return Promise.reject(
+        new HttpError(429, `渲染队列已满（最多 ${MAX_QUEUE} 个），请稍后重试`),
+      )
+    }
+    queued += 1
+    const run = queue.then(task, task).finally(() => {
+      queued -= 1
+    })
     queue = run.catch(() => {})
     return run
   }
@@ -182,12 +199,28 @@ async function runServer() {
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url || '/', `http://${host}:${apiPort}`)
+      const origin = typeof request.headers.origin === 'string' ? request.headers.origin : ''
+
+      // 只监听回环地址并不等于安全：任意网页都能向 localhost 发请求。
+      // 拒绝非本机 Host（DNS rebinding）和非本机 Origin（跨源读取）。
+      if (!isAllowedHost(request.headers.host, apiPort)) {
+        jsonResponse(response, 403, { ok: false, error: 'Host 不被允许' })
+        return
+      }
+      if (!isAllowedOrigin(origin)) {
+        jsonResponse(response, 403, { ok: false, error: '跨源请求不被允许' })
+        return
+      }
+      if (origin) {
+        response.setHeader('Access-Control-Allow-Origin', origin)
+        response.setHeader('Vary', 'Origin')
+      }
 
       if (request.method === 'OPTIONS') {
         response.writeHead(204, {
-          'Access-Control-Allow-Origin': '*',
           'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type, Accept',
+          'Access-Control-Max-Age': '600',
         })
         response.end()
         return
@@ -248,7 +281,6 @@ async function runServer() {
           'Content-Type': mime,
           'Content-Length': buffer.length,
           'Content-Disposition': `inline; filename="annual-poster.${extension}"`,
-          'Access-Control-Allow-Origin': '*',
           'Cache-Control': 'no-store',
           'X-Annual-Width': String(result.width),
           'X-Annual-Height': String(result.height),
@@ -263,10 +295,15 @@ async function runServer() {
       jsonResponse(response, 404, { ok: false, error: '接口不存在' })
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-      if (!response.headersSent) jsonResponse(response, 400, { ok: false, error: message })
+      const status = error instanceof HttpError ? error.status : 400
+      if (!response.headersSent) jsonResponse(response, status, { ok: false, error: message })
       else response.destroy()
     }
   })
+
+  // 防止慢速请求长期占住连接；渲染本身不受这两个超时限制。
+  server.requestTimeout = 60_000
+  server.headersTimeout = 15_000
 
   try {
     await new Promise((resolveListen, rejectListen) => {

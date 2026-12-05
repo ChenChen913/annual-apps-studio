@@ -133,11 +133,14 @@ export async function startRenderer({ vitePort = Number(process.env.AI_VITE_PORT
     return {
       schema,
       async render(brief, options = {}) {
+        // 只返回本次渲染产生的控制台错误。旧实现直接 slice(-8)，
+        // 上一张图的报错会污染下一张图的诊断，Agent 很难判断真正原因。
+        const errorStart = consoleErrors.length
         const result = await page.evaluate(
           async ({ nextBrief, nextOptions }) => window.__annualAI.render(nextBrief, nextOptions),
           { nextBrief: brief, nextOptions: options },
         )
-        return { ...result, consoleErrors: consoleErrors.slice(-8) }
+        return { ...result, consoleErrors: consoleErrors.slice(errorStart).slice(-8) }
       },
       async close() {
         try {

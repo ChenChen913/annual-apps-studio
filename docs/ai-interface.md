@@ -290,8 +290,10 @@ npm run ai -- render --input examples/ai/ranking.json --out ai-output/ranking.pn
 ## 8. 边界与排查
 
 - **只监听本机**：`127.0.0.1`，没有鉴权。不要加 `--host 0.0.0.0` 后暴露到公网。
-- **一次只渲染一张**：服务内部串行排队，避免多个请求同时改同一个页面状态。
+- **跨源边界**：只接受 Host 为 `127.0.0.1:<AI_PORT>` / `localhost:<AI_PORT>` 的请求（防 DNS rebinding）；浏览器请求的 `Origin` 必须是本机 `http://127.0.0.1:*` 或 `http://localhost:*`，否则返回 403。响应不再发送 `Access-Control-Allow-Origin: *`，只回显通过校验的本机 Origin；curl / CLI / MCP 这类不带 Origin 的请求仍然放行。
+- **一次只渲染一张**：服务内部串行排队，最多 8 个请求等待，超出返回 429，避免恶意页面用大量请求拖垮本机浏览器。
+- **请求体与超时**：JSON 请求体上限 40MB；请求头 15 秒、请求体 60 秒超时，渲染本身不受这个超时限制。
 - **浏览器依赖**：需要 Chrome 或 Edge；找不到时设置 `CHROME_PATH`。`playwright-core` 不自带浏览器。
 - **端口占用**：`AI_PORT` / `AI_VITE_PORT` 可改；Vite 使用 `--strictPort`，端口被占用会直接报错。
 - **大图**：2 倍 / 3 倍会显著增大 PNG；分享优先 2 倍，印刷再上 3 倍。
-- **安全**：外部 Agent 传来的 brief 会经过 `sanitizeDoc` 校验；超过 120 条、24 组会直接拒绝，不会把页面写坏。
+- **安全**：外部 Agent 传来的 brief 会经过 `sanitizeDoc` 校验；超过 120 条、24 组会直接拒绝，不会把页面写坏。`?ai=1` 渲染页使用内存存储，不会读写编辑器在 IndexedDB 里的当前海报。

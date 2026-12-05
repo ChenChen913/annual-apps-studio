@@ -3,7 +3,7 @@ import { CONTENT_KIND_LIST, CONTENT_KINDS } from '../src/data/contentKinds'
 import { createDefaultDoc } from '../src/data/defaultProject'
 import { TEMPLATES } from '../src/data/templates'
 import { createTierBlankDoc, createTierDoc } from '../src/data/tierSample'
-import { createProjectFile, sanitizeDoc, sanitizeProject } from '../src/lib/project'
+import { createProjectFile, readProjectData, sanitizeDoc, sanitizeProject } from '../src/lib/project'
 
 describe('schema v4 迁移', () => {
   it('13 个模板的旧文档都能补出 kind', () => {
@@ -58,6 +58,19 @@ describe('schema v4 迁移', () => {
     const roundTrip = sanitizeProject(JSON.parse(JSON.stringify(file)))
     expect(roundTrip.doc.kind).toBe('tier')
     expect(roundTrip.doc.categories).toHaveLength(4)
+  })
+
+  it('多页项目导入会拒绝，而不是静默只取当前页', () => {
+    const file = {
+      kind: 'annual-apps-project',
+      schemaVersion: 4,
+      pages: [
+        { id: 'p1', doc: createDefaultDoc() },
+        { id: 'p2', doc: createTierDoc() },
+      ],
+      activePageId: 'p2',
+    }
+    expect(() => readProjectData(file)).toThrow(/只支持单页项目/)
   })
 })
 

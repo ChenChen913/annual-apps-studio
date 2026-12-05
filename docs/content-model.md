@@ -392,7 +392,7 @@ export type PosterProject = {
 
 > **实际落地**：为了先把榜单与清单跑通，磁盘上仍是 `PosterPage { id, doc: PosterDoc }`；`doc` 保留 `categories / apps` 与全部样式字段，只新增 `kind`、`done` 与 `schemaVersion: 4`。上面 content / layout / style / canvas 四段拆分暂缓到 P4 多页工程一起做。
 
-> 决策 D1：从 P0/P1 起，`.yearapps` 顶层就是 `PosterProject`；UI 先只渲染 `pages[0]`，多页交互在 P4 开放。
+> 决策 D1：从 P0/P1 起，`.yearapps` 顶层就是 `PosterProject`；UI 先只渲染 `pages[0]`，多页交互在 P4 开放。在 P4 之前，导入 `pages.length > 1` 的文件会被明确拒绝，避免只取当前页、静默丢掉其他页。
 
 ### 8.1 v3 → v4 迁移映射
 

@@ -11,7 +11,7 @@ import { uid } from '../lib/id'
 import { matchLibraryIcon } from '../lib/iconMatch'
 import { sanitizeDoc } from '../lib/project'
 import type { BatchGroup } from '../lib/batchImport'
-import { idbStorage } from '../lib/storage'
+import { idbStorage, isAiRenderPage, memoryStorage } from '../lib/storage'
 import type {
   AppItem,
   Category,
@@ -514,7 +514,11 @@ export const usePosterStore = create<PosterStore>()(
         }
         return state
       },
-      storage: createJSONStorage(() => idbStorage),
+      storage: createJSONStorage(() =>
+        typeof window !== 'undefined' && isAiRenderPage(window.location.search)
+          ? memoryStorage
+          : idbStorage,
+      ),
       merge: (persisted, current) => {
         try {
           const doc = sanitizeDoc((persisted as { doc?: unknown })?.doc)

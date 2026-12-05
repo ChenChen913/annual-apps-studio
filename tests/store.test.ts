@@ -19,6 +19,12 @@ vi.mock('../src/lib/storage', () => {
     getSaveState: () => 'idle',
     subscribeSaveState: () => () => {},
     flushStorage: () => {},
+    isAiRenderPage: () => false,
+    memoryStorage: {
+      getItem: () => null,
+      setItem: () => {},
+      removeItem: () => {},
+    },
   }
 })
 

@@ -4,6 +4,7 @@ import { EXPORT_PRESETS } from '../../data/presets'
 import { CONTENT_KINDS } from '../../data/contentKinds'
 import { getCanvas } from '../../data/ratios'
 import { downloadProjectFile, readProjectFile } from '../../lib/project'
+import type { Draft } from '../../lib/drafts'
 import { downloadMarkdown, downloadPlainText } from '../../lib/markdown'
 import { printPoster } from '../../lib/print'
 import { useDraftsStore } from '../../store/draftsStore'
@@ -18,6 +19,18 @@ function formatDraftTime(timestamp: number) {
     hour: '2-digit',
     minute: '2-digit',
   })
+}
+
+/** 旧草稿可能缺 kind/categories；面板只做安全展示，载入时仍走 importDoc 校验。 */
+function draftMeta(draft: Draft) {
+  const kind = draft.doc?.kind
+  const spec = kind ? CONTENT_KINDS[kind] : undefined
+  const categories = Array.isArray(draft.doc?.categories) ? draft.doc.categories : []
+  const count = categories.reduce(
+    (total, category) => total + (Array.isArray(category.apps) ? category.apps.length : 0),
+    0,
+  )
+  return { spec, count }
 }
 
 export function ProjectPanel() {
@@ -215,54 +228,60 @@ export function ProjectPanel() {
         )}
 
         <div className="draft-list">
-          {drafts.map((draft) => (
-            <div className="draft-row" key={draft.id}>
-              <div className="draft-info">
-                <b>{draft.name}</b>
-                <small>
-                  {formatDraftTime(draft.savedAt)} · {CONTENT_KINDS[draft.doc.kind].name} ·{' '}
-                  {draft.doc.categories.reduce((total, category) => total + category.apps.length, 0)}{' '}
-                  个{CONTENT_KINDS[draft.doc.kind].entryLabel}
-                </small>
+          {drafts.map((draft) => {
+            const { spec, count } = draftMeta(draft)
+            return (
+              <div className="draft-row" key={draft.id}>
+                <div className="draft-info">
+                  <b>{draft.name || '未命名草稿'}</b>
+                  <small>
+                    {formatDraftTime(draft.savedAt)} · {spec ? spec.name : '数据异常'} · {count} 个
+                    {spec ? spec.entryLabel : '条目'}
+                  </small>
+                </div>
+                <div className="draft-actions">
+                  <button
+                    className="draft-load"
+                    type="button"
+                    onClick={async () => {
+                      const confirmed = await askConfirm({
+                        title: `载入草稿「${draft.name || '未命名草稿'}」？`,
+                        message: '当前编辑内容会被这份草稿替换。',
+                        confirmLabel: '载入草稿',
+                      })
+                      if (!confirmed) return
+                      const loaded = importDoc(JSON.parse(JSON.stringify(draft.doc)) as typeof doc)
+                      if (!loaded) {
+                        showToast('草稿内容不完整，已保留当前海报')
+                        return
+                      }
+                      showToast(`已载入草稿「${draft.name || '未命名草稿'}」`)
+                    }}
+                  >
+                    载入
+                  </button>
+                  <button
+                    className="icon-btn danger"
+                    type="button"
+                    onClick={async () => {
+                      const confirmed = await askConfirm({
+                        title: `删除草稿「${draft.name || '未命名草稿'}」？`,
+                        message: '删除后无法恢复，当前海报不受影响。',
+                        confirmLabel: '删除草稿',
+                        tone: 'danger',
+                      })
+                      if (!confirmed) return
+                      removeDraft(draft.id)
+                      showToast('草稿已删除')
+                    }}
+                    aria-label={`删除草稿 ${draft.name || '未命名草稿'}`}
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
               </div>
-              <div className="draft-actions">
-                <button
-                  className="draft-load"
-                  type="button"
-                  onClick={async () => {
-                    const confirmed = await askConfirm({
-                      title: `载入草稿「${draft.name}」？`,
-                      message: '当前编辑内容会被这份草稿替换。',
-                      confirmLabel: '载入草稿',
-                    })
-                    if (!confirmed) return
-                    importDoc(JSON.parse(JSON.stringify(draft.doc)) as typeof doc)
-                    showToast(`已载入草稿「${draft.name}」`)
-                  }}
-                >
-                  载入
-                </button>
-                <button
-                  className="icon-btn danger"
-                  type="button"
-                  onClick={async () => {
-                    const confirmed = await askConfirm({
-                      title: `删除草稿「${draft.name}」？`,
-                      message: '删除后无法恢复，当前海报不受影响。',
-                      confirmLabel: '删除草稿',
-                      tone: 'danger',
-                    })
-                    if (!confirmed) return
-                    removeDraft(draft.id)
-                    showToast('草稿已删除')
-                  }}
-                  aria-label={`删除草稿 ${draft.name}`}
-                >
-                  <Trash2 size={12} />
-                </button>
-              </div>
-            </div>
-          ))}
+            )
+          })}
           {!drafts.length && (
             <p className="draft-empty">还没有草稿。保存当前海报后，可以随时切回这一版。</p>
           )}

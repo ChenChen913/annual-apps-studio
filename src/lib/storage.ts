@@ -1,6 +1,6 @@
 import { del, get, set as setDb } from 'idb-keyval'
 
-export type SaveState = 'idle' | 'saving' | 'saved' | 'error'
+export type SaveState = 'idle' | 'saving' | 'saved' | 'error' | 'read-error'
 
 /**
  * 写入节流窗口。
@@ -32,8 +32,32 @@ export function getSaveState(): SaveState {
 const pending = new Map<string, string>()
 let timer: ReturnType<typeof setTimeout> | null = null
 let flushing: Promise<void> | null = null
+/**
+ * IndexedDB 读取失败时绝不能继续写入。
+ *
+ * 之前的实现把读取异常吞成 `null`，界面会以默认文档启动；用户随后改一个字，
+ * 默认文档就会被写回同一个 key，把原有海报覆盖掉。这里一旦读到异常就锁死写入，
+ * 直到用户刷新页面重新读取成功为止。
+ */
+let readBlocked = false
+
+/** AI 渲染页（`?ai=1`）只做一次性渲染，不能读写用户的编辑器存档。 */
+export function isAiRenderPage(search: string) {
+  return new URLSearchParams(search).has('ai')
+}
+
+/** 给 AI 渲染页使用的空存储：get 返回 null，set/remove 不落盘。 */
+export const memoryStorage = {
+  getItem: () => null,
+  setItem: () => {},
+  removeItem: () => {},
+}
 
 async function flush() {
+  if (readBlocked) {
+    pending.clear()
+    return
+  }
   if (flushing) await flushing
   if (!pending.size) return
   const entries = [...pending]
@@ -64,12 +88,25 @@ export function flushStorage() {
 export const idbStorage = {
   getItem: async (name: string) => {
     try {
-      return ((await get(name)) as string | undefined) ?? null
-    } catch {
+      const value = (await get(name)) as unknown
+      if (value === undefined || value === null) return null
+      if (typeof value !== 'string') throw new Error('本地数据不是字符串')
+      // Zustand 会在 storage 返回之后才 JSON.parse；如果这里不先校验，
+      // 损坏的 JSON 会变成「读取失败但未锁写」，后续仍可能覆盖原数据。
+      JSON.parse(value)
+      return value
+    } catch (error) {
+      readBlocked = true
+      console.warn(
+        '本地数据读取失败，已暂停自动保存，避免覆盖原有内容。请刷新页面重试。',
+        error,
+      )
+      emit('read-error')
       return null
     }
   },
   setItem: async (name: string, value: string) => {
+    if (readBlocked) return
     pending.set(name, value)
     emit('saving')
     if (timer) clearTimeout(timer)
@@ -79,6 +116,7 @@ export const idbStorage = {
     }, WRITE_DELAY)
   },
   removeItem: async (name: string) => {
+    if (readBlocked) return
     pending.delete(name)
     try {
       await del(name)

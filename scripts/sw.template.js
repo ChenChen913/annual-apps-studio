@@ -21,7 +21,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE_NAME)
-      const urls = [...new Set([...PRECACHE, ...BUILD_ASSETS])]
+      // 入口页必须一起预缓存：首次访问时 SW 还没接管页面，导航响应不会被
+      // fetch 处理器写入缓存；只缓存 JS/CSS 的话，用户装完直接离线刷新会失败。
+      const urls = [...new Set([SW_BASE, ...PRECACHE, ...BUILD_ASSETS])]
       await Promise.all(
         urls.map(async (url) => {
           try {

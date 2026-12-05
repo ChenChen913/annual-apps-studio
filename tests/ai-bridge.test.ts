@@ -1,4 +1,31 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+// aiBridge 会间接创建 posterStore；单测里用内存存储，避免 Node 环境没有 indexedDB 时
+// 触发 read-error 日志，也避免测试之间共享持久化状态。
+vi.mock('../src/lib/storage', () => {
+  const memory = new Map<string, string>()
+  return {
+    idbStorage: {
+      getItem: async (key: string) => memory.get(key) ?? null,
+      setItem: async (key: string, value: string) => {
+        memory.set(key, value)
+      },
+      removeItem: async (key: string) => {
+        memory.delete(key)
+      },
+    },
+    getSaveState: () => 'idle',
+    subscribeSaveState: () => () => {},
+    flushStorage: () => {},
+    isAiRenderPage: () => false,
+    memoryStorage: {
+      getItem: () => null,
+      setItem: () => {},
+      removeItem: () => {},
+    },
+  }
+})
+
 import { buildAiDoc, getAiSchema, type AiBrief } from '../src/lib/aiBridge'
 
 const COVER = 'data:image/png;base64,iVBORw0KGgo='

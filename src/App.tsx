@@ -25,6 +25,7 @@ const SAVE_LABEL: Record<SaveState, string> = {
   saving: '保存中…',
   saved: '已保存到本机',
   error: '本地保存失败，请导出备份',
+  'read-error': '本地读取失败，已暂停保存',
 }
 
 const TABS = [
@@ -54,6 +55,7 @@ function App() {
   const [exporting, setExporting] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const saveState = useSyncExternalStore(subscribeSaveState, getSaveState, getSaveState)
+  const saveFailed = saveState === 'error' || saveState === 'read-error'
   const closeFullscreen = useCallback(() => setFullscreen(false), [])
 
   const template = getTemplate(doc.templateId)
@@ -161,14 +163,16 @@ function App() {
           </div>
 
           <span
-            className={`hidden items-center text-[11px] text-[#75827a] sm:inline-flex ${saveState === 'error' ? 'save-error' : ''}`}
+            className={`hidden items-center text-[11px] text-[#75827a] sm:inline-flex ${saveFailed ? 'save-error' : ''}`}
             title={
-              saveState === 'error'
-                ? 'IndexedDB 写入失败，可能处于隐私模式或存储配额已满'
-                : '所有改动会自动保存在本机浏览器里'
+              saveState === 'read-error'
+                ? 'IndexedDB 读取失败，自动保存已暂停，避免用默认内容覆盖原有海报'
+                : saveState === 'error'
+                  ? 'IndexedDB 写入失败，可能处于隐私模式或存储配额已满'
+                  : '所有改动会自动保存在本机浏览器里'
             }
           >
-            <span className={`status-dot ${saveState === 'error' ? 'is-error' : ''}`} />
+            <span className={`status-dot ${saveFailed ? 'is-error' : ''}`} />
             {SAVE_LABEL[saveState]}
           </span>
 
@@ -202,6 +206,15 @@ function App() {
           </button>
         </div>
       </header>
+
+      {saveState === 'read-error' && (
+        <div
+          role="alert"
+          className="border-b border-[#efd4cf] bg-[#fff4f1] px-5 py-2.5 text-center text-[12px] leading-5 text-[#8b3d32]"
+        >
+          本地存档读取失败，自动保存已暂停，避免用默认内容覆盖原有海报。请刷新页面重试；恢复前不要继续编辑。
+        </div>
+      )}
 
       <main className="mx-auto grid max-w-[1900px] gap-4 p-4 lg:grid-cols-[400px_minmax(0,1fr)] lg:p-5">
         <aside className="panel h-fit max-h-[calc(100vh-92px)] overflow-hidden lg:sticky lg:top-[72px]">
