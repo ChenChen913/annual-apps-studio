@@ -196,5 +196,14 @@ describe('AI schema', () => {
     expect(schema.ratios).toHaveLength(6)
     expect(schema.backgrounds).toHaveLength(67)
     expect(schema.examples.length).toBeGreaterThanOrEqual(2)
+    expect(schema.templateMatrix).toHaveLength(7)
+
+    const films = schema.contentKinds.find((kind) => kind.id === 'films')
+    expect(films?.layouts).toEqual(['coverWall', 'grid'])
+    expect(films?.recommendedThemes).toEqual(['coverWall'])
+    expect(films?.suggestedTemplates).toEqual(films?.recommendedThemes)
+
+    const creators = schema.contentKinds.find((kind) => kind.id === 'creators')
+    expect(creators?.recommendedThemes).toEqual(['index'])
   })
 })

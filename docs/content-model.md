@@ -595,6 +595,19 @@ export type PosterProject = {
 
 **验收**：选「电影」内容 + 「热敏小票」风格时能看到提示，且能正常切换与导出。
 
+**实施记录（2026-12-05，P2-09）**
+
+| 改动 | 文件 |
+|---|---|
+| 注册表新增 `layouts` / `recommendedThemes` / `defaultTemplate`；7 类内容各给出默认版式与推荐风格 | `src/data/contentKinds.ts` |
+| 兼容矩阵：17 个模板 → 6 种版式；`native` / `recommended` / `fallback` / `coerced` 四档，`fallback` 保留请求模板并给出具体降级原因 | `src/lib/templateCompatibility.ts` |
+| 布局诊断：条目 / 分组 / 标题密度、真实 DOM 越界检查，输出 `reasons` 与可调字段 `adjustments` | `src/lib/layoutDiagnostics.ts` |
+| 风格面板逐卡显示「适配 / 需微调」，非推荐组合不置灰；`只看适配` 与 `适配 N 套` 按当前内容计算 | `src/components/panels/ThemePanel.tsx` |
+| AI CLI / HTTP / MCP 统一返回 `requestedTemplate` / `appliedTemplate` / `templateLevel` / `diagnostics`；schema 增加 `templateMatrix` | `scripts/ai.mjs`、`scripts/mcp.mjs`、`src/lib/aiBridge.ts` |
+| 回归：电影 + 小票 fallback 不拦截、可切换、可导出；结构性不兼容（名录 / 清单 / 榜单）才替换；120 条高密度布局能给出原因 | `tests/templateCompatibility.test.ts`、`.cache/check-compat-ui.mjs` |
+
+**验证结果（2026-12-05）**：`npm run check` 17 个测试文件 / 141 条通过；`verify:layout` 138 个组合通过；`verify:renderer` / `verify:http` / `verify:risk` 通过；真实浏览器确认默认「年度软件」下雅致=适配、小票=需微调，载入电影后小票=需微调且切换后 `data-template=receipt`、无渲染兜底、可下载 PNG。`fallback` 与 `coerced` 的边界：`fallback` 只提示，模板 id 不变；`coerced` 才替换 `templateId`，并在 `diagnostics.template.reason` 说明。
+
 ### D3 · 榜单理由可选，30 字（Q3 → B）
 
 **结论**：`tier` 的 `reason` 可选，上限 30 字，超出截断并提示；版面按内容自适应行高；导出 Markdown 进「备注」列，整列为空时省略。
@@ -667,3 +680,4 @@ export type PosterProject = {
 | v0.1 | 2026-12-01 | 初稿：三层模型、13 类内容、6 种版式、5 套新增风格、导出规范、P0–P4 路线与四个待确认问题 |
 | v0.2 | 2026-12-01 | 四个问题定案并写入 §11 决策记录：项目多页（D1）、白名单 + 推荐不拦截（D2）、榜单理由可选 30 字（D3）、分组为主单分组归属（D4）、勾选进导出图带开关（D5）；补充 4 条遗留待定 |
 | v0.3 | 2026-12-01 | P3 完成：片单 / 书单 / 音乐三类内容、封面墙 / 书脊货架两套版式、封面上传与焦点裁切、30 本书三分组；模板 17 / 风格 16、测试 65、布局校验 138 组合 |
+| v0.4 | 2026-12-05 | P2-09 完成：D2 的 `layouts` / `recommendedThemes` 注册表落地，UI 逐卡「适配 / 需微调」，AI CLI / HTTP / MCP 返回模板等级与布局诊断；`fallback` 不拦截、`coerced` 才替换 |

@@ -30,6 +30,7 @@
 - **预览里直接拖动**：右侧实时预览里按住软件图标就能换位——同一分类内排序，或拖到别的分类（含分类标题）完成跨分类移动；落点用绿色插入线提示，松手立即生效，`Ctrl / Cmd + Z` 可撤销。榜单里拖动条目等同于换档。拖拽只改顺序，不动画幅、间距与字体参数。
 - **移动端放大预览**：390px 窄屏下可点「放大」把预览切到 2×，在预览区内滑动查看细节；再点「适应」恢复完整画面，双击预览空白处也可切换。
 - **16 套风格**：雅致、像素、可爱、杂志、极简、赛博、手账、新粗野、终端、Y2K、电影、报纸，另有小票、便签两套清单版式，封面墙、书脊货架两套作品版式。每套有独立的视觉语言（杂志的编辑式分栏、终端的等宽字体与两段式信息区、手账的胶带与便签、电影的全幅主视觉等），不是同一套卡片换配色。风格只负责长什么样，切风格不会丢内容。
+- **风格兼容提示**：每种内容有完整适配的推荐风格；选中非推荐组合时卡片会标「需微调」并说明会丢什么（例如电影封面被裁成方形、书脊被摊平），但仍可切换、渲染和导出。AI 接口同时返回 `templateLevel` 与具体 `diagnostics`，不会静默替换用户请求的风格。
 - **字体搭配**：每套风格在「风格」面板提供 19 套快速搭配；标题与分类可分别选 10 款中文字体和 18 款英数 / 数字字体，英文与数字不再被动继承中文字形。正文保持模板自己的排版；换风格会回到该风格的默认搭配。
 - **6 种画幅**：16:9（1600×900）、4:5（1600×2000）、3:4（1200×1600）、1:1（1600×1600）、9:16（1080×1920）、2:3（1200×1800）。切换画幅会按画布重新推导列数、图标尺寸、行距与起始位置，竖版不会再被压回横版参数。
 - **风格 × 画幅联动**：每套风格在每个画幅下有独立的默认布局；手动调过的参数在切换风格时按明确规则重置（见「行为约定」）。
@@ -148,6 +149,8 @@ MCP 的 `claude_desktop_config.json`：
 
 提供三个工具：`render_poster`（brief → 图片，写入 `ai-output/`）、`get_schema`（完整字段、风格、画幅、背景与示例）、`list_styles`（精简的风格与适配列表）。首次调用才启动 Vite 与无头浏览器，进程退出时自动关闭。
 
+每份渲染结果同时带模板与布局诊断：`requestedTemplate` / `appliedTemplate` / `templateLevel`（`native` / `recommended` / `fallback` / `coerced`），以及 `diagnostics.layout` 的溢出、收缩、过密原因和可调字段。`fallback` 只提示不拦截；`coerced` 表示系统做了结构性替换，Agent 应读取原因后决定是否重试。
+
 字段、示例与排错见 [`docs/ai-interface.md`](./docs/ai-interface.md)。
 
 ---
@@ -181,6 +184,8 @@ src/
     category.ts         # isSiteCategory（信息站判断，面板与名录模板共用）
     project.ts          # sanitizeDoc / sanitizeProject（v3→v4）/ 项目文件读写
     limits.ts           # 图标/封面/背景/项目文件与 data URL 体积上限
+    templateCompatibility.ts # 内容 × 模板兼容矩阵、推荐风格、AI 请求解析
+    layoutDiagnostics.ts# 布局密度/溢出诊断与可调字段建议
     markdown.ts         # Markdown / 纯文本导出
     aiBridge.ts         # AI brief → PosterDoc / 浏览器渲染桥
     batchImport.ts      # 粘贴文本 → 分组条目（一行一个、三列作品、去重、限 200）
@@ -210,6 +215,7 @@ tests/
   layout.test.ts        # 画幅 × 模板的布局与数据兼容测试
   migration.test.ts     # schema v4 迁移、内容类型注册表、榜单示例
   limits.test.ts        # 图片/项目文件/data URL 体积上限
+  templateCompatibility.test.ts # 兼容矩阵、fallback 不拦截、结构性替换、布局诊断
   store.test.ts         # 撤销合并、跨分类拖放、分类保底、模板切换、榜单加载
   markdown.test.ts      # frontmatter、空列省略、评分转星、任务列表、文件名
   render.test.tsx       # 17 模板 × 6 画幅 × 数据规模 + 榜单 / 清单 / 作品 × 6 画幅的渲染冒烟

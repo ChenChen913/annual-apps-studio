@@ -143,7 +143,11 @@ async function callRender(args) {
     bytes: buffer.length,
     kind: result.doc.kind,
     template: result.doc.kind === 'tier' ? 'tier' : result.doc.templateId,
+    requestedTemplate: result.diagnostics.template.requested,
+    appliedTemplate: result.diagnostics.template.applied,
+    templateLevel: result.diagnostics.template.level,
     ratio: result.doc.ratio,
+    diagnostics: result.diagnostics,
     consoleErrors: result.consoleErrors,
   }
 
@@ -167,6 +171,8 @@ async function callTools(name, args) {
         id: kind.id,
         name: kind.name,
         defaultTemplate: kind.defaultTemplate,
+        layouts: kind.layouts,
+        recommendedThemes: kind.recommendedThemes,
         suggestedTemplates: kind.suggestedTemplates,
         noteLabel: kind.noteLabel,
       })),

@@ -45,6 +45,14 @@ try {
     typeof result.dataUrl === 'string' && result.dataUrl.startsWith('data:image/png;base64,'),
     '恢复后的渲染没有返回 PNG Data URL',
   )
+  assert(result.diagnostics, '渲染结果缺少 diagnostics')
+  assert(result.diagnostics.template.level === 'native', '书单默认模板的诊断等级应为 native')
+  assert(result.diagnostics.template.applied === 'shelf', '书单默认模板应为 shelf')
+  assert(result.diagnostics.layout, '渲染结果缺少布局诊断')
+  console.log(
+    `诊断：template=${result.diagnostics.template.applied}/${result.diagnostics.template.level}，` +
+      `overflow=${result.diagnostics.layout.overflow}，warnings=${result.diagnostics.warnings.length}`,
+  )
   console.log(`恢复后渲染：${result.width}×${result.height}，PNG ${Math.round(result.dataUrl.length / 1024)} KB`)
   console.log('渲染器超时恢复通过。')
 } finally {

@@ -134,6 +134,11 @@ async function runCli(args) {
           capped: result.capped,
           format,
           bytes: buffer.length,
+          template: result.doc.kind === 'tier' ? 'tier' : result.doc.templateId,
+          requestedTemplate: result.diagnostics.template.requested,
+          appliedTemplate: result.diagnostics.template.applied,
+          templateLevel: result.diagnostics.template.level,
+          diagnostics: result.diagnostics,
           consoleErrors: result.consoleErrors,
         }, null, 2)}\n`,
       )
@@ -286,7 +291,11 @@ async function runServer() {
               format,
               kind: result.doc.kind,
               template: result.doc.kind === 'tier' ? 'tier' : result.doc.templateId,
+              requestedTemplate: result.diagnostics.template.requested,
+              appliedTemplate: result.diagnostics.template.applied,
+              templateLevel: result.diagnostics.template.level,
               ratio: result.doc.ratio,
+              diagnostics: result.diagnostics,
               dataUrl: result.dataUrl,
               consoleErrors: result.consoleErrors,
             })
@@ -304,6 +313,9 @@ async function runServer() {
             'X-Annual-Height': String(result.height),
             'X-Annual-Scale': String(result.scale),
             'X-Annual-Template': result.doc.kind === 'tier' ? 'tier' : result.doc.templateId,
+            'X-Annual-Template-Level': result.diagnostics.template.level,
+            'X-Annual-Layout-Overflow': String(result.diagnostics.layout.overflow),
+            'X-Annual-Layout-Warnings': String(result.diagnostics.warnings.length),
             'X-Annual-Ratio': result.doc.ratio,
           })
           response.end(buffer)

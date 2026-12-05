@@ -63,6 +63,12 @@
   vertical-align: 1px;
 }
 
+/* 「需微调」：可渲染、可切换、可导出，只是字段或版式会降级。 */
+.template-fit.is-tuned {
+  background: rgba(176, 122, 42, 0.12);
+  color: #8a5a1d;
+}
+
 /* 字体：中英文分开选，预览直接显示当前字族 */
 .font-preview-pair {
   display: grid;

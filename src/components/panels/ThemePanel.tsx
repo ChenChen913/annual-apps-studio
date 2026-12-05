@@ -13,6 +13,7 @@ import {
   sanitizeFontPairing,
 } from '../../data/fonts'
 import { computeFit, sliderBounds } from '../../lib/layout'
+import { templateCompatibility } from '../../lib/templateCompatibility'
 import { usePosterStore } from '../../store/posterStore'
 import { usePrefsStore } from '../../store/prefsStore'
 import { useUiStore } from '../../store/uiStore'
@@ -48,7 +49,7 @@ export function ThemePanel() {
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [onlyFit, setOnlyFit] = useState(false)
   const current = getTemplate(doc.templateId)
-  const isCreators = doc.templateId === 'index'
+  const isCreators = doc.kind === 'creators'
   const isTier = doc.kind === 'tier'
   const pairingScope = fontPairingScope(doc)
   const activePairing = sanitizeFontPairing(doc.fontPairing, pairingScope)
@@ -58,9 +59,10 @@ export function ThemePanel() {
   const isCustomFonts = Boolean(doc.fonts)
   const isWorkLayout = doc.templateId === 'coverWall' || doc.templateId === 'shelf'
   const kindSpec = CONTENT_KINDS[doc.kind]
-  const supports = (template: (typeof THEMES)[number]) => template.chrome.kinds.includes(doc.kind)
+  const supports = (template: (typeof THEMES)[number]) =>
+    kindSpec.recommendedThemes.includes(template.id)
   const fitTemplates = THEMES.filter(supports)
-  const showFit = doc.kind !== 'apps' && !isTier
+  const showFit = !isTier
   const visibleTemplates = THEMES.filter(
     (template) =>
       (!onlyFavorites || favorites.includes(template.id)) && (!onlyFit || supports(template)),
@@ -68,7 +70,6 @@ export function ThemePanel() {
   const degradeHint = DEGRADE_HINT[doc.kind]
   const degraded =
     showFit &&
-    doc.kind !== 'creators' &&
     Boolean(degradeHint) &&
     fitTemplates.length > 0 &&
     fitTemplates.length < THEMES.length
@@ -84,10 +85,10 @@ export function ThemePanel() {
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="panel-note">
             共 {THEMES.length} 套 · 收藏 {favorites.length} 套
-            {showFit && ` · 适配 ${fitTemplates.length} 套`}
+            {showFit && fitTemplates.length > 0 && ` · 适配 ${fitTemplates.length} 套`}
           </span>
           <div className="flex flex-wrap gap-1.5">
-            {showFit && fitTemplates.length < THEMES.length && (
+            {showFit && (onlyFit || (fitTemplates.length > 0 && fitTemplates.length < THEMES.length)) && (
               <button
                 className={`chip ${onlyFit ? 'active' : ''}`}
                 type="button"
@@ -120,12 +121,13 @@ export function ThemePanel() {
         )}
         {isCreators && !isTier && (
           <p className="style-lock-note">
-            当前内容是「AI 创作者与信息源」，使用名录专用排版。选任一风格会把内容按图标网格重排。
+            当前内容是「AI 创作者与信息源」，完整版式是「名录」；其他风格会把内容按图标网格重排，标「需微调」但仍可切换。
           </p>
         )}
         <div className={`template-grid ${isTier ? 'is-locked' : ''}`}>
           {visibleTemplates.map((template) => {
             const isFavorite = favorites.includes(template.id)
+            const compatibility = templateCompatibility(doc.kind, template.id)
             return (
               <div
                 key={template.id}
@@ -155,9 +157,18 @@ export function ThemePanel() {
                     <b>
                       {template.name}
                       <em>{template.english}</em>
-                      {showFit && supports(template) && (
-                        <span className="template-fit">适配</span>
+                      {showFit && compatibility.level === 'fallback' && (
+                        <span className="template-fit is-tuned" title={compatibility.reason}>
+                          需微调
+                        </span>
                       )}
+                      {showFit &&
+                        (compatibility.level === 'native' ||
+                          compatibility.level === 'recommended') && (
+                          <span className="template-fit" title={compatibility.reason}>
+                            适配
+                          </span>
+                        )}
                     </b>
                     <small>{template.description}</small>
                   </span>

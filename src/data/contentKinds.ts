@@ -1,4 +1,4 @@
-import type { ContentKind, PosterDoc } from '../types'
+import type { ContentKind, PosterDoc, TemplateId } from '../types'
 import { createAiIndexDoc } from './aiIndex'
 import { createDefaultDoc } from './defaultProject'
 import { createTierBlankDoc, createTierDoc } from './tierSample'
@@ -17,13 +17,21 @@ import { uid } from '../lib/id'
  * 内容类型注册表（P1）。
  *
  * 每种内容只描述「有哪些字段、叫什么、默认怎么建」，不描述「长什么样」——
- * 视觉交给风格与版式。P2 拆出 Layout 之后，这里再加 `layouts` 与
- * `recommendedThemes` 两个白名单字段（见 docs/content-model.md D2）。
+ * 视觉交给风格与版式。`layouts` 是允许/已声明的版式，`recommendedThemes`
+ * 是完整支持的风格；非推荐组合仍可选，只在 UI 标「需微调」，不拦截。
  */
+export type ContentLayoutId = 'grid' | 'index' | 'tier' | 'list' | 'coverWall' | 'shelf'
+
 export type ContentKindSpec = {
   id: ContentKind
   name: string
   summary: string
+  /** 该内容声明支持的版式；非声明版式仍可渲染，但会标为需手动微调 */
+  layouts: ContentLayoutId[]
+  /** 完整支持该内容的风格；第一项通常是默认版式 */
+  recommendedThemes: TemplateId[]
+  /** 不传 template 时使用的风格 */
+  defaultTemplate: TemplateId
   /** 分组名词：分类 / 分档 */
   sectionLabel: string
   /** 条目名词：软件 / 条目 */
@@ -68,6 +76,22 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     id: 'apps',
     name: '年度软件',
     summary: '图标网格 · 分类 + 软件 + 评分',
+    layouts: ['grid'],
+    recommendedThemes: [
+      'elegant',
+      'pixel',
+      'cute',
+      'magazine',
+      'minimal',
+      'cyber',
+      'journal',
+      'brutalist',
+      'terminal',
+      'y2k',
+      'film',
+      'newspaper',
+    ],
+    defaultTemplate: 'elegant',
     sectionLabel: '分类',
     entryLabel: '软件',
     noteLabel: '备注',
@@ -87,6 +111,9 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     id: 'creators',
     name: 'AI 创作者与信息源',
     summary: '索引网格 · 头像 + 平台 / 网址',
+    layouts: ['index', 'grid'],
+    recommendedThemes: ['index'],
+    defaultTemplate: 'index',
     sectionLabel: '分类',
     entryLabel: '条目',
     noteLabel: '备注 / 网址',
@@ -106,6 +133,9 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     id: 'tier',
     name: '年度榜单',
     summary: '分档排布 · S/A/B/C + 一句话理由',
+    layouts: ['tier'],
+    recommendedThemes: ['minimal'],
+    defaultTemplate: 'minimal',
     sectionLabel: '分档',
     entryLabel: '条目',
     noteLabel: '一句话理由',
@@ -125,6 +155,9 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     id: 'list',
     name: '清单 / 待办',
     summary: '单列行式 · 勾选 + 备注',
+    layouts: ['list'],
+    recommendedThemes: ['todo', 'receipt'],
+    defaultTemplate: 'todo',
     sectionLabel: '分组',
     entryLabel: '条目',
     noteLabel: '备注',
@@ -144,6 +177,9 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     id: 'films',
     name: '年度片单',
     summary: '封面墙 · 海报 + 导演 / 评分',
+    layouts: ['coverWall', 'grid'],
+    recommendedThemes: ['coverWall'],
+    defaultTemplate: 'coverWall',
     sectionLabel: '分组',
     entryLabel: '电影',
     noteLabel: '一句话推荐',
@@ -163,6 +199,9 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     id: 'books',
     name: '年度书单',
     summary: '书脊货架 · 封面 + 作者 / 评分',
+    layouts: ['shelf', 'grid'],
+    recommendedThemes: ['shelf'],
+    defaultTemplate: 'shelf',
     sectionLabel: '分组',
     entryLabel: '书',
     noteLabel: '一句话推荐',
@@ -182,6 +221,9 @@ export const CONTENT_KINDS: Record<ContentKind, ContentKindSpec> = {
     id: 'music',
     name: '年度音乐',
     summary: '封面墙 · 专辑 + 歌手',
+    layouts: ['coverWall', 'grid'],
+    recommendedThemes: ['coverWall'],
+    defaultTemplate: 'coverWall',
     sectionLabel: '分组',
     entryLabel: '专辑',
     noteLabel: '一句话推荐',

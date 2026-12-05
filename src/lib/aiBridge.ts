@@ -1,5 +1,5 @@
 import { BACKGROUNDS, BACKGROUND_MAP } from '../data/backgrounds'
-import { CONTENT_KINDS, CONTENT_KIND_LIST, type ContentKindSpec } from '../data/contentKinds'
+import { CONTENT_KINDS, CONTENT_KIND_LIST, type ContentKindSpec, type ContentLayoutId } from '../data/contentKinds'
 import { RATIOS, getCanvas, type RatioId } from '../data/ratios'
 import { TEMPLATES, getTemplate, resolveTemplateLayout } from '../data/templates'
 import type {
@@ -16,7 +16,13 @@ import { isDarkColor } from './color'
 import { uid } from './id'
 import { assertDataImageSize } from './limits'
 import { matchLibraryIcon } from './iconMatch'
+import { diagnoseLayout, inspectPosterOverflow, type AiLayoutDiagnostics } from './layoutDiagnostics'
 import { sanitizeDoc } from './project'
+import {
+  resolveTemplateRequest,
+  templateRules,
+  type TemplateResolution,
+} from './templateCompatibility'
 import { usePosterStore } from '../store/posterStore'
 
 /**
@@ -102,33 +108,20 @@ export type AiRenderResult = {
   scale: number
   capped: boolean
   doc: PosterDoc
+  /** requested → applied 的模板结果，以及布局告警；不阻断渲染 */
+  diagnostics: AiDiagnostics
+}
+
+export type AiDiagnostics = {
+  template: TemplateResolution
+  layout: AiLayoutDiagnostics
+  warnings: string[]
 }
 
 const MAX_GROUPS = 24
 const MAX_ITEMS = 120
 
-const NATIVE_TEMPLATE: Record<ContentKind, TemplateId> = {
-  apps: 'elegant',
-  creators: 'index',
-  tier: 'minimal',
-  list: 'todo',
-  films: 'coverWall',
-  books: 'shelf',
-  music: 'coverWall',
-}
-
-const SUGGESTED_TEMPLATES: Record<ContentKind, TemplateId[]> = {
-  apps: ['elegant', 'pixel', 'cute', 'magazine', 'minimal', 'cyber', 'journal', 'brutalist', 'terminal', 'y2k', 'film', 'newspaper'],
-  creators: ['index'],
-  tier: [],
-  list: ['receipt', 'todo'],
-  films: ['coverWall', 'film', 'magazine', 'minimal'],
-  books: ['shelf', 'magazine', 'minimal', 'journal'],
-  music: ['coverWall', 'film', 'y2k', 'cyber'],
-}
-
 const RATIO_IDS = new Set<string>(RATIOS.map((ratio) => ratio.id))
-const TEMPLATE_IDS = new Set<string>(TEMPLATES.map((template) => template.id))
 
 function dataImage(value: unknown, kind: 'icon' | 'cover' | 'background' = 'icon'): string | null {
   if (typeof value !== 'string' || !value.startsWith('data:image/')) return null
@@ -227,17 +220,6 @@ function numberValue(value: unknown, fallback: number, min: number, max: number)
   return Math.min(max, Math.max(min, parsed))
 }
 
-function templateFor(kind: ContentKind, base: TemplateId, requested: unknown): TemplateId {
-  if (kind === 'creators') return 'index'
-  // 年度榜单由 TierTemplate 专门渲染，templateId 只作为合法占位，不参与外观。
-  if (kind === 'tier') return 'minimal'
-  const candidate =
-    typeof requested === 'string' && TEMPLATE_IDS.has(requested) ? (requested as TemplateId) : base
-  if (kind === 'list') return candidate === 'receipt' || candidate === 'todo' ? candidate : 'todo'
-  if (candidate === 'index') return NATIVE_TEMPLATE[kind]
-  return candidate
-}
-
 function buildItem(input: AiItem, kind: ContentKind, allowAutoCover: boolean): AppItem | null {
   if (!input || typeof input !== 'object') return null
   const name = textValue(input.name, 30).trim()
@@ -325,14 +307,15 @@ function buildCategories(brief: AiBrief, base: PosterDoc): Category[] {
  * 把 AI 的简化 brief 归一化成项目内部可直接导入的 PosterDoc。
  * 这里会主动调用 sanitizeDoc，保证 AI 漏字段 / 传错类型时仍能生成合法海报。
  */
-export function buildAiDoc(brief: AiBrief): PosterDoc {
+function createAiDoc(brief: AiBrief): { doc: PosterDoc; template: TemplateResolution } {
   if (!brief || typeof brief !== 'object') throw new Error('brief 必须是 JSON 对象')
   if (!brief.kind || !Object.prototype.hasOwnProperty.call(CONTENT_KINDS, brief.kind)) {
     throw new Error(`kind 必须是：${CONTENT_KIND_LIST.map((kind) => kind.id).join(' / ')}`)
   }
 
   const base = CONTENT_KINDS[brief.kind].createBlank()
-  const templateId = templateFor(brief.kind, base.templateId, brief.template ?? brief.style)
+  const template = resolveTemplateRequest(brief.kind, brief.template ?? brief.style)
+  const templateId = template.applied
   const ratio: RatioId =
     typeof brief.ratio === 'string' && RATIO_IDS.has(brief.ratio) ? brief.ratio : base.ratio
   const categories = buildCategories(brief, base)
@@ -346,7 +329,7 @@ export function buildAiDoc(brief: AiBrief): PosterDoc {
       ? brief.background
       : base.bg
   const pickedBackground = BACKGROUND_MAP.get(background)
-  const template = getTemplate(templateId)
+  const templateDef = getTemplate(templateId)
   let color = base.color
   // 背景亮暗和文字颜色不匹配时自动翻转；调用方显式传 color 时尊重调用方。
   if (!backgroundImage && pickedBackground) {
@@ -373,7 +356,7 @@ export function buildAiDoc(brief: AiBrief): PosterDoc {
     color: typeof brief.color === 'string' ? brief.color : color,
     dim: numberValue(
       brief.dim,
-      pickedBackground?.light ? Math.min(base.dim, template.chrome.paper ? 0 : 12) : base.dim,
+      pickedBackground?.light ? Math.min(base.dim, templateDef.chrome.paper ? 0 : 12) : base.dim,
       0,
       65,
     ),
@@ -383,7 +366,40 @@ export function buildAiDoc(brief: AiBrief): PosterDoc {
     iconShape: brief.iconShape === 'circle' ? 'circle' : base.iconShape,
   }
 
-  return sanitizeDoc(doc)
+  return { doc: sanitizeDoc(doc), template }
+}
+
+export function buildAiDoc(brief: AiBrief): PosterDoc {
+  return createAiDoc(brief).doc
+}
+
+function diagnosticWarnings(
+  template: TemplateResolution,
+  layout: AiLayoutDiagnostics,
+): string[] {
+  const warnings: string[] = []
+  if (template.level === 'fallback' || template.level === 'coerced') {
+    warnings.push(template.reason)
+  }
+  warnings.push(...layout.reasons)
+  return Array.from(new Set(warnings))
+}
+
+/** 和渲染同源的诊断：模板替换原因 + 布局溢出 / 收缩 / 密集原因。 */
+export function buildAiPoster(brief: AiBrief): {
+  doc: PosterDoc
+  diagnostics: AiDiagnostics
+} {
+  const { doc, template } = createAiDoc(brief)
+  const layout = diagnoseLayout(doc)
+  return {
+    doc,
+    diagnostics: {
+      template,
+      layout,
+      warnings: diagnosticWarnings(template, layout),
+    },
+  }
 }
 
 /** 把 brief 导入页面、等 React 渲染完，再把海报 DOM 栅格化成 data URL。 */
@@ -391,7 +407,8 @@ export async function renderAiPoster(
   brief: AiBrief,
   options: AiRenderOptions = {},
 ): Promise<AiRenderResult> {
-  const doc = buildAiDoc(brief)
+  const built = buildAiPoster(brief)
+  const doc = built.doc
   const imported = usePosterStore.getState().importDoc(doc)
   if (!imported) throw new Error('海报文档校验失败，请检查 brief')
 
@@ -404,6 +421,13 @@ export async function renderAiPoster(
 
   const node = document.querySelector<HTMLElement>('.poster')
   if (!node) throw new Error('页面上找不到海报节点')
+
+  const layout = diagnoseLayout(doc, inspectPosterOverflow(node))
+  const diagnostics: AiDiagnostics = {
+    template: built.diagnostics.template,
+    layout,
+    warnings: diagnosticWarnings(built.diagnostics.template, layout),
+  }
 
   const current = usePosterStore.getState().doc
   const canvas = getCanvas(current.ratio)
@@ -424,6 +448,7 @@ export async function renderAiPoster(
     scale: poster.scale,
     capped: poster.capped,
     doc: current,
+    diagnostics,
   }
 }
 
@@ -448,7 +473,17 @@ export type AiSchema = {
     showSubtitle: boolean
     showChecklist: boolean
     defaultTemplate: TemplateId
+    layouts: ContentLayoutId[]
+    recommendedThemes: TemplateId[]
+    /** 兼容旧字段：与 recommendedThemes 相同 */
     suggestedTemplates: TemplateId[]
+  }>
+  templateMatrix: Array<{
+    kind: ContentKind
+    layouts: ContentLayoutId[]
+    defaultTemplate: TemplateId
+    recommendedThemes: TemplateId[]
+    nonRecommendedThemes: TemplateId[]
   }>
   templates: Array<{ id: TemplateId; name: string; description: string; tags: string[] }>
   ratios: Array<{ id: RatioId; name: string; width: number; height: number; hint: string }>
@@ -470,8 +505,10 @@ function kindInfo(spec: ContentKindSpec) {
     showCover: spec.showCover,
     showSubtitle: spec.showSubtitle,
     showChecklist: spec.showChecklist,
-    defaultTemplate: NATIVE_TEMPLATE[spec.id],
-    suggestedTemplates: SUGGESTED_TEMPLATES[spec.id],
+    defaultTemplate: spec.defaultTemplate,
+    layouts: spec.layouts,
+    recommendedThemes: spec.recommendedThemes,
+    suggestedTemplates: spec.recommendedThemes,
   }
 }
 
@@ -602,6 +639,7 @@ export function getAiSchema(): AiSchema {
       scale: '1 / 2 / 3，默认 1；2 倍适合高清分享。',
     },
     contentKinds: CONTENT_KIND_LIST.map(kindInfo),
+    templateMatrix: CONTENT_KIND_LIST.map((kind) => templateRules(kind.id)),
     templates: TEMPLATES.map((template) => ({
       id: template.id,
       name: template.name,

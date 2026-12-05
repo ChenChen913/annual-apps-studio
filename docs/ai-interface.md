@@ -99,10 +99,37 @@ X-Annual-Width: 3200
 X-Annual-Height: 4000
 X-Annual-Scale: 2
 X-Annual-Template: shelf
+X-Annual-Template-Level: native
+X-Annual-Layout-Overflow: false
+X-Annual-Layout-Warnings: 0
 X-Annual-Ratio: 4:5
 ```
 
-需要 JSON 时加 `?json=1`，返回 `dataUrl`、尺寸和 `consoleErrors`：
+需要 JSON 时加 `?json=1`，返回 `dataUrl`、尺寸、`consoleErrors` 和 `diagnostics`：
+
+```json
+{
+  "ok": true,
+  "width": 1600,
+  "height": 2000,
+  "kind": "books",
+  "template": "shelf",
+  "requestedTemplate": null,
+  "appliedTemplate": "shelf",
+  "templateLevel": "native",
+  "diagnostics": {
+    "template": { "level": "native", "reason": "这是「年度书单」的默认版式。" },
+    "layout": {
+      "overflow": false,
+      "shrunk": false,
+      "dense": false,
+      "reasons": [],
+      "adjustments": []
+    },
+    "warnings": []
+  }
+}
+```
 
 ```bash
 curl -X POST "http://127.0.0.1:4310/api/render?json=1" \
@@ -119,6 +146,17 @@ Invoke-WebRequest -Uri http://127.0.0.1:4310/api/render `
 ```
 
 `format` 支持 `png` / `jpg` / `webp`；`scale` 支持 `1` / `2` / `3`，默认 `1`。2 倍适合高清分享，3 倍文件会明显变大。
+
+### 模板兼容与布局诊断
+
+`GET /api/schema` 的 `contentKinds[].recommendedThemes` 是完整支持该内容的风格；`templateMatrix` 同时给出 `layouts`、`defaultTemplate` 和 `nonRecommendedThemes`。不在推荐列表里的组合仍然可以渲染，只是可能降级：
+
+- `templateLevel: "native"`：使用该内容的默认版式；
+- `templateLevel: "recommended"`：使用推荐风格；
+- `templateLevel: "fallback"`：请求的风格被保留，但字段/版式需要手动微调；`diagnostics.template.reason` 会说明具体降级点；
+- `templateLevel: "coerced"`：结构性不兼容（如名录请求其他风格、清单请求图标网格），已替换为可用模板；`requestedTemplate` 与 `appliedTemplate` 会同时返回。
+
+`diagnostics.layout` 的 `overflow` / `shrunk` / `dense` 不是控制台错误，而是可行动告警：`reasons` 说明为什么挤、`adjustments` 给出可修改的 brief 字段（`items` / `groups` / `ratio` / `template` / `title`）。Agent 应先看 `diagnostics.warnings`，再决定是否重试或换模板，不要静默忽略 `templateLevel: "coerced"`。
 
 ---
 
@@ -219,11 +257,11 @@ Cursor 等客户端同理，命令是 `node`，参数指向 `scripts/mcp.mjs`。
 | `creators` | AI 创作者 / 信息源 | `index` | 固定索引网格；`note` 可放平台或网址；没头像时自动生成首字渐变头像 |
 | `tier` | 年度榜单 | 内置榜单版式 | 分组名就是 S / A / B / C；`note` 建议 ≤30 字 |
 | `list` | 清单 / 待办 | `todo` | 可传 `receipt` 切换热敏小票；`done` 控制勾选 |
-| `films` | 年度片单 | `coverWall` | 没给封面时自动生成抽象封面 |
-| `books` | 年度书单 | `shelf` | 书脊货架；也可以改用 `magazine` / `minimal` |
-| `music` | 年度音乐 | `coverWall` | 没给封面时自动生成抽象封面 |
+| `films` | 年度片单 | `coverWall` | 没给封面时自动生成抽象封面；其他风格会标「需微调」，封面可能裁成方形 |
+| `books` | 年度书单 | `shelf` | 书脊货架；改用 `magazine` / `minimal` 等网格风格会降级，需手动微调 |
+| `music` | 年度音乐 | `coverWall` | 没给封面时自动生成抽象封面；其他风格会标「需微调」 |
 
-风格列表里的 `index` 只用于 `creators`，`tier` 是内容类型不是风格；`tier` 的 `template` 不参与外观。
+风格列表里的 `index` 只用于 `creators`，`tier` 是内容类型不是风格；`tier` 的 `template` 不参与外观。`fallback` 组合不会被拒绝；只有 `coerced` 表示 `template` 被系统替换。
 
 ---
 

@@ -159,6 +159,9 @@ try {
   const payload = await response.json()
   assert(response.status === 200, `槽位释放后渲染失败：${response.status} ${JSON.stringify(payload)}`)
   assert(payload.ok === true && typeof payload.dataUrl === 'string', '槽位释放后没有返回图片')
+  assert(payload.diagnostics?.template?.applied === 'shelf', 'HTTP JSON 缺少模板诊断')
+  assert(payload.diagnostics?.layout?.items > 0, 'HTTP JSON 缺少布局诊断')
+  assert(payload.templateLevel === 'native', 'HTTP JSON 的模板等级不正确')
   console.log(`槽位释放后正常出图：${payload.width}×${payload.height}。`)
 
   oversized = await openPartialBody(PORT, 50 * 1024 * 1024)
