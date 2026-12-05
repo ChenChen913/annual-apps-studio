@@ -145,11 +145,11 @@ describe('分类操作', () => {
 describe('模板与画幅', () => {
   beforeEach(reset)
 
-  it('载入 AI 名录会把 66 条示例和名录模板一起写入', () => {
+  it('载入 AI 名录会把 67 条示例和名录模板一起写入', () => {
     store().loadAiIndex()
     const doc = store().doc
     expect(doc.templateId).toBe('index')
-    expect(doc.categories.flatMap((category) => category.apps)).toHaveLength(66)
+    expect(doc.categories.flatMap((category) => category.apps)).toHaveLength(67)
   })
 
   it('切换画幅后排版参数仍在合法范围内', () => {

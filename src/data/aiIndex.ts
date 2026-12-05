@@ -110,6 +110,7 @@ const SITES: CreatorSeed[] = [
   { key: 'site_v2ex', name: 'V2EX', note: 'www.v2ex.com' },
   { key: 'site_linuxdo', name: 'Linux.do', note: 'linux.do' },
   { key: 'site_github', name: 'GitHub Trending', note: 'github.com/trending' },
+  { key: 'site_hellogithub', name: 'HelloGitHub', note: 'hellogithub.com' },
   { key: 'site_x', name: 'X', note: 'x.com' },
   { key: 'site_youtube', name: 'YouTube', note: 'www.youtube.com' },
 ]
@@ -151,7 +152,7 @@ export const AI_INDEX_TOTAL = AI_INDEX_CATEGORIES.reduce(
 )
 
 /**
- * 66 条 AI 创作者 / 官号 / 老师 / 播客 / 信息源的示例工程。
+ * 67 条 AI 创作者 / 官号 / 老师 / 播客 / 信息源的示例工程。
  * 4:5、1600×2000，图片背景，左侧分类标签 + 八列索引网格。
  */
 export function createAiIndexDoc(): PosterDoc {

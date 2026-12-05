@@ -72,6 +72,7 @@ const CREATOR_ICON_SEED: Record<string, string> = {
   site_v2ex: '/creators/site_v2ex.png',
   site_linuxdo: '/creators/site_linuxdo.webp',
   site_github: '/creators/site_github.svg',
+  site_hellogithub: '/creators/site_hellogithub.png',
   site_x: '/creators/site_x.webp',
   site_youtube: '/creators/site_youtube.webp',
 }

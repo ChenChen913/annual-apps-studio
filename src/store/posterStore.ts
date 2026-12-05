@@ -66,7 +66,7 @@ type PosterStore = {
   loadKindSample: (kind: ContentKind) => void
   /** 按内容类型载入空白文档，保留该类型的基本骨架 */
   loadKindBlank: (kind: ContentKind) => void
-  /** 载入 66 条 AI 创作者 / 官号 / 老师 / 播客 / 信息源示例，并切换到「名录」模板 */
+  /** 载入 67 条 AI 创作者 / 官号 / 老师 / 播客 / 信息源示例，并切换到「名录」模板 */
   loadAiIndex: () => void
   /** 载入空白名录，分类与条目由用户自行添加 */
   loadBlankIndex: () => void

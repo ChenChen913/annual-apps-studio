@@ -660,6 +660,20 @@
     ],
     "note": "GitHub 官方 Octocat 标识，深色背景下反白显示。"
   },
+  "site_hellogithub": {
+    "name": "HelloGitHub",
+    "src": "https://hellogithub.com/favicon/favicon.svg",
+    "platform": "HelloGitHub 官方 favicon",
+    "size": [
+      1024,
+      1024
+    ],
+    "crop": [
+      512,
+      512
+    ],
+    "note": "官方 HG 圆形标识，透明底，按单色图形使用。"
+  },
   "site_x": {
     "name": "X",
     "src": "https://abs.twimg.com/responsive-web/client-web/icon-ios.77d25eba.png",

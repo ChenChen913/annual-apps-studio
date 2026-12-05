@@ -222,15 +222,15 @@ describe('模板与图标数据', () => {
   })
 
   it('AI 名录模板与示例数据完整', () => {
-    expect(AI_INDEX_TOTAL).toBe(66)
-    expect(AI_INDEX_CATEGORIES.map((category) => category.apps.length)).toEqual([2, 3, 5, 31, 6, 7, 5, 7])
+    expect(AI_INDEX_TOTAL).toBe(67)
+    expect(AI_INDEX_CATEGORIES.map((category) => category.apps.length)).toEqual([2, 3, 5, 31, 6, 7, 5, 8])
 
     const doc = createAiIndexDoc()
     expect(doc.templateId).toBe('index')
     expect(doc.ratio).toBe('4:5')
     expect(doc.columns).toBe(8)
-    expect(doc.categories.reduce((total, category) => total + category.apps.length, 0)).toBe(66)
-    expect(new Set(doc.categories.flatMap((category) => category.apps.map((app) => app.name))).size).toBe(66)
+    expect(doc.categories.reduce((total, category) => total + category.apps.length, 0)).toBe(67)
+    expect(new Set(doc.categories.flatMap((category) => category.apps.map((app) => app.name))).size).toBe(67)
 
     const layout = resolveTemplateLayout('index', '4:5', doc.categories)
     expect(layout.columns).toBe(8)
@@ -244,20 +244,20 @@ describe('模板与图标数据', () => {
     expect(clean.templateId).toBe('index')
     expect(clean.columns).toBe(8)
     expect(clean.categories).toHaveLength(8)
-    expect(clean.categories.flatMap((category) => category.apps)).toHaveLength(66)
+    expect(clean.categories.flatMap((category) => category.apps)).toHaveLength(67)
 
     const sites = clean.categories.find((category) => category.id === 'ai-sites')
-    expect(sites?.apps).toHaveLength(7)
+    expect(sites?.apps).toHaveLength(8)
     expect(sites?.apps.every((app) => app.note && app.note.includes('.'))).toBe(true)
     expect(sites?.apps.find((app) => app.name === 'Reddit')?.note).toBe('www.reddit.com')
     expect(sites?.apps.find((app) => app.name === 'V2EX')?.note).toBe('www.v2ex.com')
     expect(sites?.apps.find((app) => app.name === 'YouTube')?.note).toBe('www.youtube.com')
   })
 
-  it('名录模板的 66 个头像 / 站点图标文件都在本地存在', () => {
+  it('名录模板的 67 个头像 / 站点图标文件都在本地存在', () => {
     const publicDir = resolve(process.cwd(), 'public')
     const iconPaths = Object.values(CREATOR_ICON_MAP)
-    expect(iconPaths).toHaveLength(66)
+    expect(iconPaths).toHaveLength(67)
     for (const src of iconPaths) {
       expect(existsSync(resolve(publicDir, src.replace(/^\//, ''))), `${src} 缺少文件`).toBe(true)
     }
