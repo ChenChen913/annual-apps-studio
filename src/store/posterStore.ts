@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { BACKGROUND_MAP } from '../data/backgrounds'
 import { createDefaultDoc } from '../data/defaultProject'
-import { defaultFontPairing, fontPairingScope, sanitizeFontPairing } from '../data/fonts'
+import { defaultFontPairing, fontPairingScope, getPosterFonts, sanitizeFontPairing } from '../data/fonts'
 import { CONTENT_KINDS } from '../data/contentKinds'
 import { getTemplate, resolveTemplateLayout } from '../data/templates'
 import { getCanvas, type RatioId } from '../data/ratios'
@@ -19,6 +19,7 @@ import type {
   ExportFormat,
   FontPairingId,
   PosterDoc,
+  PosterFonts,
   TemplateId,
 } from '../types'
 
@@ -59,6 +60,8 @@ type PosterStore = {
   applyTemplate: (id: TemplateId) => void
   /** 只换标题 / 分类字体，正文保持模板自己的排版 */
   setFontPairing: (id: FontPairingId) => void
+  /** 单独改一个字体角色；第一次修改时从当前搭配派生完整自定义配置 */
+  setFontField: <K extends keyof PosterFonts>(field: K, value: PosterFonts[K]) => void
   /** 按内容类型载入示例（软件 / 名录 / 榜单） */
   loadKindSample: (kind: ContentKind) => void
   /** 按内容类型载入空白文档，保留该类型的基本骨架 */
@@ -368,6 +371,7 @@ export const usePosterStore = create<PosterStore>()(
               templateId: id,
               ...layout,
               fontPairing: state.doc.kind === 'tier' ? defaultFontPairing('tier') : defaultFontPairing(id),
+              fonts: undefined,
             },
             'template',
           )
@@ -376,8 +380,16 @@ export const usePosterStore = create<PosterStore>()(
       setFontPairing: (id) =>
         set((state) => {
           const fontPairing = sanitizeFontPairing(id, fontPairingScope(state.doc))
-          if (state.doc.fontPairing === fontPairing) return {}
-          return withHistory(state, { ...state.doc, fontPairing }, 'font-pairing')
+          if (state.doc.fontPairing === fontPairing && !state.doc.fonts) return {}
+          return withHistory(state, { ...state.doc, fontPairing, fonts: undefined }, 'font-pairing')
+        }),
+
+      setFontField: (field, value) =>
+        set((state) => {
+          const current = getPosterFonts(state.doc)
+          if (current[field] === value && state.doc.fonts) return {}
+          const fonts = { ...current, [field]: value }
+          return withHistory(state, { ...state.doc, fonts }, 'font-pairing')
         }),
 
       loadKindSample: (kind) =>

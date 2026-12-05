@@ -1,6 +1,6 @@
 import { forwardRef, type CSSProperties } from 'react'
 import { getIconSrc } from '../data/icons'
-import { FONT_STACKS, fontPairingScope, getFontPairing } from '../data/fonts'
+import { fontPairingScope, fontRoleStack, getFontPairing, getPosterFonts } from '../data/fonts'
 import { getCanvas, ratioClass } from '../data/ratios'
 import { computeFit } from '../lib/layout'
 import type { CategoryView, PosterDoc } from '../types'
@@ -56,11 +56,12 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
   // 榜单是一类内容，有自己的版式；其余内容仍按风格模板渲染
   const isTier = doc.kind === 'tier'
   const pairing = getFontPairing(doc.fontPairing, fontPairingScope(doc))
+  const fonts = getPosterFonts(doc)
   const posterStyle = {
     width: canvas.width,
     height: canvas.height,
-    '--poster-title-font': FONT_STACKS[pairing.title],
-    '--poster-cat-font': FONT_STACKS[pairing.category],
+    '--poster-title-font': fontRoleStack(fonts, 'title'),
+    '--poster-cat-font': fontRoleStack(fonts, 'category'),
   } as CSSProperties
 
   return (

@@ -3,17 +3,20 @@ import { useState } from 'react'
 import { THEMES, getTemplate } from '../../data/templates'
 import { CONTENT_KINDS } from '../../data/contentKinds'
 import {
+  ALL_FONT_PAIRING_IDS,
+  CJK_FONT_OPTIONS,
   FONT_PAIRINGS,
-  FONT_STACKS,
-  TEMPLATE_FONT_PAIRINGS,
+  LATIN_FONT_OPTIONS,
   fontPairingScope,
+  fontRoleStack,
+  getPosterFonts,
   sanitizeFontPairing,
 } from '../../data/fonts'
 import { computeFit, sliderBounds } from '../../lib/layout'
 import { usePosterStore } from '../../store/posterStore'
 import { usePrefsStore } from '../../store/prefsStore'
 import { useUiStore } from '../../store/uiStore'
-import type { ContentKind } from '../../types'
+import type { ContentKind, FontCjkId, FontLatinChoice } from '../../types'
 import { RangeField, SectionTitle } from '../ui'
 
 const COLOR_PRESETS = [
@@ -37,6 +40,7 @@ export function ThemePanel() {
   const setField = usePosterStore((state) => state.setField)
   const applyTemplate = usePosterStore((state) => state.applyTemplate)
   const setFontPairing = usePosterStore((state) => state.setFontPairing)
+  const setFontField = usePosterStore((state) => state.setFontField)
   const setBackground = usePosterStore((state) => state.setBackground)
   const showToast = useUiStore((state) => state.showToast)
   const favorites = usePrefsStore((state) => state.favoriteTemplates)
@@ -47,8 +51,11 @@ export function ThemePanel() {
   const isCreators = doc.templateId === 'index'
   const isTier = doc.kind === 'tier'
   const pairingScope = fontPairingScope(doc)
-  const pairingOptions = TEMPLATE_FONT_PAIRINGS[pairingScope].options
   const activePairing = sanitizeFontPairing(doc.fontPairing, pairingScope)
+  const fonts = getPosterFonts(doc)
+  const titleStack = fontRoleStack(fonts, 'title')
+  const catStack = fontRoleStack(fonts, 'category')
+  const isCustomFonts = Boolean(doc.fonts)
   const isWorkLayout = doc.templateId === 'coverWall' || doc.templateId === 'shelf'
   const kindSpec = CONTENT_KINDS[doc.kind]
   const supports = (template: (typeof THEMES)[number]) => template.chrome.kinds.includes(doc.kind)
@@ -196,34 +203,120 @@ export function ThemePanel() {
       </div>
 
       <div className="panel-section">
-        <SectionTitle icon={<Type size={13} />}>字体搭配</SectionTitle>
-        <p className="panel-note">只换标题与分类的字体，正文保持模板默认。</p>
-        <div className="font-pairing-list">
-          {pairingOptions.map((id) => {
-            const pairing = FONT_PAIRINGS[id]
-            const active = activePairing === id
-            return (
-              <button
-                key={id}
-                className={`font-pairing-card ${active ? 'active' : ''}`}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setFontPairing(id)}
+        <SectionTitle icon={<Type size={13} />}>字体</SectionTitle>
+        <p className="panel-note">中文 10 款、英文 / 数字 18 款；标题与分类分开设置。</p>
+
+        <div className="font-preview-pair">
+          <div className="font-preview" style={{ fontFamily: titleStack }}>
+            <small>标题</small>
+            <b>{doc.title || '年度软件'}</b>
+            <span>2026 / ABC</span>
+          </div>
+          <div className="font-preview" style={{ fontFamily: catStack }}>
+            <small>分类</small>
+            <b>{doc.categories[0]?.name || '效率'}</b>
+            <span>2026 / ABC</span>
+          </div>
+        </div>
+
+        <label className="font-preset-row">
+          <span>快速搭配</span>
+          <select
+            className="font-select"
+            value={isCustomFonts ? 'custom' : activePairing}
+            onChange={(event) => {
+              if (event.target.value === 'custom') return
+              setFontPairing(event.target.value as (typeof ALL_FONT_PAIRING_IDS)[number])
+            }}
+          >
+            {isCustomFonts && <option value="custom">自定义（当前）</option>}
+            {ALL_FONT_PAIRING_IDS.map((id) => {
+              const pairing = FONT_PAIRINGS[id]
+              return (
+                <option key={id} value={id}>
+                  {pairing.name} · {pairing.note}
+                </option>
+              )
+            })}
+          </select>
+        </label>
+
+        <div className="font-role-grid">
+          <div className="font-role">
+            <div className="font-role-head">
+              <b>标题</b>
+              <span style={{ fontFamily: titleStack }}>Aa 2026</span>
+            </div>
+            <label>
+              中文
+              <select
+                className="font-select"
+                value={fonts.titleCjk}
+                onChange={(event) => setFontField('titleCjk', event.target.value as FontCjkId)}
               >
-                <span
-                  className="font-pairing-sample"
-                  style={{ fontFamily: FONT_STACKS[pairing.title] }}
-                >
-                  Aa
-                </span>
-                <span className="font-pairing-meta">
-                  <b>{pairing.name}</b>
-                  <small>{pairing.note}</small>
-                </span>
-                {active && <Check size={14} />}
-              </button>
-            )
-          })}
+                {CJK_FONT_OPTIONS.map((font) => (
+                  <option key={font.id} value={font.id}>
+                    {font.name} / {font.english}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              英文 / 数字
+              <select
+                className="font-select"
+                value={fonts.titleLatin}
+                onChange={(event) =>
+                  setFontField('titleLatin', event.target.value as FontLatinChoice)
+                }
+              >
+                <option value="same">跟随中文（同字族西文）</option>
+                {LATIN_FONT_OPTIONS.map((font) => (
+                  <option key={font.id} value={font.id}>
+                    {font.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="font-role">
+            <div className="font-role-head">
+              <b>分类</b>
+              <span style={{ fontFamily: catStack }}>Aa 2026</span>
+            </div>
+            <label>
+              中文
+              <select
+                className="font-select"
+                value={fonts.categoryCjk}
+                onChange={(event) => setFontField('categoryCjk', event.target.value as FontCjkId)}
+              >
+                {CJK_FONT_OPTIONS.map((font) => (
+                  <option key={font.id} value={font.id}>
+                    {font.name} / {font.english}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              英文 / 数字
+              <select
+                className="font-select"
+                value={fonts.categoryLatin}
+                onChange={(event) =>
+                  setFontField('categoryLatin', event.target.value as FontLatinChoice)
+                }
+              >
+                <option value="same">跟随中文（同字族西文）</option>
+                {LATIN_FONT_OPTIONS.map((font) => (
+                  <option key={font.id} value={font.id}>
+                    {font.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
       </div>
 

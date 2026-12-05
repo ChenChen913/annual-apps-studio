@@ -49,6 +49,50 @@ export type FontPairingId =
   | 'magazine-serif'
   | 'tier-bold'
 
+/** 可用中文字族。每款都有中文字形，换字时不会把标题变成方框。 */
+export type FontCjkId =
+  | 'lxgw'
+  | 'huiwen'
+  | 'zhuque'
+  | 'chill'
+  | 'smiley'
+  | 'mashan'
+  | 'gumo'
+  | 'huosong'
+  | 'nanxi'
+  | 'pixel'
+
+/** 可用西文 / 数字字族。数字跟随西文字体，不再被动继承中文字体的西文部分。 */
+export type FontLatinId =
+  | 'bebas'
+  | 'anton'
+  | 'archivo'
+  | 'playfair'
+  | 'dm-serif'
+  | 'cormorant'
+  | 'space'
+  | 'inter'
+  | 'jetbrains'
+  | 'ibm-plex'
+  | 'vt323'
+  | 'press-start'
+  | 'orbitron'
+  | 'bungee'
+  | 'audiowide'
+  | 'caveat'
+  | 'kalam'
+  | 'unifraktur'
+
+/** same = 英文 / 数字沿用中文字族自带的西文字形。 */
+export type FontLatinChoice = FontLatinId | 'same'
+
+export type PosterFonts = {
+  titleCjk: FontCjkId
+  titleLatin: FontLatinChoice
+  categoryCjk: FontCjkId
+  categoryLatin: FontLatinChoice
+}
+
 export type AppItem = {
   id: string
   name: string
@@ -102,6 +146,8 @@ export type PosterDoc = {
   templateId: TemplateId
   /** 标题 / 分类字体搭配；旧文档在 sanitizeDoc 里补当前模板默认值 */
   fontPairing: FontPairingId
+  /** 自定义标题 / 分类的中文与西文字体；缺省时完全使用 fontPairing */
+  fonts?: PosterFonts
   ratio: RatioId
   exportFormat: ExportFormat
   bg: string

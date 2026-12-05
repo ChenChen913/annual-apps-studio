@@ -191,10 +191,24 @@ describe('模板与画幅', () => {
     expect(store().doc.title).toBe(title)
   })
 
-  it('不属于当前模板的字体搭配会被忽略', () => {
+  it('其他模板的字体搭配也可以直接选', () => {
     const before = store().doc.fontPairing
     store().setFontPairing('pixel-arcade')
-    expect(store().doc.fontPairing).toBe(before)
+    expect(store().doc.fontPairing).toBe('pixel-arcade')
+    expect(store().doc.fontPairing).not.toBe(before)
+  })
+
+  it('单独改字体字段会生成自定义配置，撤销与切模板都能回退', () => {
+    store().applyTemplate('elegant')
+    store().setFontField('titleCjk', 'smiley')
+    expect(store().doc.fonts?.titleCjk).toBe('smiley')
+    expect(store().doc.fonts?.categoryCjk).toBe('huiwen')
+    store().setFontField('titleLatin', 'anton')
+    expect(store().doc.fonts?.titleLatin).toBe('anton')
+    store().undo()
+    expect(store().doc.fonts).toBeUndefined()
+    store().applyTemplate('pixel')
+    expect(store().doc.fonts).toBeUndefined()
   })
 
   it('纸面模板换深色背景时不会把文字翻成白色', () => {

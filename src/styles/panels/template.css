@@ -63,63 +63,125 @@
   vertical-align: 1px;
 }
 
-/* 字体搭配：只换标题 / 分类，正文保持模板自己的等宽或手写设定 */
-.font-pairing-list {
+/* 字体：中英文分开选，预览直接显示当前字族 */
+.font-preview-pair {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   margin-top: 8px;
 }
 
-.font-pairing-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.font-preview {
   min-width: 0;
-  padding: 8px 10px;
+  padding: 8px 9px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--field);
-  text-align: left;
-  transition: 0.15s ease;
+  overflow: hidden;
 }
 
-.font-pairing-card:hover {
-  border-color: var(--accent);
+.font-preview small,
+.font-preview span {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.font-pairing-card.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+.font-preview b {
+  display: block;
+  overflow: hidden;
+  margin: 2px 0 1px;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.font-pairing-card > svg {
-  flex: none;
-  color: var(--accent);
+.font-preset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 11px;
 }
 
-.font-pairing-sample {
-  flex: none;
-  width: 40px;
-  font-size: 22px;
-  line-height: 1;
-  text-align: center;
+.font-select {
+  min-width: 0;
+  max-width: 220px;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 11px;
 }
 
-.font-pairing-meta {
+.font-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.font-role {
   display: flex;
   min-width: 0;
-  flex: 1;
   flex-direction: column;
-  gap: 1px;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
 }
 
-.font-pairing-meta b {
+.font-role-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.font-role-head b {
   font-size: 12px;
   font-weight: 600;
 }
 
-.font-pairing-meta small {
+.font-role-head span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.font-role label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
   color: var(--muted);
   font-size: 10.5px;
+}
+
+.font-role .font-select {
+  width: 100%;
+  max-width: none;
+}
+
+@media (max-width: 560px) {
+  .font-preview-pair,
+  .font-role-grid {
+    grid-template-columns: 1fr;
+  }
 }
 

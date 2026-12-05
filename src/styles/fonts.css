@@ -184,6 +184,15 @@
   --font-gumo: "Gumo", "LXGW WenKai", "Songti SC", serif;
   --font-pixel: "ArkPixel", "Cascadia Mono", "Consolas", monospace;
   --font-mono: "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", "Consolas", monospace;
+  --font-plex-mono: "IBM Plex Mono", "Cascadia Mono", "Consolas", monospace;
+  --font-archivo: "Archivo Black", "Smiley", "Arial Black", sans-serif;
+  --font-dm-serif: "DM Serif Display", "Zhuque", "Songti SC", serif;
+  --font-cormorant: "Cormorant Garamond", "Zhuque", "Songti SC", serif;
+  --font-inter: "Inter", "ChillRound", "PingFang SC", sans-serif;
+  --font-vt323: "VT323", "JetBrains Mono", "Cascadia Mono", monospace;
+  --font-press-start: "Press Start 2P", "ArkPixel", "Cascadia Mono", monospace;
+  --font-kalam: "Kalam", "LXGW WenKai", cursive;
+  --font-unifraktur: "UnifrakturMaguntia", "Zhuque", "Songti SC", serif;
   --font-display: "Bebas Neue", "Zhuque", "Songti SC", serif;
   --font-anton: "Anton", "Smiley", "Arial Black", sans-serif;
   --font-playfair: "Playfair Display", "Zhuque", "Songti SC", serif;
