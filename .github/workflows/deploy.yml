@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -44,6 +45,26 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      # GitHub 的产物接口有时会延迟几秒才索引到刚上传的 artifact，
+      # deploy-pages 立刻查询会误报 “No artifacts named github-pages”
+      - name: 等待 Pages 产物可查询
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 30); do
+            count=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+              --jq '[.artifacts[] | select(.name == "github-pages")] | length' || echo -1)
+            if [ "$count" -eq 1 ]; then
+              echo "Pages 产物已就绪"
+              sleep 2
+              exit 0
+            fi
+            echo "等待 Pages 产物（第 $attempt 次，当前 $count 个）"
+            sleep 2
+          done
+          echo "Pages 产物在 60 秒内仍未就绪" >&2
+          exit 1
 
       - name: 发布
         id: deployment
