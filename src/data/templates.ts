@@ -21,6 +21,29 @@ export type TemplateDefaults = {
   startY: number
 }
 
+/**
+ * 排版字段（SPEC `docs/spec/style-consistency.md` §6 边界）。
+ *
+ * `resolveTemplateLayout` 只返回这一组：切换画幅 / 导出预设 / 自动适配只允许改排版，
+ * 文字色、压暗、阴影由 `applyTemplate` 显式决定。否则用户在 4:5 调好的颜色
+ * 会在切到 9:16 时被模板默认值静默覆盖（审查报告 P0-1）。
+ */
+export type TemplateLayout = Omit<TemplateDefaults, 'color' | 'dim' | 'shadow'>
+
+function toLayout(layout: TemplateDefaults): TemplateLayout {
+  return {
+    columns: layout.columns,
+    titleSize: layout.titleSize,
+    catSize: layout.catSize,
+    nameSize: layout.nameSize,
+    iconSize: layout.iconSize,
+    gapX: layout.gapX,
+    gapY: layout.gapY,
+    startX: layout.startX,
+    startY: layout.startY,
+  }
+}
+
 type TemplateSeed = {
   id: TemplateId
   name: string
@@ -457,7 +480,7 @@ export function resolveTemplateLayout(
   id: TemplateId,
   ratio: RatioId,
   categories?: Category[],
-): TemplateDefaults {
+): TemplateLayout {
   const template = getTemplate(id)
   const canvas = getCanvas(ratio)
   const frame = RATIO_FRAME[ratio]
@@ -514,27 +537,27 @@ export function resolveTemplateLayout(
 
   // 封面墙 / 书脊货架由组件自己算行列，间距与首行不参与通用网格收敛
   if (id === 'coverWall' || id === 'shelf') {
-    return {
+    return toLayout({
       ...base,
       iconSize: template.defaults.iconSize,
       gapY: template.defaults.gapY,
       startY: template.defaults.startY,
-    }
+    })
   }
 
-  if (!categories) return base
+  if (!categories) return toLayout(base)
 
   const candidate = {
     ...createLayoutDoc(base, ratio, id),
     categories,
   } as PosterDoc
   const fit = computeFit(candidate as PosterDoc)
-  return {
+  return toLayout({
     ...base,
     iconSize: fit.iconSize,
     gapY: fit.gapY,
     startY: id === 'elegant' ? fit.startY : base.startY,
-  }
+  })
 }
 
 function createLayoutDoc(layout: TemplateDefaults, ratio: RatioId, templateId: TemplateId): PosterDoc {

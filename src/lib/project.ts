@@ -147,12 +147,10 @@ export function sanitizeDoc(input: unknown): PosterDoc {
       ? (raw.kind as ContentKind)
       : null
   const kind: ContentKind = declaredKind ?? (baseTemplateId === 'index' ? 'creators' : 'apps')
-  const templateId: TemplateId =
-    kind === 'creators'
-      ? 'index'
-      : kind === 'list' && baseTemplateId !== 'receipt' && baseTemplateId !== 'todo'
-        ? 'todo'
-        : baseTemplateId
+  // 审查报告 P0-2：打开项目文件不再按 kind 改写模板。
+  // 内容类型与模板的适配关系由 `TEMPLATE_CHROME[templateId].kinds` 声明，
+  // 风格面板会标「适配 / 降级」；AI brief 的模板替换走 `resolveTemplateRequest`，是显式且有提示的。
+  const templateId: TemplateId = baseTemplateId
   const template = getTemplate(templateId)
   const fallback = template.defaults
   const fontScope = kind === 'tier' ? 'tier' : templateId

@@ -13,7 +13,7 @@ export function BrutalistTemplate({ doc, categories, fit }: TemplateProps) {
 
   return (
     <div className="tpl-brutalist" style={style}>
-      <div className="br-frame">
+      <div className="paper-layer br-frame">
         <span className="br-block br-block-a" />
 
         <header className="br-head">

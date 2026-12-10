@@ -28,17 +28,19 @@ export type TemplateChrome = {
   bottom: number
   /** 分类标题与图标之间的额外间距 */
   labelGap: number
-  /** 浅色纸面模板：切换背景时不自动翻转文字颜色，并压低压暗值 */
+  /** 纸面模板：纸面不透明，护栏按纸色推文字色，不跟背景明暗走 */
   paper: boolean
   /**
    * 纸面装裱方式（SPEC `docs/spec/style-consistency.md` §3.2）。
    *
    * - `full`：纸面铺满画布，纸外不露背景；
-   * - `mat`：装饰性卡纸，保留一圈留边但**必须不透明**，并带投影，读起来像装裱而不是「图没铺满」。
+   * - `mat`：装饰性卡纸，保留一圈留边但**必须不透明**，并带投影，读起来像装裱而不是「图没铺满」；
+   * - `sheet`：一张纸居中放在画布上（小票、便签），纸外四周露背景。不透明度同样要 ≥0.99，
+   *   覆盖面积允许 15%–85%；这是「本来就没打算铺满」，不是漏铺。
    *
    * 未填时按 `paper` 推断：`paper` 且未填 → `mat`。
    */
-  paperFill?: 'full' | 'mat'
+  paperFill?: 'full' | 'mat' | 'sheet'
   /** 纸色：用于对比度护栏推算表面亮度，也用于 mat 投影的取色 */
   paperColor?: string
   /** mat 留边，占画布短边比例（会被 `--paper-margin` 上限钳制，避免竖版纸面被挤小） */
@@ -47,8 +49,9 @@ export type TemplateChrome = {
    * 页脚落点（SPEC §3.3）。
    *
    * - `auto`（默认）：渲染层在 `Poster` 里画一条统一页脚，落在安全区内；
-   * - inside：模板自带版式已经给页脚留了位置（名录、榜单、小票、便签、封面墙、书架），
-   *   由模板把共享的 `<PosterFooter>` 放进自己的流里，避免固定定位盖住最后一行内容。
+   * - inside：模板自带版式已经给页脚留了位置，由模板把共享的 `<PosterFooter>`
+   *   放进自己的流里，避免固定定位盖住最后一行内容。17 个模板里 15 个是 inside
+   *   （只有雅致、可爱走 `auto`），榜单 Tier 也走 inside。
    *
    * 两种都是同一份实现，区别只在「谁来定位」。
    */
@@ -244,7 +247,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 150,
     labelGap: 6,
     paper: true,
-    paperFill: 'full',
+    paperFill: 'sheet',
     paperColor: '#f6f2e7',
     paperMargin: 0,
     footerPlacement: 'inside',
@@ -259,7 +262,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 120,
     labelGap: 8,
     paper: true,
-    paperFill: 'full',
+    paperFill: 'sheet',
     paperColor: '#d8cdb2',
     paperMargin: 0,
     footerPlacement: 'inside',
@@ -285,10 +288,9 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     top: 190,
     bottom: 90,
     labelGap: 12,
-    paper: true,
-    paperFill: 'full',
-    paperColor: '#faf3e3',
-    paperMargin: 0,
+    // 货架没有不透明纸层：背景图上只有一层随墨色自适应的罩层（`.tpl-shelf` 的
+    // `--shelf-scrim`），所以对比度必须按背景算，不能按纸色算（审查报告 §9.2 第 4 条）。
+    paper: false,
     footerPlacement: 'inside',
     supportsMeta: true,
     columnsLocked: true,

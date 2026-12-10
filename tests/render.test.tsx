@@ -6,13 +6,35 @@ import { Poster } from '../src/components/Poster'
 import { createAiIndexDoc } from '../src/data/aiIndex'
 import { createDefaultCategories, createDefaultDoc } from '../src/data/defaultProject'
 import { RATIOS } from '../src/data/ratios'
-import { TEMPLATES, resolveTemplateLayout } from '../src/data/templates'
+import { TEMPLATES, getTemplate, resolveTemplateLayout } from '../src/data/templates'
 import { createTierBlankDoc, createTierDoc } from '../src/data/tierSample'
 import { createListDoc } from '../src/data/listSample'
-import type { PosterDoc, RatioId, TemplateId } from '../src/types'
+import type { Category, PosterDoc, RatioId, TemplateId } from '../src/types'
 
 const RATIO_IDS = RATIOS.map((ratio) => ratio.id)
 const TEMPLATE_IDS = TEMPLATES.map((template) => template.id)
+
+/**
+ * 「切到这套风格」之后的文档：排版来自 `resolveTemplateLayout`，
+ * 外观（文字色 / 压暗 / 阴影）来自模板默认值——与 `posterStore.applyTemplate` 一致。
+ */
+function withTemplate(
+  doc: PosterDoc,
+  templateId: TemplateId,
+  ratio: RatioId,
+  categories: Category[] = doc.categories,
+): PosterDoc {
+  const template = getTemplate(templateId)
+  return {
+    ...doc,
+    templateId,
+    ratio,
+    ...resolveTemplateLayout(templateId, ratio, categories),
+    color: template.defaults.color,
+    dim: template.defaults.dim,
+    shadow: template.defaults.shadow,
+  }
+}
 
 /** 三种数据规模：空、默认 20 条、66 条（内置 AI 名录） */
 const DATASETS: Array<{ name: string; make: (templateId: TemplateId, ratio: RatioId) => PosterDoc }> = [
@@ -27,24 +49,19 @@ const DATASETS: Array<{ name: string; make: (templateId: TemplateId, ratio: Rati
   },
   {
     name: '默认 20 条',
-    make: (templateId, ratio) => ({
-      ...createDefaultDoc(),
-      templateId,
-      ratio,
-      categories: createDefaultCategories(),
-      ...resolveTemplateLayout(templateId, ratio, createDefaultCategories()),
-    }),
+    make: (templateId, ratio) =>
+      withTemplate(
+        { ...createDefaultDoc(), categories: createDefaultCategories() },
+        templateId,
+        ratio,
+        createDefaultCategories(),
+      ),
   },
   {
     name: '66 条',
     make: (templateId, ratio) => {
       const base = createAiIndexDoc()
-      return {
-        ...base,
-        templateId,
-        ratio,
-        ...resolveTemplateLayout(templateId, ratio, base.categories),
-      }
+      return withTemplate(base, templateId, ratio, base.categories)
     },
   },
 ]
@@ -52,7 +69,7 @@ const DATASETS: Array<{ name: string; make: (templateId: TemplateId, ratio: Rati
 afterEach(cleanup)
 
 describe('模板渲染冒烟', () => {
-  it('13 套模板 × 6 种画幅 × 3 种数据规模都能渲染出画布', () => {
+  it('17 套模板 × 6 种画幅 × 3 种数据规模都能渲染出画布', () => {
     const failures: string[] = []
     for (const ratio of RATIO_IDS) {
       for (const templateId of TEMPLATE_IDS) {
@@ -121,13 +138,20 @@ describe('模板渲染冒烟', () => {
     expect(failures).toEqual([])
   })
 
-  it('页脚留空时不会渲染页脚区', () => {
+  it('页脚留空时保留节点但不渲染任何一段文案（零高度）', () => {
     const doc = {
       ...createAiIndexDoc(),
       footer: { note: '', credit: '', promo: '', promoName: '' },
     }
     const { container, unmount } = render(<Poster ref={createRef()} doc={doc} />)
-    expect(container.querySelector('.poster-foot')).toBeNull()
+    // SPEC §3.3：空文案允许零高度，但 DOM 必须存在（verify:layout 靠它校验安全区）
+    const foot = container.querySelector('.poster-foot')
+    expect(foot).not.toBeNull()
+    expect(foot?.classList.contains('poster-foot--empty')).toBe(true)
+    expect(foot?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('.poster-foot-note')).toBeNull()
+    expect(container.querySelector('.poster-foot-credit')).toBeNull()
+    expect(container.querySelector('.poster-foot-promo')).toBeNull()
     unmount()
   })
 

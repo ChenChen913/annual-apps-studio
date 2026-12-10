@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useState, type CSSProperties } from 'react'
 import { getIconSrc } from '../data/icons'
 import { getBackground } from '../data/backgrounds'
 import { fontPairingScope, fontRoleStack, getFontPairing, getPosterFonts } from '../data/fonts'
-import { getCanvas, ratioClass } from '../data/ratios'
+import { fontFloors, getCanvas, ratioClass } from '../data/ratios'
 import { templateChrome } from '../data/templateChrome'
 import { pickInk, sampleImageLuminance } from '../lib/contrast'
 import { computeFit } from '../lib/layout'
@@ -102,6 +102,8 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
 
   const pairing = getFontPairing(doc.fontPairing, fontPairingScope(doc))
   const fonts = getPosterFonts(doc)
+  // SPEC §3.4 的最小字号：模板 CSS 里把分类标签 / 标题按系数缩小时，用 max() 兜住下限
+  const floors = fontFloors(doc.ratio)
   const posterStyle = {
     width: canvas.width,
     height: canvas.height,
@@ -110,6 +112,11 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
     '--paper-margin': `${paperMargin}px`,
     '--safe-x': '4%',
     '--safe-y': '3.5%',
+    '--title-min': `${floors.title}px`,
+    '--cat-min': `${floors.cat}px`,
+    '--name-min': `${floors.name}px`,
+    '--note-min': `${floors.note}px`,
+    '--foot-min': `${floors.foot}px`,
     '--poster-title-font': fontRoleStack(fonts, 'title'),
     '--poster-cat-font': fontRoleStack(fonts, 'category'),
   } as CSSProperties
@@ -125,6 +132,7 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
       data-font-pairing={pairing.id}
       data-ink={ink}
       data-ink-flipped={inkDecision.flipped ? 'true' : 'false'}
+      data-paper={chrome?.paper ? (chrome.paperFill ?? 'mat') : 'none'}
     >
       <PosterBackground doc={doc} />
       <div
@@ -171,9 +179,10 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
       </ErrorBoundary>
 
       {/* 页脚统一由共享组件负责（SPEC §3.3）：
-          多数模板由渲染层定位在安全区内；名录 / 榜单 / 小票 / 便签 / 封面墙 / 书架
-          自带版式已经给页脚留了位置，由模板自己把同一个组件放进流里。 */}
-      {(isTier || (chrome?.footerPlacement ?? 'auto') === 'auto') && (
+          雅致 / 可爱由渲染层定位在安全区内；其余 15 套与榜单的自带版式已经给页脚
+          留了位置，由模板自己把同一个组件放进流里（榜单固定走自己的 `tier-foot`，
+          渲染层不再补一条，否则会出现两条页脚）。 */}
+      {!isTier && (chrome?.footerPlacement ?? 'auto') === 'auto' && (
         <PosterFooter doc={doc} className="poster-foot" />
       )}
     </div>

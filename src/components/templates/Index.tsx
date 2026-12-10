@@ -1,5 +1,5 @@
 import { AI_INDEX_LEGEND } from '../../data/aiIndex'
-import { getCanvas } from '../../data/ratios'
+import { fontFloors, getCanvas } from '../../data/ratios'
 import { isSiteCategory } from '../../lib/category'
 import { AppIconView, PosterFooter, type TemplateProps } from './shared'
 import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
@@ -41,6 +41,11 @@ export function IndexTemplate({ doc, categories, fit, ink }: TemplateProps) {
   const siteUrlSize = Math.max(13, Math.round(15 * sx))
   const creditBottom = Math.round(50 * sy)
   const creditReserve = Math.round(88 * sy)
+  // SPEC §3.3：页脚必须落在安全区内（左右 ≥4%、底 ≥3.5%），字号不低于 §3.4 下限。
+  // 旧写法直接用 padX / creditBottom / 14*sx，9:16 下三项全部越界。
+  const footInset = Math.max(padX, Math.ceil(canvas.width * 0.04))
+  const footBottom = Math.max(creditBottom, Math.ceil(canvas.height * 0.035))
+  const footSize = Math.max(Math.round(14 * sx), fontFloors(doc.ratio).foot)
   const nameLineHeight = 1.3
   const nameBlock = Math.round(nameSize * nameLineHeight * (fit.dense ? 1 : 2) + (fit.dense ? 8 : 10))
 
@@ -275,10 +280,10 @@ export function IndexTemplate({ doc, categories, fit, ink }: TemplateProps) {
         doc={doc}
         className="idx2-foot"
         style={{
-          left: padX,
-          right: padX,
-          bottom: creditBottom,
-          fontSize: Math.round(14 * sx),
+          left: footInset,
+          right: footInset,
+          bottom: footBottom,
+          fontSize: footSize,
           color: ink,
           textShadow: shade,
         }}

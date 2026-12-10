@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createAiIndexDoc } from '../src/data/aiIndex'
+import { BACKGROUNDS } from '../src/data/backgrounds'
 import { createDefaultDoc } from '../src/data/defaultProject'
 import { getLayoutBounds } from '../src/data/ratios'
+import { getTemplate } from '../src/data/templates'
+import type { PosterDoc } from '../src/types'
 
 // store 走 zustand persist + IndexedDB，单测里换成内存实现，避免依赖浏览器环境
 vi.mock('../src/lib/storage', () => {
@@ -275,5 +278,56 @@ describe('导入导出', () => {
     const title = store().doc.title
     store().importDoc(null as unknown as never)
     expect(store().doc.title).toBe(title)
+  })
+})
+
+describe('外观与模板（审查报告 P0-1 / P0-2）', () => {
+  beforeEach(reset)
+
+  const appearance = (doc: PosterDoc) => ({ color: doc.color, dim: doc.dim, shadow: doc.shadow })
+
+  it('切换画幅 / 导出预设 / 自动适配都不动文字色、压暗与阴影', () => {
+    store().setField('color', '#c9fff3', 'color')
+    store().setField('dim', 37, 'dim')
+    store().setField('shadow', true, 'shadow')
+    const before = appearance(store().doc)
+
+    store().setRatio('9:16')
+    expect(appearance(store().doc)).toEqual(before)
+    store().applyExportPreset('4:5', 2, 'jpg')
+    expect(appearance(store().doc)).toEqual(before)
+    store().fitCurrent()
+    expect(appearance(store().doc)).toEqual(before)
+  })
+
+  it('切换风格才套用该模板的默认外观', () => {
+    store().setField('color', '#c9fff3', 'color')
+    store().applyTemplate('magazine')
+    const defaults = getTemplate('magazine').defaults
+    expect(appearance(store().doc)).toEqual({
+      color: defaults.color,
+      dim: defaults.dim,
+      shadow: defaults.shadow,
+    })
+  })
+
+  it('换背景不再改写文字色（护栏在渲染层派生）', () => {
+    const light = BACKGROUNDS.find((item) => item.light)
+    const dark = BACKGROUNDS.find((item) => !item.light)
+    if (!light || !dark) throw new Error('背景库里应同时有浅底和深底')
+
+    store().applyTemplate('cyber')
+    const before = store().doc.color
+    store().setBackground(light.id)
+    expect(store().doc.color).toBe(before)
+    store().setBackground(dark.id)
+    expect(store().doc.color).toBe(before)
+  })
+
+  it('导入 creators 内容 + 非名录模板时不再被改写成 index', () => {
+    const ok = store().importDoc({ ...createAiIndexDoc(), templateId: 'magazine' })
+    expect(ok).toBe(true)
+    expect(store().doc.kind).toBe('creators')
+    expect(store().doc.templateId).toBe('magazine')
   })
 })

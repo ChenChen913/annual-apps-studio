@@ -3,11 +3,13 @@ import { createRef } from 'react'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Poster } from '../src/components/Poster'
+import { BACKGROUNDS } from '../src/data/backgrounds'
 import { CONTENT_KINDS } from '../src/data/contentKinds'
 import { createDefaultFooter, createDefaultDoc } from '../src/data/defaultProject'
 import { getCanvas, getLayoutBounds, RATIOS } from '../src/data/ratios'
 import { TEMPLATES, resolveTemplateLayout } from '../src/data/templates'
 import { TEMPLATE_CHROME } from '../src/data/templateChrome'
+import { createTierDoc } from '../src/data/tierSample'
 import { DARK_INK, LIGHT_INK, pickInk } from '../src/lib/contrast'
 
 const PAPER_TEMPLATES = TEMPLATES.filter((template) => template.chrome.paper)
@@ -58,7 +60,7 @@ describe('L1 护栏：纸面装裱（SPEC §3.2）', () => {
   it('所有纸面模板都声明了装裱方式与纸色', () => {
     expect(PAPER_TEMPLATES.length).toBeGreaterThanOrEqual(8)
     for (const template of PAPER_TEMPLATES) {
-      expect(template.chrome.paperFill, template.id).toMatch(/^(full|mat)$/)
+      expect(template.chrome.paperFill, template.id).toMatch(/^(full|mat|sheet)$/)
       expect(template.chrome.paperColor, template.id).toMatch(/^#[0-9a-f]{6}$/i)
     }
   })
@@ -77,6 +79,42 @@ describe('L1 护栏：纸面装裱（SPEC §3.2）', () => {
       const margin = Math.round(Math.min(shortSide * (chrome.paperMargin ?? 0.04), 52))
       expect(margin).toBeLessThanOrEqual(52)
       expect(margin).toBeLessThanOrEqual(Math.round(shortSide * 0.06))
+    }
+  })
+
+  it('纸面模板渲染出可定位的纸层，且与 chrome 声明的装裱方式同源', () => {
+    // verify:layout 靠 .paper-layer 量不透明度与覆盖面积，data-paper 直接来自 chrome，
+    // 两处不同源就会重现「护栏说 full、实际是居中纸张」的老问题（SPEC §9.2 第 5 条）。
+    for (const template of PAPER_TEMPLATES) {
+      const doc = { ...createDefaultDoc(), templateId: template.id }
+      const { container, unmount } = render(<Poster ref={createRef()} doc={doc} />)
+      const poster = container.querySelector('.poster')
+      expect(poster?.getAttribute('data-paper'), template.id).toBe(
+        TEMPLATE_CHROME[template.id].paperFill ?? 'mat',
+      )
+      expect(container.querySelectorAll('.paper-layer').length, template.id).toBe(1)
+      unmount()
+    }
+  })
+
+  it('货架不声明纸面：没有不透明纸层，罩层跟随墨色', () => {
+    expect(TEMPLATE_CHROME.shelf.paper).toBe(false)
+    expect(TEMPLATE_CHROME.shelf.paperColor).toBeUndefined()
+
+    const lightBg = BACKGROUNDS.find((item) => item.light)
+    const darkBg = BACKGROUNDS.find((item) => !item.light)
+    if (!lightBg || !darkBg) throw new Error('背景库里应同时有浅底和深底')
+
+    for (const [bg, darkScrim] of [
+      [lightBg.id, false],
+      [darkBg.id, true],
+    ] as const) {
+      const doc = { ...createDefaultDoc(), templateId: 'shelf' as const, bg, dim: 0 }
+      const { container, unmount } = render(<Poster ref={createRef()} doc={doc} />)
+      // 海报根也带 `tpl-shelf`（fonts.css 的命名空间），罩层只落在模板自己的根节点上
+      const shelf = container.querySelector('.tpl-shelf:not(.poster)') as HTMLElement
+      expect(shelf.dataset.scrim, `${bg} 的罩层`).toBe(darkScrim ? 'dark' : 'light')
+      unmount()
     }
   })
 })
@@ -114,6 +152,27 @@ describe('L1 护栏：页脚与安全区（SPEC §3.3）', () => {
     expect(foot).not.toBeNull()
     expect(foot?.className).toContain('poster-foot')
     expect(foot?.className).not.toContain('idx2-foot')
+    unmount()
+  })
+
+  it('榜单只渲染一条页脚（自己的 tier-foot），渲染层不再补第二条', () => {
+    const doc = {
+      ...createTierDoc(),
+      footer: { note: '注释', credit: '整理人：测试', promo: '关注', promoName: '测试号' },
+    }
+    const { container, unmount } = render(<Poster ref={createRef()} doc={doc} />)
+    expect(container.querySelectorAll('.poster-foot').length).toBe(1)
+    expect(container.querySelector('.tier-foot')).not.toBeNull()
+    unmount()
+  })
+
+  it('页脚文案全空时节点仍在（零高度），四段都不渲染', () => {
+    const doc = { ...createDefaultDoc(), footer: { note: '', credit: '', promo: '', promoName: '' } }
+    const { container, unmount } = render(<Poster ref={createRef()} doc={doc} />)
+    const foot = container.querySelector('.poster-foot')
+    expect(foot).not.toBeNull()
+    expect(foot?.classList.contains('poster-foot--empty')).toBe(true)
+    expect(foot?.querySelector('.poster-foot-note')).toBeNull()
     unmount()
   })
 })

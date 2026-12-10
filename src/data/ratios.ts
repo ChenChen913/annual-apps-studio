@@ -40,6 +40,25 @@ export type LayoutBounds = {
 }
 
 /**
+ * SPEC `docs/spec/style-consistency.md` §3.4 的最小字号（画布坐标系）。
+ *
+ * 以 1600 宽为基准，按 `k = min(1, width / 1600)` 折算；9:16 与 2:3 不因画布小而免检。
+ * 标题 / 分类 / 名称三项同时是 `doc` 参数的下限（见 `getLayoutBounds`）；
+ * 备注与页脚不是 `doc` 参数，由 `Poster` 注入成 `--note-min` / `--foot-min` 供 CSS 兜底。
+ */
+export function fontFloors(ratio: RatioId) {
+  const { width } = getCanvas(ratio)
+  const k = Math.min(1, width / 1600)
+  return {
+    title: Math.round(64 * k),
+    cat: Math.max(13, Math.round(20 * k)),
+    name: Math.max(12, Math.round(18 * k)),
+    note: Math.max(10, Math.ceil(16 * k)),
+    foot: Math.max(9, Math.ceil(14 * k)),
+  }
+}
+
+/**
  * 画幅对应的参数取值范围。
  *
  * 历史版本的 sanitizeDoc 对所有画幅使用同一组固定上下限（gapY ≤ 240、startY ≤ 330），
@@ -50,7 +69,7 @@ export type LayoutBounds = {
 export function getLayoutBounds(ratio: RatioId): LayoutBounds {
   const { width, height } = getCanvas(ratio)
   const side = Math.min(width, height)
-  const k = Math.min(1, width / 1600)
+  const floors = fontFloors(ratio)
   return {
     columns: [3, 8],
     iconSize: [42, Math.round(side * 0.2)],
@@ -58,9 +77,9 @@ export function getLayoutBounds(ratio: RatioId): LayoutBounds {
     gapY: [64, Math.round(height * 1.4)],
     startX: [0, Math.round(width * 0.92)],
     startY: [0, Math.round(height * 0.92)],
-    titleSize: [Math.round(64 * k), Math.round(width * 0.12)],
-    catSize: [Math.max(13, Math.round(20 * k)), Math.round(side * 0.08)],
-    nameSize: [Math.max(12, Math.round(18 * k)), Math.round(side * 0.04)],
+    titleSize: [floors.title, Math.round(width * 0.12)],
+    catSize: [floors.cat, Math.round(side * 0.08)],
+    nameSize: [floors.name, Math.round(side * 0.04)],
   }
 }
 

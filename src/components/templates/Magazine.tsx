@@ -16,7 +16,7 @@ export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
 
   return (
     <div className="tpl-mag" style={style}>
-      <div className="mag-frame">
+      <div className="paper-layer mag-frame">
         <div className="mag-top">
           <span>VOL. {doc.year}</span>
           <span className="mag-top-mid">THE ANNUAL APPS ISSUE</span>

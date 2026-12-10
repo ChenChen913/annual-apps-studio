@@ -31,11 +31,41 @@
    否则「每行图标数」滑块在窄画幅下失效。 */
 
 .ratio-9x16 .px-catbar {
-  font-size: calc(var(--cat) * 0.66);
+  font-size: max(calc(var(--cat) * 0.66), var(--cat-min, 0px));
 }
 
 .ratio-9x16 .cy-cat-head {
-  font-size: calc(var(--cat) * 0.72);
+  font-size: max(calc(var(--cat) * 0.72), var(--cat-min, 0px));
+}
+
+/* 终端：竖版如果把分类摊成两列，5 个分类只占 3 个网格行，剩下半张全空
+   （实测 9:16 跨度 0.400、行带 6，而 16:9 是 11）。窄画幅改单列 + 均分，
+   让每个分类占一行，行带数回到 5 个分类，底部不再整块留白。 */
+.ratio-9x16 .tm-grid,
+.ratio-3x4 .tm-grid,
+.ratio-2x3 .tm-grid {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  gap: 12px;
+}
+
+.ratio-9x16 .tm-cat-head,
+.ratio-3x4 .tm-cat-head,
+.ratio-2x3 .tm-cat-head {
+  margin-bottom: 2px;
+}
+
+/* 手账：4:5 / 3:4 / 2:3 用两列分类网格时，5 个分类占 3 个网格行，
+   行高被最高的一格撑开，`space-around` 一摊就是 36% 高的空洞
+   （实测 journal × 4:5 gapMax 0.364）。窄画幅改单列，每个分类一行。 */
+/* 16:9 保持两列：单列时 4 个分类纵向排不下，实测图标越界 1.7% */
+.ratio-4x5 .jr-cats,
+.ratio-1x1 .jr-cats,
+.ratio-3x4 .jr-cats,
+.ratio-2x3 .jr-cats {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  gap: 14px;
 }
 
 .cute-sheet {
@@ -61,7 +91,7 @@
 }
 
 .ratio-9x16 .cute-title {
-  font-size: calc(var(--title) * 0.84);
+  font-size: max(calc(var(--title) * 0.84), var(--title-min, 0px));
 }
 
 .mag-frame {
@@ -91,7 +121,7 @@
 }
 
 .ratio-9x16 .mag-title {
-  font-size: calc(var(--title) * 0.82);
+  font-size: max(calc(var(--title) * 0.82), var(--title-min, 0px));
 }
 
 .ratio-9x16 .mag-hero {
@@ -125,7 +155,7 @@
 }
 
 .ratio-9x16 .mag-cat-head h2 {
-  font-size: calc(var(--cat) * 0.82);
+  font-size: max(calc(var(--cat) * 0.82), var(--cat-min, 0px));
 }
 
 .min-sheet {
@@ -145,7 +175,7 @@
 }
 
 .ratio-9x16 .min-title {
-  font-size: calc(var(--title) * 0.8);
+  font-size: max(calc(var(--title) * 0.8), var(--title-min, 0px));
 }
 
 .ratio-9x16 .min-cat {

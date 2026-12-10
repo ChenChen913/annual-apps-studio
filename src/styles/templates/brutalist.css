@@ -161,7 +161,7 @@
 }
 
 .ratio-9x16 .br-title {
-  font-size: calc(var(--title) * 0.76);
+  font-size: max(calc(var(--title) * 0.76), var(--title-min, 0px));
 }
 
 .ratio-9x16 .br-apps {

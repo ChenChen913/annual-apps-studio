@@ -1,5 +1,5 @@
 import { Check, LayoutGrid, Palette, RotateCcw, Star, Type } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { THEMES, getTemplate } from '../../data/templates'
 import { CONTENT_KINDS } from '../../data/contentKinds'
 import { getBackground } from '../../data/backgrounds'
@@ -48,11 +48,45 @@ const DEGRADE_HINT: Partial<Record<ContentKind, string>> = {
  *
  * 用当前文档的真数据渲染一份只读 `Poster`，按 160px 宽等比缩放、顶部裁切，
  * 让用户在点之前就看到「我的海报换成这套风格长什么样」。
- * 懒渲染 + 失败回落：IO 不可用或未进入视口时保留旧的 Aa 占位。
+ * 懒渲染 + 并发上限 + 失败回落：IO 不可用或未进入视口时保留旧的 Aa 占位；
+ * 同一时刻最多挂载 4 个 `Poster`；渲染失败（模板在当前数据下崩了）回落到 Aa 占位。
  */
+
+/** 缩略图并发上限：17 张卡同时渲染会把面板卡住，所以排队放行。 */
+const THUMB_CONCURRENCY = 4
+const thumbWaiters: Array<() => void> = []
+let activeThumbs = 0
+
+function requestThumbSlot(): Promise<void> {
+  if (activeThumbs < THUMB_CONCURRENCY) {
+    activeThumbs += 1
+    return Promise.resolve()
+  }
+  return new Promise<void>((resolve) => thumbWaiters.push(resolve))
+}
+
+function releaseThumbSlot() {
+  const next = thumbWaiters.shift()
+  // 槽位直接转交给下一个等待者，计数不变
+  if (next) next()
+  else activeThumbs = Math.max(0, activeThumbs - 1)
+}
+
+function ThumbPlaceholder() {
+  return (
+    <span className="template-thumb-placeholder">
+      <i className="thumb-title">Aa</i>
+      <i className="thumb-line" />
+    </span>
+  )
+}
+
 function TemplateThumb({ doc, templateId }: { doc: PosterDoc; templateId: TemplateId }) {
   const hostRef = useRef<HTMLSpanElement | null>(null)
+  const stageRef = useRef<HTMLSpanElement | null>(null)
   const [visible, setVisible] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [failed, setFailed] = useState(false)
   const canvas = getCanvas(doc.ratio)
   const scale = THUMB_WIDTH / canvas.width
   const previewDoc = useMemo(() => ({ ...doc, templateId }), [doc, templateId])
@@ -77,20 +111,43 @@ function TemplateThumb({ doc, templateId }: { doc: PosterDoc; templateId: Templa
     return () => observer.disconnect()
   }, [])
 
+  // 进入视口后排队拿槽位，卸载时归还
+  useEffect(() => {
+    if (!visible) return
+    let cancelled = false
+    let held = false
+    void requestThumbSlot().then(() => {
+      held = true
+      if (cancelled) releaseThumbSlot()
+      else setMounted(true)
+    })
+    return () => {
+      cancelled = true
+      if (held) releaseThumbSlot()
+    }
+  }, [visible])
+
+  // `Poster` 自带错误兜底会渲染 `.poster-crash`：缩略图里不要它，换回 Aa 占位。
+  // 用 layout effect 在绘制前检查，避免兜底界面闪一帧。
+  useLayoutEffect(() => {
+    if (!mounted) return
+    const node = stageRef.current
+    if (!node) return
+    setFailed(Boolean(node.querySelector('.poster-crash')))
+  }, [mounted, previewDoc])
+
   return (
     <span className="template-thumb is-live" ref={hostRef} aria-hidden="true">
-      {visible ? (
+      {mounted && !failed ? (
         <span
           className="template-thumb-stage"
+          ref={stageRef}
           style={{ transform: `scale(${scale})`, width: canvas.width, height: canvas.height }}
         >
           <Poster doc={previewDoc} />
         </span>
       ) : (
-        <span className="template-thumb-placeholder">
-          <i className="thumb-title">Aa</i>
-          <i className="thumb-line" />
-        </span>
+        <ThumbPlaceholder />
       )}
     </span>
   )
@@ -206,6 +263,15 @@ export function ThemePanel() {
                   type="button"
                   className="template-select"
                   aria-pressed={doc.templateId === template.id}
+                  // 缩略图 aria-hidden，读屏只念得到名字和描述；把适配状态并进可访问名称，
+                  // 否则「适配 / 需微调」这两个纯视觉标记在无障碍树里是丢失的（SPEC §3.5）。
+                  aria-label={`${template.name} 风格${
+                    showFit && compatibility.level === 'fallback'
+                      ? '，需微调'
+                      : showFit
+                        ? '，适配当前内容'
+                        : ''
+                  }`}
                   disabled={isTier}
                   onClick={() => {
                     applyTemplate(template.id)
@@ -569,7 +635,7 @@ export function ThemePanel() {
           </label>
         </div>
         <p className="panel-note">
-          切换背景时会自动在深色和浅色文字之间切换；也可以在这里手动覆盖。
+          你选的颜色会原样保存；渲染时如果与背景对比不足 4.5:1，会自动改用深色或浅色文字。
         </p>
         {inkDecision.flipped && (
           <p className="panel-note">

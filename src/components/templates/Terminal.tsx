@@ -33,7 +33,7 @@ export function TerminalTemplate({ doc, categories, fit }: TemplateProps) {
 
   return (
     <div className="tpl-terminal" style={style}>
-      <div className="tm-screen">
+      <div className="paper-layer tm-screen">
         <div className="tm-bar">
           <i />
           <i />

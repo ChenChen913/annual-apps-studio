@@ -271,7 +271,7 @@ redo：Map<pageId, doc[]>
 | 真实浏览器 | `scripts/verify-risk.mjs` | 造 3 页项目 → 导出 zip → 解压出 3 张 PNG，尺寸与各页画幅一致 |
 | 排版抽查 | `scripts/verify-layout.mjs` | 3 页（软件/片单/书单）× 6 画幅无越界、无兜底 |
 
-**回归底线**：`npm run check` 全绿（当前基线 17 文件 / 141 条），`verify:layout` 138 组合不退化。
+**回归底线**：`npm run check` 全绿（当前基线 20 文件 / 178 条，L1 收口之后），`verify:layout` 138 组合 + 四类护栏断言不退化。
 
 ---
 

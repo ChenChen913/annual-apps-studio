@@ -158,6 +158,10 @@ export function computeFit(doc: PosterDoc): LayoutFit {
     minimal: 1.6,
     pixel: 1.8,
     cyber: 1.8,
+    // film / y2k 在 9:16 上是「卡片留白」型版式：跨度 0.51 / 0.55、底部余量 0.165，
+    // 放大一档把卡片撑起来；上限仍由 room（每行净高）兜住。
+    film: 1.8,
+    y2k: 1.8,
   }
   const metricsFor = (columns: number, allowBoost: boolean) => {
     const rows = isIndex
@@ -185,7 +189,11 @@ export function computeFit(doc: PosterDoc): LayoutFit {
     // 9:16 不加列，但要把「竖版放大」关掉，否则 60 条会被放大到裁切
     metrics = metricsFor(columns, false)
   }
-  const dense = baseOverflow || columns !== doc.columns || metrics.rows >= 6
+  // 「行数 ≥ 6 就算密集」只对矮画幅成立：9:16 / 3:4 上 7 行是常态，
+  // 按这条判会把 film / y2k / cute 的图标一路压到 MIN_ICON（实测 9:16 下 42px = 画布宽 3.9%），
+  // 整张海报反而变空。竖版只按真正的溢出（baseOverflow / 加列）判密集。
+  const tall = canvas.height > canvas.width * 1.2
+  const dense = baseOverflow || columns !== doc.columns || (!tall && metrics.rows >= 6)
   const safety = doc.ratio === '9:16' && totalApps >= 20 ? 0.82 : 1
   const manyCategories = doc.categories.length >= 6 && totalApps >= 16
   const sparse = totalApps > 0 && totalApps <= 6 && !['index', 'terminal', 'newspaper', 'receipt', 'todo', 'coverWall', 'shelf', 'tier'].includes(doc.templateId)

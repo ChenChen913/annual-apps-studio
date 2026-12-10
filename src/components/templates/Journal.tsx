@@ -16,7 +16,7 @@ export function JournalTemplate({ doc, categories, fit }: TemplateProps) {
 
   return (
     <div className="tpl-journal" style={style}>
-      <div className="jr-paper" />
+      <div className="paper-layer jr-paper" />
       <span className="jr-tape jr-tape-top" />
       <span className="jr-tape jr-tape-side" />
 

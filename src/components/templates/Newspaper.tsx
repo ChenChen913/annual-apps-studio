@@ -16,7 +16,7 @@ export function NewspaperTemplate({ doc, categories, fit }: TemplateProps) {
 
   return (
     <div className="tpl-newspaper" style={style}>
-      <div className="np-paper">
+      <div className="paper-layer np-paper">
         <header className="np-head">
           <div className="np-meta-top">
             <span>THE ANNUAL SOFTWARE TIMES</span>

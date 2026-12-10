@@ -23,7 +23,7 @@ export function ReceiptTemplate({ doc, categories }: TemplateProps) {
 
   return (
     <div className="receipt-paper">
-      <div className={`receipt-sheet ${twoCol ? 'is-two-col' : ''}`} style={style}>
+      <div className={`paper-layer receipt-sheet ${twoCol ? 'is-two-col' : ''}`} style={style}>
         <header className="receipt-head">
           <span className="receipt-kicker">ANNUAL RECEIPT</span>
           <h1 className="receipt-title">{doc.title}</h1>

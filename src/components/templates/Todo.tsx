@@ -29,7 +29,7 @@ export function TodoTemplate({ doc, categories }: TemplateProps) {
 
   return (
     <div className="todo-paper">
-      <div className={`todo-sheet ${twoCol ? 'is-two-col' : ''}`} style={style}>
+      <div className={`paper-layer todo-sheet ${twoCol ? 'is-two-col' : ''}`} style={style}>
         <span className="todo-tape" aria-hidden="true" />
         <header className="todo-head">
           <h1 className="todo-title">{doc.title}</h1>

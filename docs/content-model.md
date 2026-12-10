@@ -1,6 +1,6 @@
 # 内容模型与产品路线图
 
-> 状态：v0.2 · 2026-12-01（Q1–Q5 已定案，见 §11 决策记录）
+> 状态：v0.6 · 2026-12-10（Q1–Q5 已定案，见 §11 决策记录；P0–P3 已完成，P4 待实施，P5 的 L1 已落地）
 > 定位：本文件是「内容 / 版式 / 风格」三层模型的**唯一事实来源**。后续排期、评审、验收都以它为准；进度直接在本文件的清单里打勾。
 > 相关文档：[README](../README.md) · [名录模板说明](./index-template.md) · [头像核对流程](./avatar-sourcing.md) · [P4 多页工程 SPEC](./spec/multi-page.md) · [风格护栏与版式引擎 SPEC](./spec/style-consistency.md)
 
@@ -45,13 +45,15 @@
 
 | 文件 | 现在承担 | 问题 |
 |---|---|---|
-| `src/types.ts` | `TemplateId` 是 13 个字符串的联合类型 | 风格与内容混在一个类型里，无法区分 |
+| `src/types.ts` | `TemplateId` 是 13 个字符串的联合类型（v0.1 时；现为 17 个模板 id） | 风格与内容混在一个类型里，无法区分 |
 | `src/types.ts` | `PosterDoc` 同时装内容、风格参数、画布参数 | 三者生命周期不同，却共用一个对象 |
-| `src/components/Poster.tsx` | 13 个 `if (templateId === …)` 分支 | 加一种呈现方式就要改这里 |
+| `src/components/Poster.tsx` | 13 个 `if (templateId === …)` 分支（现为 17 个模板分支 + 榜单分支） | 加一种呈现方式就要改这里 |
 | `src/data/templates.ts` | `resolveTemplateLayout` 内对 `index` 特判列数、起始 Y | 内容语义渗进了布局推导 |
 | `src/components/templates/Index.tsx` | 名录的专有语义（头像、平台、信息站） | 换成书单/榜单就得再写一个同名组件 |
-| `src/components/panels/TemplatePanel.tsx` | 风格卡片 + 「载入 AI 示例」按钮并列 | 内容入口藏在风格面板里 |
+| `src/components/panels/ThemePanel.tsx`（原 `TemplatePanel.tsx`，P0 已改名） | 风格卡片 + 「载入 AI 示例」按钮并列 | 内容入口藏在风格面板里 |
 | `src/data/aiIndex.ts` | `createAiIndexDoc()` 直接拼一份 `PosterDoc` | 示例数据与模板强绑定，无法复用到别的内容 |
+
+> 本表是 v0.1（2026-12-01）的现状诊断，括注里补了现在的模板数与文件名；P0 之后的现状以 §9 的实施记录为准。
 
 ### 1.3 后果：组合爆炸
 
@@ -172,9 +174,9 @@
 |---|---|---|---|---|---|
 | `grid` | 索引网格 | 等高等宽格子，图标/头像 + 名称 + 副标题 | 软件、手机、人物、信息源 | 列数 × 图标尺寸推导，已有 `computeFit` 与越界提示 | 已有（多数模板） |
 | `list` | 清单 | 单/双列行式，左图右文，右侧评分或勾选框 | 清单、歌单、手机、软件 | 行高固定，超长自动降字号；支持 `done` 划线 | 部分（终端模板） |
-| `tier` | 分档榜单 | 左侧档位条（S/A/B/C），右侧条目流 | 榜单 | 档位高度自适应，支持每档不同条目数 | 新增 |
-| `coverWall` | 封面墙 | 等比封面（2:3 / 1:1），等格或轻瀑布 | 电影、书、专辑、电子产品 | 封面裁切焦点、缺图占位 | 新增 |
-| `shelf` | 书脊货架 | 横向书脊/唱片脊，底部对齐，高度不一 | 书、唱片 | 书脊宽度按页数估算，文字竖排 | 新增 |
+| `tier` | 分档榜单 | 左侧档位条（S/A/B/C），右侧条目流 | 榜单 | 档位高度自适应，支持每档不同条目数 | 已有（P1；档位仍等高，高度按条目数分配属 P5 L2） |
+| `coverWall` | 封面墙 | 等比封面（2:3 / 1:1），等格或轻瀑布 | 电影、书、专辑、电子产品 | 封面裁切焦点、缺图占位 | 已有（P3） |
+| `shelf` | 书脊货架 | 横向书脊/唱片脊，底部对齐，高度不一 | 书、唱片 | 书脊宽度按页数估算，文字竖排 | 已有（P3） |
 | `editorial` | 杂志分栏 | 主图 + 多栏文字，适合长评 | 年度总结、单品类深度推荐 | 栏宽与字号联动，避免孤行 | 部分（杂志模板） |
 
 **清单模式**不是独立版式，而是 `list` 版式 + `receipt` / `todo` 风格 + `done` 字段的组合：
@@ -197,9 +199,11 @@
 
 判断标准：**把 A 风格的 DOM 结构原样交给 B 风格，应当能正常显示**，只是观感不同。做不到就说明风格里混进了布局逻辑。
 
-### 5.2 现有 12 套（保留，改名为风格）
+### 5.2 现有 16 套（12 套通用 + 4 套专用）
 
 雅致 `elegant` · 像素 `pixel` · 可爱 `cute` · 杂志 `magazine` · 极简 `minimal` · 赛博 `cyber` · 手账 `journal` · 新粗野 `brutalist` · 终端 `terminal` · Y2K `y2k` · 电影 `film` · 报纸 `newspaper`
+
+另有 4 套专用风格（P2 / P3 已上线）：热敏小票 `receipt` · 待办便签 `todo` · 封面墙 `coverWall` · 书脊货架 `shelf`。
 
 `index`（名录）不在此列，它拆成 `creators` 内容 + `grid` 版式 + `noir` 深色底风格。
 
@@ -214,6 +218,8 @@
 | `polaroid` | 拍立得 | 白框、底部手写标注、轻微旋转、胶片颗粒 | 单品类精选、人物、电子产品 |
 
 > 这些风格的共同点：**都是「清单 / 索引」语义的视觉强化**，正好承接「导出成一张小清单」的诉求。
+>
+> 落地状态：`receipt` / `todo` 已在 P2 上线（`src/data/templates.ts`），`boarding` / `indexcard` / `polaroid` 仍未做。
 
 ### 5.4 清单交互
 
@@ -567,11 +573,11 @@ export type PosterProject = {
 > 来源：[项目审查与风格改进报告-2026-12-10](./dev/项目审查与风格改进报告-2026-12-10.md) §1–§4 指出的「16 套风格在常见操作下不可读」。
 > SPEC：[`docs/spec/style-consistency.md`](./spec/style-consistency.md)（护栏 6 项 + 版式引擎 5 项 + 逐风格重做顺序）。
 
-- [x] L1 护栏：对比度、纸面不透明、安全区、最小字号、图标容器、风格缩略图（2026-12-10 完成，见 SPEC §9 实施记录）
+- [x] L1 护栏：对比度、纸面不透明、安全区、最小字号、图标容器、风格缩略图（2026-12-10 代码落地，见 SPEC §9；其中页脚安全区与纸面不透明两条验收在代码里不成立，自动断言未加，见 SPEC §9.2）
 - [ ] L2 版式引擎：竖版按面积重算、垂直分配、孤行、榜单档位高度、小票/便签撑满
 - [ ] L3 逐风格重做：榜单 → 像素 → 报纸 → 手账 → 电影 → 终端 → 其余微调
 
-**验收**：对比度 ≥ 4.5:1、正文字号 ≥ 18（1600 基线）、内容块占画布 ≥ 72% 三条都在 `verify:layout` 里有自动断言。
+**验收**：对比度 ≥ 4.5:1、正文字号 ≥ 18（1600 基线）、内容块占画布 ≥ 72% 三条都要在 `verify:layout` 里有自动断言。**当前一条都没有**（`verify-layout.mjs` 只查越界 / 崩溃 / 控制台报错）；而且「内容块 ≥ 72%」属于 L2 版式引擎的范围，L1 做完也不该有这条断言。
 
 > 之所以单列 P5 而不并入 P4：P4 是多页容器，P5 是单页渲染质量，两者无依赖，可并行。
 
@@ -673,8 +679,8 @@ export type PosterProject = {
 | `src/data/templateChrome.ts` | 模板静态契约（top/bottom/labelGap/paper） | 并入 `themes.ts` 的装饰配置 |
 | `src/data/aiIndex.ts` | `createAiIndexDoc()` 生成整份文档 | `samples/creators.ts` 只返回条目数据 |
 | `src/components/templates/*.tsx` | 17 个整页组件 | 版式组件 + 主题装饰组件 |
-| `src/components/Poster.tsx` | 13 个 if 分支 | `LayoutRenderer`（按 `layout.id` 分发） |
-| `src/components/panels/TemplatePanel.tsx` | 风格 + 内容入口混排 | 拆成 `ContentPanel`（内容类型）与 `ThemePanel`（风格） |
+| `src/components/Poster.tsx` | 17 个模板分支 + 榜单分支 | `LayoutRenderer`（按 `layout.id` 分发） |
+| `src/components/panels/ThemePanel.tsx`（原 `TemplatePanel.tsx`，已改名） | 风格 + 内容入口混排 | 拆成 `ContentPanel`（内容类型）与 `ThemePanel`（风格） |
 | `src/lib/layout.ts` | 按 templateId 推导排版 | 按 `layout.id` + 画布推导，风格不参与 |
 | `src/lib/export.ts` | 只导出图片 | 增加 `exportMarkdown` / `exportText` |
 | `docs/index-template.md` | 名录模板说明 | 改为「AI 信息源内容类型说明」 |
@@ -699,3 +705,4 @@ export type PosterProject = {
 | v0.3 | 2026-12-01 | P3 完成：片单 / 书单 / 音乐三类内容、封面墙 / 书脊货架两套版式、封面上传与焦点裁切、30 本书三分组；模板 17 / 风格 16、测试 65、布局校验 138 组合 |
 | v0.4 | 2026-12-05 | P2-09 完成：D2 的 `layouts` / `recommendedThemes` 注册表落地，UI 逐卡「适配 / 需微调」，AI CLI / HTTP / MCP 返回模板等级与布局诊断；`fallback` 不拦截、`coerced` 才替换 |
 | v0.5 | 2026-12-10 | 补齐两份 SPEC：P4 多页工程见 [`spec/multi-page.md`](./spec/multi-page.md)（含 O3 画幅语义定案），新增 P5 渲染护栏与版式引擎见 [`spec/style-consistency.md`](./spec/style-consistency.md)；P4 勾选项状态不变（仍是待实施） |
+| v0.6 | 2026-12-10 | P5 的 L1 护栏代码落地（提交 `47047ce`）；复核后修正本文：P5 验收里「三条自动断言」实际一条都没有，且「内容块 ≥ 72%」属于 L2；§1.2 / §12.1 指向已删除的 `TemplatePanel.tsx` 改为 `ThemePanel.tsx`；§4 版式现状、§5.2 / §5.3 风格数量按 16 套更新 |

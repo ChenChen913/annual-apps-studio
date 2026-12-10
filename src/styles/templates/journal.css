@@ -179,7 +179,7 @@
 }
 
 .ratio-9x16 .jr-title {
-  font-size: calc(var(--title) * 0.9);
+  font-size: max(calc(var(--title) * 0.9), var(--title-min, 0px));
 }
 
 .ratio-9x16 .jr-cats {

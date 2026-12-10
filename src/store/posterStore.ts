@@ -1,12 +1,10 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { BACKGROUND_MAP } from '../data/backgrounds'
 import { createDefaultDoc } from '../data/defaultProject'
 import { defaultFontPairing, fontPairingScope, getPosterFonts, sanitizeFontPairing } from '../data/fonts'
 import { CONTENT_KINDS } from '../data/contentKinds'
 import { getTemplate, resolveTemplateLayout } from '../data/templates'
 import { getCanvas, type RatioId } from '../data/ratios'
-import { isDarkColor } from '../lib/color'
 import { uid } from '../lib/id'
 import { matchLibraryIcon } from '../lib/iconMatch'
 import { sanitizeDoc } from '../lib/project'
@@ -128,21 +126,11 @@ export const usePosterStore = create<PosterStore>()(
         }),
 
       setBackground: (id) =>
-        set((state) => {
-          const background = BACKGROUND_MAP.get(id)
-          // 纸面模板自带纸张底色，不跟随背景明暗翻转文字颜色
-          const paperTemplate = getTemplate(state.doc.templateId).chrome.paper
-          let color = state.doc.color
-          let dim = state.doc.dim
-          if (background) {
-            if (!paperTemplate) {
-              if (background.light && !isDarkColor(color)) color = '#232a25'
-              if (!background.light && isDarkColor(color)) color = '#ffffff'
-            }
-            if (background.light) dim = Math.min(dim, 12)
-          }
-          return withHistory(state, { ...state.doc, bg: id, color, dim }, 'bg')
-        }),
+        set((state) =>
+          // 护栏是渲染层派生（SPEC §3.1）：这里不改写 doc.color，也不暗中压 dim。
+          // 用户调多少就是多少；浅底看不清由 Poster 的 pickInk 自动换深/浅文字兜底。
+          withHistory(state, { ...state.doc, bg: id }, 'bg'),
+        ),
 
       useCustomBackground: () => set((state) => withHistory(state, { ...state.doc, bg: 'custom' }, 'bg')),
 
@@ -369,6 +357,7 @@ export const usePosterStore = create<PosterStore>()(
 
       applyTemplate: (id) =>
         set((state) => {
+          const template = getTemplate(id)
           const layout = resolveTemplateLayout(id, state.doc.ratio, state.doc.categories)
           return withHistory(
             state,
@@ -376,6 +365,11 @@ export const usePosterStore = create<PosterStore>()(
               ...state.doc,
               templateId: id,
               ...layout,
+              // 外观只在「切换风格」时由模板显式决定（SPEC §6）：
+              // 切画幅 / 导出预设 / 自动适配拿到的 layout 里已经没有这三项。
+              color: template.defaults.color,
+              dim: template.defaults.dim,
+              shadow: template.defaults.shadow,
               fontPairing: state.doc.kind === 'tier' ? defaultFontPairing('tier') : defaultFontPairing(id),
               fonts: undefined,
             },

@@ -80,13 +80,13 @@
 }
 
 /* ---------- 页脚（SPEC §3.3） ----------
-   17 个模板共用一个组件。多数由渲染层定位在这里；名录 / 榜单 / 小票 / 便签 /
-   封面墙 / 书架自带版式已预留位置，用同名 class 覆盖定位。 */
+   17 个模板共用一个组件。雅致 / 可爱由渲染层定位在这里；其余 15 套（名录、榜单、
+   小票、便签、封面墙、书架等）自带版式已预留位置，用同名 class 覆盖定位。 */
 .poster-foot {
   position: absolute;
-  left: calc(var(--paper-margin, 0px) + 3.4%);
-  right: calc(var(--paper-margin, 0px) + 3.4%);
-  bottom: calc(var(--paper-margin, 0px) + 2.6%);
+  left: calc(var(--paper-margin, 0px) + var(--safe-x, 4%));
+  right: calc(var(--paper-margin, 0px) + var(--safe-x, 4%));
+  bottom: calc(var(--paper-margin, 0px) + var(--safe-y, 3.5%));
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -97,6 +97,11 @@
   line-height: 1.35;
   opacity: 0.82;
   pointer-events: none;
+}
+
+/* 四段文案全空：节点保留、零高度（verify:layout 靠它定位，模板流式排版不受影响）。 */
+.poster-foot.poster-foot--empty {
+  display: none;
 }
 
 .poster-foot-note {

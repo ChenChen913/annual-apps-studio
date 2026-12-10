@@ -126,7 +126,8 @@
   align-items: center;
   gap: 10px;
   color: #7ef2d4;
-  font-size: calc(var(--cat) * 0.8);
+  /* SPEC §3.4：分类名不低于下限 */
+  font-size: max(calc(var(--cat) * 0.8), var(--cat-min, 0px));
   letter-spacing: 0.14em;
 }
 

@@ -1,4 +1,5 @@
 import { getCanvas } from '../../data/ratios'
+import { relativeLuminance } from '../../lib/contrast'
 import type { CategoryView } from '../../types'
 import { CoverArt } from './CoverArt'
 import { PosterFooter, type TemplateProps } from './shared'
@@ -54,7 +55,13 @@ export function ShelfTemplate({ doc, categories, ink }: TemplateProps) {
   )
 
   return (
-    <div className="tpl-shelf" style={{ padding: `${padTop}px ${padX}px ${padBottom}px` }}>
+    <div
+      className="tpl-shelf"
+      // 罩层跟随墨色：深字配浅罩（现状），浅字配深罩。货架没有不透明纸层，
+      // 背景图直接透出来，罩层是唯一的可读性保证（见 gallery.css）。
+      data-scrim={relativeLuminance(ink) > 0.5 ? 'dark' : 'light'}
+      style={{ padding: `${padTop}px ${padX}px ${padBottom}px` }}
+    >
       <header className="shelf-head">
         <div>
           <span className="shelf-kicker">ANNUAL READING</span>

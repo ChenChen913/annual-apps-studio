@@ -88,6 +88,9 @@ export function AppCaption({
  *
  * 17 个模板共用这一份实现：四段文案（来源说明 / 署名 / 引导语 / 站点名）各自为空
  * 则不渲染。位置由各模板的版式决定，但都遵守安全区 `--safe-x` / `--safe-y`。
+ *
+ * 四段全空时节点仍然保留（`.poster-foot--empty` 零高度），这样 `verify:layout`
+ * 可以稳定地取到页脚节点去校验安全区，模板里的流式排版也不依赖「有没有页脚」。
  */
 export function PosterFooter({
   doc,
@@ -99,9 +102,13 @@ export function PosterFooter({
   style?: CSSProperties
 }) {
   const { note, credit, promo, promoName } = doc.footer
-  if (!note && !credit && !promo) return null
+  const empty = !note && !credit && !promo
   return (
-    <footer className={['poster-foot', className].filter(Boolean).join(' ')} style={style}>
+    <footer
+      className={['poster-foot', empty ? 'poster-foot--empty' : '', className].filter(Boolean).join(' ')}
+      style={style}
+      aria-hidden={empty || undefined}
+    >
       {note && <span className="poster-foot-note">{note}</span>}
       <span className="poster-foot-meta">
         {credit && <span className="poster-foot-credit">{credit}</span>}

@@ -142,7 +142,7 @@
 }
 
 .ratio-9x16 .film-title {
-  font-size: calc(var(--title) * 0.82);
+  font-size: max(calc(var(--title) * 0.82), var(--title-min, 0px));
 }
 
 .ratio-9x16 .film-body {

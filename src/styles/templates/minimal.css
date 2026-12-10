@@ -25,7 +25,7 @@
 .min-title {
   margin: 0;
   color: var(--ink);
-  font-size: calc(var(--title) * 0.94);
+  font-size: max(calc(var(--title) * 0.94), var(--title-min, 0px));
   font-weight: 600;
   line-height: 1.02;
   letter-spacing: -0.02em;

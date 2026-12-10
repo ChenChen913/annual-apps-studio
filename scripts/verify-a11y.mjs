@@ -81,6 +81,25 @@ try {
   )
   check(ratioPressed.length === 6 && ratioPressed.every((value) => value === 'true' || value === 'false'), '画幅按钮应全部带 aria-pressed')
 
+  await page.click('[data-tab="style"]')
+  await page.waitForTimeout(200)
+  const styleCards = await page.evaluate(() =>
+    [...document.querySelectorAll('.template-grid .template-select')].map((el) => ({
+      label: el.getAttribute('aria-label') ?? '',
+      thumbHidden: el.querySelector('.template-thumb')?.getAttribute('aria-hidden') === 'true',
+    })),
+  )
+  // 面板按内容类型过滤（默认 apps 类），17 套里只显示 16 张，这里只保证「卡片都在」而不是固定 17
+  check(styleCards.length >= 14, `风格卡片数量异常，实际 ${styleCards.length}`)
+  check(styleCards.every((card) => card.thumbHidden), '风格卡片缩略图应 aria-hidden（否则读屏会念出整张海报）')
+  check(
+    styleCards.every((card) => /风格/.test(card.label) && /(适配|需微调)/.test(card.label)),
+    `风格卡片 aria-label 应包含风格名与适配状态，缺失：${styleCards
+      .filter((card) => !/风格/.test(card.label) || !/(适配|需微调)/.test(card.label))
+      .map((card) => card.label || '(空)')
+      .join(' / ')}`,
+  )
+
   await page.click('[data-tab="background"]')
   await page.waitForTimeout(150)
   const bgPressed = await page.evaluate(() =>

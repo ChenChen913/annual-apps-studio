@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Plugin } from 'vitest/config'
 
 /**
  * 部署基址。GitHub Pages 的项目站点在子路径下（`/<repo>/`），
@@ -120,6 +120,19 @@ ${template}`
 export default defineConfig({
   base: BASE,
   plugins: [react(), tailwindcss(), serviceWorkerPlugin()],
+  test: {
+    // `.cache/` 放改动前的备份与看图记录：默认排除规则没有覆盖到它，
+    // 备份里的 tests/*.test.* 会被当成用例跑起来。
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/cypress/**',
+      '**/.cache/**',
+      '**/.idea/**',
+      '**/.git/**',
+      '**/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*',
+    ],
+  },
   build: {
     // 把 React 与导出库拆成独立 chunk，首屏只下载应用代码
     rollupOptions: {

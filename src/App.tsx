@@ -15,6 +15,7 @@ import { RATIOS, getCanvas } from './data/ratios'
 import { THEMES, getTemplate } from './data/templates'
 import { CONTENT_KINDS } from './data/contentKinds'
 import { exportPoster, resolveExportScale } from './lib/export'
+import { isEditableTarget } from './lib/keyboard'
 import { getSaveState, subscribeSaveState, type SaveState } from './lib/storage'
 import type { ExportFormat } from './types'
 import { usePosterStore } from './store/posterStore'
@@ -94,6 +95,8 @@ function App() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // 输入框里的 Ctrl/Cmd+Z 属于浏览器原生撤销栈，全局监听让出（审查报告 P0-4）
+      if (event.isComposing || isEditableTarget(event.target)) return
       const modifier = event.ctrlKey || event.metaKey
       if (!modifier) return
       const key = event.key.toLowerCase()

@@ -55,7 +55,7 @@
 .np-title {
   margin: 6px 0 4px;
   color: var(--ink);
-  font-size: calc(var(--title) * 0.9);
+  font-size: max(calc(var(--title) * 0.9), var(--title-min, 0px));
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 0.98;
@@ -235,7 +235,7 @@
 }
 
 .ratio-9x16 .np-title {
-  font-size: calc(var(--title) * 0.72);
+  font-size: max(calc(var(--title) * 0.72), var(--title-min, 0px));
 }
 
 .ratio-9x16 .np-cat-head em {

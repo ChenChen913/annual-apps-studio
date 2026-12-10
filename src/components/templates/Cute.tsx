@@ -13,7 +13,7 @@ export function CuteTemplate({ doc, categories, fit }: TemplateProps) {
 
   return (
     <div className="tpl-cute" style={style}>
-      <div className="cute-sheet">
+      <div className="paper-layer cute-sheet">
         <header className="cute-head">
           <span className="cute-kicker">MY FAVORITE APPS</span>
           <h1 className="cute-title">{doc.title || '未命名海报'}</h1>
