@@ -1,7 +1,7 @@
 /* ---------- 榜单版式（P1） ---------- */
 
 .tpl-tier {
-  color: #f4efe6;
+  color: var(--ink);
   font-family: "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 

@@ -1,7 +1,7 @@
 import { getCanvas } from '../../data/ratios'
 import type { CategoryView } from '../../types'
 import { CoverArt } from './CoverArt'
-import type { TemplateProps } from './shared'
+import { PosterFooter, type TemplateProps } from './shared'
 
 type WallItem = CategoryView['apps'][number]
 
@@ -45,7 +45,7 @@ function wallMetrics(
   }
 }
 
-export function CoverWallTemplate({ doc, categories }: TemplateProps) {
+export function CoverWallTemplate({ doc, categories, ink }: TemplateProps) {
   const canvas = getCanvas(doc.ratio)
   const items: WallItem[] = categories.flatMap((category) => category.apps)
   const padX = Math.round(canvas.width * 0.055)
@@ -75,7 +75,7 @@ export function CoverWallTemplate({ doc, categories }: TemplateProps) {
     <div className={`tpl-coverwall ${packed ? 'is-packed' : ''}`} style={{ padding: `${padTop}px ${padX}px ${padBottom}px` }}>
       <header className="cw-head">
         <span className="cw-kicker">{doc.kind === 'music' ? 'ANNUAL SOUNDTRACK' : 'ANNUAL SELECTION'}</span>
-        <h1 className="cw-title" style={{ fontSize: titleSize, color: doc.color }}>
+        <h1 className="cw-title" style={{ fontSize: titleSize, color: ink }}>
           {doc.title}
         </h1>
         <p className="cw-meta">
@@ -103,24 +103,19 @@ export function CoverWallTemplate({ doc, categories }: TemplateProps) {
                 )}
               </div>
               <figcaption className="cover-caption" style={{ height: metrics.captionHeight }}>
-                <b style={{ color: doc.color }}>{item.name}</b>
-                {item.subtitle && <span style={{ color: doc.color }}>{item.subtitle}</span>}
+                <b style={{ color: ink }}>{item.name}</b>
+                {item.subtitle && <span style={{ color: ink }}>{item.subtitle}</span>}
               </figcaption>
             </figure>
           ))}
         </div>
       ) : (
-        <p className="cw-empty" style={{ color: doc.color }}>
+        <p className="cw-empty" style={{ color: ink }}>
           还没有条目。在「内容」面板添加第一部。
         </p>
       )}
 
-      {(doc.footer.credit || doc.footer.promo) && (
-        <footer className="cw-foot" style={{ color: doc.color }}>
-          <span>{doc.footer.credit}</span>
-          <span>{doc.footer.promo}</span>
-        </footer>
-      )}
+      <PosterFooter doc={doc} className="cw-foot" style={{ color: ink }} />
     </div>
   )
 }

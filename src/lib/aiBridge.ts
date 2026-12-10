@@ -12,7 +12,7 @@ import type {
   TemplateId,
 } from '../types'
 import { renderPosterDataUrl } from './export'
-import { isDarkColor } from './color'
+import { pickInk } from './contrast'
 import { uid } from './id'
 import { assertDataImageSize } from './limits'
 import { matchLibraryIcon } from './iconMatch'
@@ -330,12 +330,14 @@ function createAiDoc(brief: AiBrief): { doc: PosterDoc; template: TemplateResolu
       : base.bg
   const pickedBackground = BACKGROUND_MAP.get(background)
   const templateDef = getTemplate(templateId)
-  let color = base.color
-  // 背景亮暗和文字颜色不匹配时自动翻转；调用方显式传 color 时尊重调用方。
-  if (!backgroundImage && pickedBackground) {
-    if (pickedBackground.light && !isDarkColor(color)) color = '#232a25'
-    if (!pickedBackground.light && isDarkColor(color)) color = '#ffffff'
-  }
+  // 背景亮暗和文字颜色不匹配时自动翻转；与界面共用 lib/contrast 的同一份实现，
+  // 避免「AI 出图好看、界面点出来难看」（SPEC §3.1）。
+  const inkDecision = pickInk(base.color, {
+    paper: templateDef.chrome.paper ? templateDef.chrome.paperColor : undefined,
+    bgLight: backgroundImage ? undefined : pickedBackground?.light,
+    dim: numberValue(brief.dim, base.dim, 0, 65),
+  })
+  const color = inkDecision.color
 
   const doc: PosterDoc = {
     ...base,

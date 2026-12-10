@@ -9,7 +9,7 @@
 
 .np-paper {
   position: absolute;
-  inset: 22px;
+  inset: var(--paper-margin, 22px);
   display: flex;
   flex-direction: column;
   overflow: hidden;

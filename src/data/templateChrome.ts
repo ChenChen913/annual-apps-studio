@@ -30,6 +30,29 @@ export type TemplateChrome = {
   labelGap: number
   /** 浅色纸面模板：切换背景时不自动翻转文字颜色，并压低压暗值 */
   paper: boolean
+  /**
+   * 纸面装裱方式（SPEC `docs/spec/style-consistency.md` §3.2）。
+   *
+   * - `full`：纸面铺满画布，纸外不露背景；
+   * - `mat`：装饰性卡纸，保留一圈留边但**必须不透明**，并带投影，读起来像装裱而不是「图没铺满」。
+   *
+   * 未填时按 `paper` 推断：`paper` 且未填 → `mat`。
+   */
+  paperFill?: 'full' | 'mat'
+  /** 纸色：用于对比度护栏推算表面亮度，也用于 mat 投影的取色 */
+  paperColor?: string
+  /** mat 留边，占画布短边比例（会被 `--paper-margin` 上限钳制，避免竖版纸面被挤小） */
+  paperMargin?: number
+  /**
+   * 页脚落点（SPEC §3.3）。
+   *
+   * - `auto`（默认）：渲染层在 `Poster` 里画一条统一页脚，落在安全区内；
+   * - inside：模板自带版式已经给页脚留了位置（名录、榜单、小票、便签、封面墙、书架），
+   *   由模板把共享的 `<PosterFooter>` 放进自己的流里，避免固定定位盖住最后一行内容。
+   *
+   * 两种都是同一份实现，区别只在「谁来定位」。
+   */
+  footerPlacement?: 'auto' | 'inside'
   /** 是否支持在海报上展示评分/标签/备注 */
   supportsMeta: boolean
   /**
@@ -68,6 +91,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 96,
     labelGap: 14,
     paper: false,
+    footerPlacement: 'inside',
     supportsMeta: true,
     columnsLocked: false,
     recommendedRatio: '4:5',
@@ -79,6 +103,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 58,
     labelGap: 8,
     paper: false,
+    footerPlacement: 'inside',
     supportsMeta: false,
     columnsLocked: false,
     kinds: [...APPS],
@@ -89,6 +114,9 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 90,
     labelGap: 10,
     paper: true,
+    paperFill: 'mat',
+    paperColor: '#fffbf8',
+    paperMargin: 0.042,
     supportsMeta: false,
     columnsLocked: false,
     kinds: [...APPS],
@@ -99,6 +127,10 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 100,
     labelGap: 8,
     paper: true,
+    paperFill: 'mat',
+    paperColor: '#f6efe2',
+    paperMargin: 0.038,
+    footerPlacement: 'inside',
     supportsMeta: true,
     columnsLocked: false,
     kinds: [...APPS],
@@ -109,6 +141,10 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 96,
     labelGap: 10,
     paper: true,
+    paperFill: 'full',
+    paperColor: '#fcfcf9',
+    paperMargin: 0,
+    footerPlacement: 'inside',
     supportsMeta: true,
     columnsLocked: false,
     kinds: [...APPS],
@@ -119,6 +155,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 76,
     labelGap: 10,
     paper: false,
+    footerPlacement: 'inside',
     supportsMeta: false,
     columnsLocked: false,
     kinds: [...APPS],
@@ -129,6 +166,10 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 96,
     labelGap: 12,
     paper: true,
+    paperFill: 'full',
+    paperColor: '#f6efdf',
+    paperMargin: 0,
+    footerPlacement: 'inside',
     supportsMeta: true,
     columnsLocked: false,
     kinds: [...APPS],
@@ -139,6 +180,10 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 92,
     labelGap: 10,
     paper: true,
+    paperFill: 'mat',
+    paperColor: '#f3f0e6',
+    paperMargin: 0.03,
+    footerPlacement: 'inside',
     supportsMeta: false,
     columnsLocked: false,
     kinds: [...APPS],
@@ -149,6 +194,10 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 82,
     labelGap: 8,
     paper: true,
+    paperFill: 'mat',
+    paperColor: '#0b1410',
+    paperMargin: 0.036,
+    footerPlacement: 'inside',
     supportsMeta: true,
     columnsLocked: true,
     kinds: [...APPS],
@@ -159,6 +208,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 92,
     labelGap: 10,
     paper: false,
+    footerPlacement: 'inside',
     supportsMeta: false,
     columnsLocked: false,
     kinds: [...APPS],
@@ -169,6 +219,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 100,
     labelGap: 10,
     paper: false,
+    footerPlacement: 'inside',
     supportsMeta: true,
     columnsLocked: false,
     kinds: [...APPS],
@@ -179,6 +230,10 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 96,
     labelGap: 8,
     paper: true,
+    paperFill: 'mat',
+    paperColor: '#f0e7d5',
+    paperMargin: 0.026,
+    footerPlacement: 'inside',
     supportsMeta: true,
     columnsLocked: false,
     kinds: [...APPS],
@@ -189,6 +244,10 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 150,
     labelGap: 6,
     paper: true,
+    paperFill: 'full',
+    paperColor: '#f6f2e7',
+    paperMargin: 0,
+    footerPlacement: 'inside',
     supportsMeta: true,
     columnsLocked: true,
     recommendedRatio: '9:16',
@@ -200,6 +259,10 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 120,
     labelGap: 8,
     paper: true,
+    paperFill: 'full',
+    paperColor: '#d8cdb2',
+    paperMargin: 0,
+    footerPlacement: 'inside',
     supportsMeta: true,
     columnsLocked: true,
     recommendedRatio: '4:5',
@@ -211,6 +274,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 90,
     labelGap: 12,
     paper: false,
+    footerPlacement: 'inside',
     supportsMeta: true,
     columnsLocked: true,
     recommendedRatio: '4:5',
@@ -222,6 +286,10 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     bottom: 90,
     labelGap: 12,
     paper: true,
+    paperFill: 'full',
+    paperColor: '#faf3e3',
+    paperMargin: 0,
+    footerPlacement: 'inside',
     supportsMeta: true,
     columnsLocked: true,
     recommendedRatio: '16:9',

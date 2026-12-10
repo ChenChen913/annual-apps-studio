@@ -9,7 +9,7 @@
 
 .br-frame {
   position: absolute;
-  inset: 26px;
+  inset: var(--paper-margin, 26px);
   display: flex;
   flex-direction: column;
   overflow: hidden;

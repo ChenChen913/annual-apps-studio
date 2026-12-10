@@ -1,5 +1,5 @@
 import type { RatioId } from './ratios'
-import { getCanvas, RATIO_COLUMNS, RATIO_FRAME } from './ratios'
+import { getCanvas, getLayoutBounds, RATIO_COLUMNS, RATIO_FRAME } from './ratios'
 import { TEMPLATE_CHROME, type TemplateChrome } from './templateChrome'
 import { createDefaultFooter, currentYear } from './defaultProject'
 import { defaultFontPairing } from './fonts'
@@ -469,9 +469,11 @@ export function resolveTemplateLayout(
       : id === 'receipt' || id === 'todo'
         ? 1
         : Math.min(8, Math.max(3, RATIO_COLUMNS[ratio]))
-  const titleSize = Math.round(template.defaults.titleSize * scale)
-  const catSize = Math.max(12, Math.round(template.defaults.catSize * scale))
-  const nameSize = Math.max(9, Math.round(template.defaults.nameSize * scale))
+  // 字号下限来自 SPEC §3.4：1600 宽基准下标题 64 / 分类 20 / 条目名 18，按画布宽度折算
+  const bounds = getLayoutBounds(ratio)
+  const titleSize = Math.max(bounds.titleSize[0], Math.round(template.defaults.titleSize * scale))
+  const catSize = Math.max(bounds.catSize[0], Math.round(template.defaults.catSize * scale))
+  const nameSize = Math.max(bounds.nameSize[0], Math.round(template.defaults.nameSize * scale))
   const cellW = (canvas.width - frame.padX * 2) / columns
   const iconSize = Math.min(
     Math.round(template.defaults.iconSize * scale),

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { getCanvas } from '../../data/ratios'
 import { listScale } from '../../lib/layout'
-import type { TemplateProps } from './shared'
+import { PosterFooter, type TemplateProps } from './shared'
 
 /**
  * 待办便签（P2）。
@@ -60,14 +60,7 @@ export function TodoTemplate({ doc, categories }: TemplateProps) {
           ))}
         </div>
 
-        {(doc.footer.credit || doc.footer.promo) && (
-          <footer className="todo-foot">
-            <span>{doc.footer.credit}</span>
-            <span>
-              {doc.footer.promo} {doc.footer.promoName}
-            </span>
-          </footer>
-        )}
+        <PosterFooter doc={doc} className="todo-foot" style={{ color: 'var(--ink)' }} />
       </div>
     </div>
   )

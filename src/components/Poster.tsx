@@ -1,11 +1,15 @@
-import { forwardRef, type CSSProperties } from 'react'
+import { forwardRef, useEffect, useState, type CSSProperties } from 'react'
 import { getIconSrc } from '../data/icons'
+import { getBackground } from '../data/backgrounds'
 import { fontPairingScope, fontRoleStack, getFontPairing, getPosterFonts } from '../data/fonts'
 import { getCanvas, ratioClass } from '../data/ratios'
+import { templateChrome } from '../data/templateChrome'
+import { pickInk, sampleImageLuminance } from '../lib/contrast'
 import { computeFit } from '../lib/layout'
 import type { CategoryView, PosterDoc } from '../types'
 import { ErrorBoundary } from './ErrorBoundary'
 import { PosterBackground } from './PosterBackground'
+import { PosterFooter } from './templates/shared'
 import { CuteTemplate } from './templates/Cute'
 import { CyberTemplate } from './templates/Cyber'
 import { ElegantTemplate } from './templates/Elegant'
@@ -30,6 +34,9 @@ type PosterProps = {
   doc: PosterDoc
 }
 
+/** mat 装裱留边的上限：竖版按短边比例会过大，纸面被挤小 */
+const PAPER_MARGIN_CAP = 52
+
 function buildCategories(doc: PosterDoc): CategoryView[] {
   return doc.categories.map((category) => ({
     id: category.id,
@@ -50,19 +57,63 @@ function buildCategories(doc: PosterDoc): CategoryView[] {
 }
 
 export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ doc }, ref) {
-  const props: TemplateProps = { doc, categories: buildCategories(doc), fit: computeFit(doc) }
+  const fit = computeFit(doc)
   const canvas = getCanvas(doc.ratio)
   const totalApps = doc.categories.reduce((total, category) => total + category.apps.length, 0)
   // 榜单是一类内容，有自己的版式；其余内容仍按风格模板渲染
   const isTier = doc.kind === 'tier'
+  const chrome = isTier ? null : templateChrome(doc.templateId)
+  const background = getBackground(doc.bg)
+  const customBg = doc.bg === 'custom' && doc.customBg ? doc.customBg : null
+  const [bgSample, setBgSample] = useState<number | undefined>(undefined)
+
+  // 自定义背景没有 light 标记：采样一次平均亮度，失败时退回到 light + dim 路径
+  useEffect(() => {
+    if (!customBg) {
+      setBgSample(undefined)
+      return
+    }
+    let alive = true
+    void sampleImageLuminance(customBg).then((value) => {
+      if (alive) setBgSample(value)
+    })
+    return () => {
+      alive = false
+    }
+  }, [customBg])
+
+  /**
+   * 对比度护栏（SPEC §3.1）：只派生渲染用的文字色，不改 `doc.color`。
+   * 纸面模板以纸色为表面，其余模板以背景亮度为表面。
+   */
+  const inkDecision = pickInk(doc.color, {
+    paper: chrome?.paper ? chrome.paperColor : undefined,
+    sample: customBg ? bgSample : undefined,
+    bgLight: customBg ? undefined : background.light,
+    dim: doc.dim,
+  })
+  const ink = inkDecision.color
+
+  const shortSide = Math.min(canvas.width, canvas.height)
+  const paperMargin =
+    chrome?.paper && (chrome.paperFill ?? 'mat') === 'mat'
+      ? Math.round(Math.min(shortSide * (chrome.paperMargin ?? 0.04), PAPER_MARGIN_CAP))
+      : 0
+
   const pairing = getFontPairing(doc.fontPairing, fontPairingScope(doc))
   const fonts = getPosterFonts(doc)
   const posterStyle = {
     width: canvas.width,
     height: canvas.height,
+    '--ink': ink,
+    '--poster-ink': ink,
+    '--paper-margin': `${paperMargin}px`,
+    '--safe-x': '4%',
+    '--safe-y': '3.5%',
     '--poster-title-font': fontRoleStack(fonts, 'title'),
     '--poster-cat-font': fontRoleStack(fonts, 'category'),
   } as CSSProperties
+  const props: TemplateProps = { doc, categories: buildCategories(doc), fit, ink }
 
   return (
     <div
@@ -72,6 +123,8 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
       data-template={isTier ? 'tier' : doc.templateId}
       data-ratio={doc.ratio}
       data-font-pairing={pairing.id}
+      data-ink={ink}
+      data-ink-flipped={inkDecision.flipped ? 'true' : 'false'}
     >
       <PosterBackground doc={doc} />
       <div
@@ -116,6 +169,13 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
           </>
         )}
       </ErrorBoundary>
+
+      {/* 页脚统一由共享组件负责（SPEC §3.3）：
+          多数模板由渲染层定位在安全区内；名录 / 榜单 / 小票 / 便签 / 封面墙 / 书架
+          自带版式已经给页脚留了位置，由模板自己把同一个组件放进流里。 */}
+      {(isTier || (chrome?.footerPlacement ?? 'auto') === 'auto') && (
+        <PosterFooter doc={doc} className="poster-foot" />
+      )}
     </div>
   )
 })

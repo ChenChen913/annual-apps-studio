@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { getCanvas } from '../../data/ratios'
-import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { AppCaption, AppIconView, PosterFooter, type TemplateProps } from './shared'
 import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function TerminalTemplate({ doc, categories, fit }: TemplateProps) {
@@ -24,7 +24,6 @@ export function TerminalTemplate({ doc, categories, fit }: TemplateProps) {
       )
 
   const style = {
-    '--ink': doc.color,
     '--icon': `${iconSize}px`,
     '--cols': fit.columns,
     '--title': `${fit.titleSize}px`,
@@ -80,10 +79,7 @@ export function TerminalTemplate({ doc, categories, fit }: TemplateProps) {
           ))}
         </div>
 
-        <div className="tm-foot">
-          <span>$ export MEMORIES={doc.year}</span>
-          <span className="tm-cursor">▌</span>
-        </div>
+        <PosterFooter doc={doc} className="tm-foot" />
       </div>
     </div>
   )

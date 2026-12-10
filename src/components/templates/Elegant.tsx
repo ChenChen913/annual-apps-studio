@@ -12,11 +12,11 @@ const TITLE_LAYOUT = {
   '2:3': { x: 72, y: 200 },
 }
 
-export function ElegantTemplate({ doc, categories, fit }: TemplateProps) {
+export function ElegantTemplate({ doc, categories, fit, ink }: TemplateProps) {
   const canvas = getCanvas(doc.ratio)
   const titleLayout = TITLE_LAYOUT[doc.ratio] ?? TITLE_LAYOUT['16:9']
   const padX = doc.ratio === '9:16' ? 56 : 72
-  const darkText = isDarkColor(doc.color)
+  const darkText = isDarkColor(ink)
   const shade = darkText ? 'rgba(255,255,255,.34)' : 'rgba(0,0,0,.46)'
   const titleShadow = `0 6px 26px ${shade}, 0 2px 6px ${shade}`
   const categoryShadow = `0 3px 16px ${shade}`
@@ -90,7 +90,7 @@ export function ElegantTemplate({ doc, categories, fit }: TemplateProps) {
           left: titleLayout.x,
           top: titleLayout.y,
           fontSize: fit.titleSize,
-          color: doc.color,
+          color: ink,
           textShadow: titleShadow,
         }}
       >
@@ -107,7 +107,7 @@ export function ElegantTemplate({ doc, categories, fit }: TemplateProps) {
                 left: padX,
                 top: top - 13,
                 fontSize: doc.catSize,
-                color: doc.color,
+                color: ink,
                 textShadow: categoryShadow,
               }}
               {...categoryDragAttrs(category.id)}
@@ -144,7 +144,7 @@ export function ElegantTemplate({ doc, categories, fit }: TemplateProps) {
                         textAlign: 'center',
                         textOverflow: 'ellipsis',
                         fontSize: sparse ? Math.max(18, doc.nameSize) : doc.nameSize,
-                        color: doc.color,
+                        color: ink,
                         textShadow: labelShadow,
                       }}
                     >

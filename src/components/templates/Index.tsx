@@ -1,7 +1,7 @@
 import { AI_INDEX_LEGEND } from '../../data/aiIndex'
 import { getCanvas } from '../../data/ratios'
 import { isSiteCategory } from '../../lib/category'
-import { AppIconView, type TemplateProps } from './shared'
+import { AppIconView, PosterFooter, type TemplateProps } from './shared'
 import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 const FALLBACK_COLOR = '#D8D2C4'
@@ -14,7 +14,7 @@ function colorFor(categoryId: string) {
   return match?.color ?? FALLBACK_COLOR
 }
 
-export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
+export function IndexTemplate({ doc, categories, fit, ink }: TemplateProps) {
   const canvas = getCanvas(doc.ratio)
   const sx = canvas.width / 1600
   const sy = canvas.height / 2000
@@ -39,7 +39,6 @@ export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
   const siteRowGap = Math.round(16 * sy)
   const siteNameSize = Math.max(nameSize + 1, Math.round(17 * sx))
   const siteUrlSize = Math.max(13, Math.round(15 * sx))
-  const creditFont = Math.max(14, Math.round(nameSize))
   const creditBottom = Math.round(50 * sy)
   const creditReserve = Math.round(88 * sy)
   const nameLineHeight = 1.3
@@ -117,7 +116,7 @@ export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
           left: padX,
           top: Math.round(98 * sy),
           fontSize: titleSize,
-          color: doc.color,
+          color: ink,
           textShadow: strongShade,
         }}
       >
@@ -139,7 +138,7 @@ export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
                 left: padX,
                 top: sparse ? gridTop - Math.round(canvas.height * 0.052) : top + iconSize / 2,
                 width: sparse ? canvas.width - padX * 2 : labelWidth - Math.round(10 * sx),
-                color: doc.color,
+                color: ink,
               }}
               {...categoryDragAttrs(category.id)}
             >
@@ -185,7 +184,7 @@ export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
                         width: Math.round(cell - 16),
                         maxWidth: Math.round(cell - 8),
                         fontSize: nameSize,
-                        color: doc.color,
+                        color: ink,
                         textShadow: shade,
                       }}
                     >
@@ -207,7 +206,7 @@ export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
               left: padX,
               top: sparse ? siteTop - Math.round(canvas.height * 0.052) : siteTop + siteIcon / 2,
               width: sparse ? canvas.width - padX * 2 : labelWidth - Math.round(10 * sx),
-              color: doc.color,
+              color: ink,
             }}
             {...(siteCategories.length === 1 ? categoryDragAttrs(siteCategories[0].id) : {})}
           >
@@ -253,14 +252,14 @@ export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
                 <div className="idx2-site-copy">
                   <div
                     className="idx2-site-name"
-                    style={{ fontSize: siteNameSize, color: doc.color, textShadow: shade }}
+                    style={{ fontSize: siteNameSize, color: ink, textShadow: shade }}
                   >
                     {app.name}
                   </div>
                   {app.note && (
                     <div
                       className="idx2-site-url"
-                      style={{ fontSize: siteUrlSize, color: doc.color, textShadow: shade }}
+                      style={{ fontSize: siteUrlSize, color: ink, textShadow: shade }}
                     >
                       {app.note}
                     </div>
@@ -272,40 +271,18 @@ export function IndexTemplate({ doc, categories, fit }: TemplateProps) {
         </div>
       )}
 
-      {doc.footer.note && (
-        <div
-          className="idx2-note"
-          style={{
-            left: padX,
-            bottom: creditBottom,
-            fontSize: Math.max(13, Math.round(14 * sx)),
-            color: doc.color,
-            textShadow: shade,
-          }}
-        >
-          {doc.footer.note}
-        </div>
-      )}
-
-      {(doc.footer.credit || doc.footer.promoName) && (
-        <div
-          className="idx2-credit"
-          style={{
-            right: padX,
-            bottom: creditBottom,
-            fontSize: creditFont,
-            color: doc.color,
-            textShadow: shade,
-          }}
-        >
-          {doc.footer.credit && <span>{doc.footer.credit}</span>}
-          {doc.footer.promoName && (
-            <span>
-              {doc.footer.promo} <b>{doc.footer.promoName}</b>
-            </span>
-          )}
-        </div>
-      )}
+      <PosterFooter
+        doc={doc}
+        className="idx2-foot"
+        style={{
+          left: padX,
+          right: padX,
+          bottom: creditBottom,
+          fontSize: Math.round(14 * sx),
+          color: ink,
+          textShadow: shade,
+        }}
+      />
     </>
   )
 }

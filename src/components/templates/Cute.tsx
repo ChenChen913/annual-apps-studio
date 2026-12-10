@@ -4,7 +4,6 @@ import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function CuteTemplate({ doc, categories, fit }: TemplateProps) {
   const style = {
-    '--ink': doc.color,
     '--icon': `${fit.iconSize}px`,
     '--cols': fit.columns,
     '--title': `${fit.titleSize}px`,

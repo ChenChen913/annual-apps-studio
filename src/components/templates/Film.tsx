@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react'
-import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { AppCaption, AppIconView, PosterFooter, type TemplateProps } from './shared'
 import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function FilmTemplate({ doc, categories, fit }: TemplateProps) {
   const style = {
-    '--ink': doc.color,
     '--icon': `${fit.iconSize}px`,
     '--cols': fit.columns,
     '--title': `${fit.titleSize}px`,
@@ -51,11 +50,7 @@ export function FilmTemplate({ doc, categories, fit }: TemplateProps) {
         ))}
       </div>
 
-      <footer className="film-credits">
-        <span>STARRING: {doc.categories.reduce((total, category) => total + category.apps.length, 0)} APPS</span>
-        <span>DIRECTED BY YOU</span>
-        <span>{doc.year} · ALL RIGHTS RESERVED</span>
-      </footer>
+      <PosterFooter doc={doc} className="film-credits" />
     </div>
   )
 }

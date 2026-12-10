@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { AppCaption, AppIconView, PosterFooter, type TemplateProps } from './shared'
 import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function MinimalTemplate({ doc, categories, fit }: TemplateProps) {
@@ -7,7 +7,6 @@ export function MinimalTemplate({ doc, categories, fit }: TemplateProps) {
   const sparse = totalApps > 0 && totalApps <= 6
   const iconSize = sparse ? 240 : Math.round(fit.iconSize * 0.8)
   const style = {
-    '--ink': doc.color,
     '--icon': `${iconSize}px`,
     '--cols': fit.columns,
     '--title': `${fit.titleSize}px`,
@@ -56,10 +55,7 @@ export function MinimalTemplate({ doc, categories, fit }: TemplateProps) {
           ))}
         </div>
 
-        <footer className="min-foot">
-          <span>{doc.categories.reduce((total, category) => total + category.apps.length, 0)} APPS</span>
-          <span>{doc.categories.length} CATEGORIES</span>
-        </footer>
+        <PosterFooter doc={doc} className="min-foot" />
       </div>
     </div>
   )

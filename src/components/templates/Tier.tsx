@@ -1,16 +1,16 @@
 import type { CSSProperties } from 'react'
-import { getCanvas } from '../../data/ratios'
-import type { TemplateProps } from './shared'
+import { getCanvas, type RatioId } from '../../data/ratios'
+import { PosterFooter, type TemplateProps } from './shared'
 import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
-/** 竖版画幅下档位更高，图标按比例放大，避免大片留白 */
-const RATIO_SCALE: Record<string, number> = {
+/** 竖版画幅下档位更高，图标按比例放大，避免大片留白。用 Record<RatioId, number> 让编译器兜底。 */
+const RATIO_SCALE: Record<RatioId, number> = {
   '16:9': 1,
-  '4:3': 1.1,
-  '1:1': 1.5,
   '4:5': 1.9,
   '3:4': 1.95,
+  '1:1': 1.5,
   '9:16': 2.1,
+  '2:3': 2,
 }
 
 /**
@@ -86,14 +86,7 @@ export function TierTemplate({ doc, categories, fit }: TemplateProps) {
         ))}
       </div>
 
-      {(doc.footer.credit || doc.footer.promo) && (
-        <footer className="tier-foot">
-          <span>{doc.footer.credit}</span>
-          <span>
-            {doc.footer.promo} {doc.footer.promoName}
-          </span>
-        </footer>
-      )}
+      <PosterFooter doc={doc} className="tier-foot" />
     </div>
   )
 }

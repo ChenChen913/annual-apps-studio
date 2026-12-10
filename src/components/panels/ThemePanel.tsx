@@ -1,7 +1,9 @@
 import { Check, LayoutGrid, Palette, RotateCcw, Star, Type } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { THEMES, getTemplate } from '../../data/templates'
 import { CONTENT_KINDS } from '../../data/contentKinds'
+import { getBackground } from '../../data/backgrounds'
+import { getCanvas } from '../../data/ratios'
 import {
   ALL_FONT_PAIRING_IDS,
   CJK_FONT_OPTIONS,
@@ -12,13 +14,18 @@ import {
   getPosterFonts,
   sanitizeFontPairing,
 } from '../../data/fonts'
+import { pickInk } from '../../lib/contrast'
 import { computeFit, sliderBounds } from '../../lib/layout'
 import { templateCompatibility } from '../../lib/templateCompatibility'
 import { usePosterStore } from '../../store/posterStore'
 import { usePrefsStore } from '../../store/prefsStore'
 import { useUiStore } from '../../store/uiStore'
-import type { ContentKind, FontCjkId, FontLatinChoice } from '../../types'
+import type { ContentKind, FontCjkId, FontLatinChoice, PosterDoc, TemplateId } from '../../types'
+import { Poster } from '../Poster'
 import { RangeField, SectionTitle } from '../ui'
+
+/** 风格卡片缩略图的逻辑宽度（画布 1600 宽按此宽度等比缩放） */
+const THUMB_WIDTH = 160
 
 const COLOR_PRESETS = [
   { name: '纯白', value: '#ffffff' },
@@ -34,6 +41,59 @@ const DEGRADE_HINT: Partial<Record<ContentKind, string>> = {
   films: '2:3 封面裁成方形图标',
   books: '书脊摊平成方形图标',
   music: '专辑封面裁成方形图标',
+}
+
+/**
+ * 风格卡片缩略图（SPEC §3.6）。
+ *
+ * 用当前文档的真数据渲染一份只读 `Poster`，按 160px 宽等比缩放、顶部裁切，
+ * 让用户在点之前就看到「我的海报换成这套风格长什么样」。
+ * 懒渲染 + 失败回落：IO 不可用或未进入视口时保留旧的 Aa 占位。
+ */
+function TemplateThumb({ doc, templateId }: { doc: PosterDoc; templateId: TemplateId }) {
+  const hostRef = useRef<HTMLSpanElement | null>(null)
+  const [visible, setVisible] = useState(false)
+  const canvas = getCanvas(doc.ratio)
+  const scale = THUMB_WIDTH / canvas.width
+  const previewDoc = useMemo(() => ({ ...doc, templateId }), [doc, templateId])
+
+  useEffect(() => {
+    const node = hostRef.current
+    if (!node) return
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '200px' },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <span className="template-thumb is-live" ref={hostRef} aria-hidden="true">
+      {visible ? (
+        <span
+          className="template-thumb-stage"
+          style={{ transform: `scale(${scale})`, width: canvas.width, height: canvas.height }}
+        >
+          <Poster doc={previewDoc} />
+        </span>
+      ) : (
+        <span className="template-thumb-placeholder">
+          <i className="thumb-title">Aa</i>
+          <i className="thumb-line" />
+        </span>
+      )}
+    </span>
+  )
 }
 
 export function ThemePanel() {
@@ -75,8 +135,16 @@ export function ThemePanel() {
     fitTemplates.length < THEMES.length
 
   const fit = computeFit(doc)
+
   const bounds = sliderBounds(doc.ratio)
   const chrome = current.chrome
+  // 面板上的对比度提示与画布使用同一份判断（SPEC §3.1）：自定义背景的采样在面板里拿不到，
+  // 这里只按内置背景的 light 标记 + dim 估算，画布内仍会用采样值精算。
+  const inkDecision = pickInk(doc.color, {
+    paper: chrome.paper ? chrome.paperColor : undefined,
+    bgLight: getBackground(doc.bg).light,
+    dim: doc.dim,
+  })
 
   return (
     <>
@@ -144,15 +212,7 @@ export function ThemePanel() {
                     showToast(`已切换到「${template.name}」风格`)
                   }}
                 >
-                  <span className={`template-thumb thumb-${template.id}`}>
-                    <i className="thumb-title">Aa</i>
-                    <i className="thumb-line" />
-                    <span className="thumb-dots">
-                      {Array.from({ length: 3 }).map((_, index) => (
-                        <i key={index} />
-                      ))}
-                    </span>
-                  </span>
+                  <TemplateThumb doc={doc} templateId={template.id} />
                   <span className="template-meta">
                     <b>
                       {template.name}
@@ -511,6 +571,12 @@ export function ThemePanel() {
         <p className="panel-note">
           切换背景时会自动在深色和浅色文字之间切换；也可以在这里手动覆盖。
         </p>
+        {inkDecision.flipped && (
+          <p className="panel-note">
+            当前文字色与背景对比不足 4.5:1，预览与导出已自动改用 {inkDecision.color} 渲染；
+            调亮 / 调暗背景或换一个颜色即可恢复你选的颜色。
+          </p>
+        )}
         <button
           className="btn btn-ghost mt-2 px-0 text-[11.5px]"
           type="button"

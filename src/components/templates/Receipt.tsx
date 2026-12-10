@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { getCanvas } from '../../data/ratios'
 import { listScale } from '../../lib/layout'
-import type { TemplateProps } from './shared'
+import { PosterFooter, type TemplateProps } from './shared'
 
 /**
  * 热敏小票（P2）。
@@ -58,14 +58,7 @@ export function ReceiptTemplate({ doc, categories }: TemplateProps) {
         </div>
         <div className="receipt-barcode" aria-hidden="true" />
 
-        {(doc.footer.credit || doc.footer.promo) && (
-          <footer className="receipt-foot">
-            <span>{doc.footer.credit}</span>
-            <span>
-              {doc.footer.promo} {doc.footer.promoName}
-            </span>
-          </footer>
-        )}
+        <PosterFooter doc={doc} className="receipt-foot" style={{ color: 'var(--ink)' }} />
       </div>
     </div>
   )

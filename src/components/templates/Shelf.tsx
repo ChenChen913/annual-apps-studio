@@ -1,7 +1,7 @@
 import { getCanvas } from '../../data/ratios'
 import type { CategoryView } from '../../types'
 import { CoverArt } from './CoverArt'
-import type { TemplateProps } from './shared'
+import { PosterFooter, type TemplateProps } from './shared'
 
 type ShelfItem = CategoryView['apps'][number]
 
@@ -34,7 +34,7 @@ function ShelfBook({ item, height, width }: { item: ShelfItem; height: number; w
   )
 }
 
-export function ShelfTemplate({ doc, categories }: TemplateProps) {
+export function ShelfTemplate({ doc, categories, ink }: TemplateProps) {
   const canvas = getCanvas(doc.ratio)
   const groups = categories.filter((category) => category.apps.length > 0)
   const padX = Math.round(canvas.width * 0.05)
@@ -58,9 +58,9 @@ export function ShelfTemplate({ doc, categories }: TemplateProps) {
       <header className="shelf-head">
         <div>
           <span className="shelf-kicker">ANNUAL READING</span>
-          <h1 style={{ fontSize: titleSize, color: doc.color }}>{doc.title}</h1>
+          <h1 style={{ fontSize: titleSize, color: ink }}>{doc.title}</h1>
         </div>
-        <p className="shelf-meta" style={{ color: doc.color }}>
+        <p className="shelf-meta" style={{ color: ink }}>
           {doc.year} · {groups.reduce((total, group) => total + group.apps.length, 0)} BOOKS
         </p>
       </header>
@@ -72,7 +72,7 @@ export function ShelfTemplate({ doc, categories }: TemplateProps) {
             const width = spineWidthFor(bookHeight, bookAreaWidth, group.apps.length, gap)
             return (
               <section className="shelf-row" key={group.id} style={{ height: Math.round(rowHeight) }}>
-                <div className="shelf-label" style={{ width: labelWidth, color: doc.color }}>
+                <div className="shelf-label" style={{ width: labelWidth, color: ink }}>
                   <b>{group.name || '未命名'}</b>
                   <span>{group.apps.length} 本</span>
                 </div>
@@ -92,17 +92,12 @@ export function ShelfTemplate({ doc, categories }: TemplateProps) {
           })}
         </div>
       ) : (
-        <p className="shelf-empty" style={{ color: doc.color }}>
+        <p className="shelf-empty" style={{ color: ink }}>
           书架还是空的。在「内容」面板添加第一本书。
         </p>
       )}
 
-      {(doc.footer.credit || doc.footer.promo) && (
-        <footer className="shelf-foot" style={{ color: doc.color }}>
-          <span>{doc.footer.credit}</span>
-          <span>{doc.footer.promo}</span>
-        </footer>
-      )}
+      <PosterFooter doc={doc} className="shelf-foot" style={{ color: ink }} />
     </div>
   )
 }

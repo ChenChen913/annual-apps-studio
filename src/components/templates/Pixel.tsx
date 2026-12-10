@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react'
-import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { AppCaption, AppIconView, PosterFooter, type TemplateProps } from './shared'
 import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function PixelTemplate({ doc, categories, fit }: TemplateProps) {
   const style = {
-    '--ink': doc.color,
     '--icon': `${fit.iconSize}px`,
     '--cols': fit.columns,
     '--title': `${fit.titleSize}px`,
@@ -51,11 +50,7 @@ export function PixelTemplate({ doc, categories, fit }: TemplateProps) {
         ))}
       </div>
 
-      <div className="px-foot">
-        <span>INSERT COIN</span>
-        <span className="px-cursor">_</span>
-        <span>PRESS START</span>
-      </div>
+      <PosterFooter doc={doc} className="px-foot" />
     </div>
   )
 }

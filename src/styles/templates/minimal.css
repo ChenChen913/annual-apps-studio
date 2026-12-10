@@ -7,9 +7,9 @@
 
 .min-sheet {
   position: absolute;
-  inset: 28px;
+  inset: var(--paper-margin, 0px);
   padding: 42px 54px 44px;
-  background: rgba(252, 252, 249, 0.94);
+  background: #fcfcf9;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
 }
 

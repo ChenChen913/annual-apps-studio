@@ -121,26 +121,37 @@ describe('模板渲染冒烟', () => {
     expect(failures).toEqual([])
   })
 
-  it('页脚留空时名录模板不会渲染署名区', () => {
+  it('页脚留空时不会渲染页脚区', () => {
     const doc = {
       ...createAiIndexDoc(),
       footer: { note: '', credit: '', promo: '', promoName: '' },
     }
     const { container, unmount } = render(<Poster ref={createRef()} doc={doc} />)
-    expect(container.querySelector('.idx2-note')).toBeNull()
-    expect(container.querySelector('.idx2-credit')).toBeNull()
+    expect(container.querySelector('.poster-foot')).toBeNull()
     unmount()
   })
 
-  it('页脚有内容时名录模板按字段渲染', () => {
+  it('页脚有内容时按字段渲染（共享 PosterFooter）', () => {
     const doc = {
       ...createAiIndexDoc(),
       footer: { note: '注释文案', credit: '整理人：测试', promo: '关注', promoName: '测试号' },
     }
     const { container, unmount } = render(<Poster ref={createRef()} doc={doc} />)
-    expect(container.querySelector('.idx2-note')?.textContent).toBe('注释文案')
-    expect(container.querySelector('.idx2-credit')?.textContent).toContain('整理人：测试')
-    expect(container.querySelector('.idx2-credit')?.textContent).toContain('测试号')
+    expect(container.querySelector('.poster-foot-note')?.textContent).toBe('注释文案')
+    expect(container.querySelector('.poster-foot-credit')?.textContent).toContain('整理人：测试')
+    expect(container.querySelector('.poster-foot-promo')?.textContent).toContain('测试号')
+    unmount()
+  })
+
+  it('名录模板的页脚放在自己的版式流里（idx2-foot）', () => {
+    const doc = {
+      ...createAiIndexDoc(),
+      footer: { note: '', credit: '整理人：测试', promo: '', promoName: '' },
+    }
+    const { container, unmount } = render(<Poster ref={createRef()} doc={doc} />)
+    expect(container.querySelector('.idx2-foot')).not.toBeNull()
+    // 只渲染一条页脚：名录把共享组件放进自己的版式流，渲染层不再补自动页脚
+    expect(container.querySelectorAll('.poster-foot').length).toBe(1)
     unmount()
   })
 })

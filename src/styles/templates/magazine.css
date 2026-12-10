@@ -7,7 +7,7 @@
 
 .mag-frame {
   position: absolute;
-  inset: 34px;
+  inset: var(--paper-margin, 34px);
   padding: 30px 44px 26px;
   background:
     radial-gradient(120% 120% at 18% 0%, #fcf8f0 0%, #f2ebdd 58%, #e9e0cd 100%);

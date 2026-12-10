@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { AppCaption, AppIconView, PosterFooter, type TemplateProps } from './shared'
 import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function JournalTemplate({ doc, categories, fit }: TemplateProps) {
@@ -7,7 +7,6 @@ export function JournalTemplate({ doc, categories, fit }: TemplateProps) {
   const sparse = totalApps > 0 && totalApps <= 6
   const iconSize = sparse ? 240 : fit.iconSize
   const style = {
-    '--ink': doc.color,
     '--icon': `${iconSize}px`,
     '--cols': fit.columns,
     '--title': `${fit.titleSize}px`,
@@ -62,10 +61,7 @@ export function JournalTemplate({ doc, categories, fit }: TemplateProps) {
         ))}
       </div>
 
-      <div className="jr-foot">
-        <span>JOURNAL / {doc.year}</span>
-        <span>{doc.categories.reduce((total, category) => total + category.apps.length, 0)} LITTLE THINGS I LOVED</span>
-      </div>
+      <PosterFooter doc={doc} className="jr-foot" />
     </div>
   )
 }

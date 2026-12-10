@@ -50,6 +50,7 @@ export type LayoutBounds = {
 export function getLayoutBounds(ratio: RatioId): LayoutBounds {
   const { width, height } = getCanvas(ratio)
   const side = Math.min(width, height)
+  const k = Math.min(1, width / 1600)
   return {
     columns: [3, 8],
     iconSize: [42, Math.round(side * 0.2)],
@@ -57,9 +58,9 @@ export function getLayoutBounds(ratio: RatioId): LayoutBounds {
     gapY: [64, Math.round(height * 1.4)],
     startX: [0, Math.round(width * 0.92)],
     startY: [0, Math.round(height * 0.92)],
-    titleSize: [32, Math.round(width * 0.12)],
-    catSize: [12, Math.round(side * 0.08)],
-    nameSize: [9, Math.round(side * 0.04)],
+    titleSize: [Math.round(64 * k), Math.round(width * 0.12)],
+    catSize: [Math.max(13, Math.round(20 * k)), Math.round(side * 0.08)],
+    nameSize: [Math.max(12, Math.round(18 * k)), Math.round(side * 0.04)],
   }
 }
 

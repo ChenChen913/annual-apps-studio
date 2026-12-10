@@ -78,3 +78,73 @@
   white-space: nowrap;
   opacity: 0.95;
 }
+
+/* ---------- 页脚（SPEC §3.3） ----------
+   17 个模板共用一个组件。多数由渲染层定位在这里；名录 / 榜单 / 小票 / 便签 /
+   封面墙 / 书架自带版式已预留位置，用同名 class 覆盖定位。 */
+.poster-foot {
+  position: absolute;
+  left: calc(var(--paper-margin, 0px) + 3.4%);
+  right: calc(var(--paper-margin, 0px) + 3.4%);
+  bottom: calc(var(--paper-margin, 0px) + 2.6%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  color: var(--ink);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.35;
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+.poster-foot-note {
+  max-width: 56%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.poster-foot-meta {
+  display: flex;
+  flex: none;
+  gap: 16px;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+
+.poster-foot-promo b,
+.poster-foot-promo strong {
+  font-weight: 700;
+}
+
+/* 模板内定位的页脚：去掉固定定位，交给各模板自己的流 / 绝对坐标。
+   字号统一到 15px（SPEC §3.4 的页脚下限），避免小票 / 终端这类模板把页脚压到 8px 读不出。 */
+.tier-foot.poster-foot,
+.receipt-foot.poster-foot,
+.todo-foot.poster-foot,
+.cw-foot.poster-foot,
+.shelf-foot.poster-foot,
+.idx2-foot.poster-foot,
+.br-foot.poster-foot,
+.cy-foot.poster-foot,
+.jr-foot.poster-foot,
+.mag-foot.poster-foot,
+.min-foot.poster-foot,
+.np-foot.poster-foot,
+.px-foot.poster-foot,
+.tm-foot.poster-foot,
+.y2k-foot.poster-foot,
+.film-credits.poster-foot {
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  font-size: 15px;
+  opacity: 0.8;
+}
+
+.idx2-foot.poster-foot {
+  position: absolute;
+}

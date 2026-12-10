@@ -7,12 +7,12 @@
 
 .cute-sheet {
   position: absolute;
-  inset: 38px;
+  inset: var(--paper-margin, 38px);
   padding: 30px 40px;
   overflow: hidden;
   border: 3px dashed rgba(214, 160, 178, 0.52);
   border-radius: 36px;
-  background: rgba(255, 251, 248, 0.93);
+  background: #fffbf8;
   box-shadow: 0 24px 60px rgba(80, 50, 60, 0.16);
 }
 

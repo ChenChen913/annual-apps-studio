@@ -6,13 +6,19 @@ export function currentYear() {
   return new Date().getFullYear()
 }
 
-/** 默认页脚署名。用户可在「内容 → 页脚署名」里清空任意一项。 */
+/**
+ * 默认页脚。
+ *
+ * 默认**留空**：旧版本预填了作者昵称与公众号，会被「载入示例」和 AI 出图继承，
+ * 等于把别人的署名印到用户的海报上（审查报告 P0-3）。需要署名时在
+ * 「内容 → 页脚署名」里填，四段各自独立，空着就不渲染。
+ */
 export function createDefaultFooter(): PosterFooter {
   return {
-    note: '* 未注明来源的默认去抖音搜索',
-    credit: '整理人：王晨',
-    promo: '欢迎关注我的公众号',
-    promoName: 'MaoMaoTech',
+    note: '',
+    credit: '',
+    promo: '',
+    promoName: '',
   }
 }
 

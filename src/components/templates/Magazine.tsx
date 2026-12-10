@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { AppCaption, AppIconView, PosterFooter, type TemplateProps } from './shared'
 import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
@@ -7,7 +7,6 @@ export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
   const sparse = totalApps > 0 && totalApps <= 6
   const iconSize = sparse ? 220 : Math.round(fit.iconSize * 0.72)
   const style = {
-    '--ink': doc.color,
     '--icon': `${iconSize}px`,
     '--cols': fit.columns,
     '--title': `${fit.titleSize}px`,
@@ -88,10 +87,7 @@ export function MagazineTemplate({ doc, categories, fit }: TemplateProps) {
           </div>
         </div>
 
-        <div className="mag-foot">
-          <span>ANNUAL SOFTWARE REVIEW</span>
-          <span>{doc.year} · ALL RIGHTS RESERVED</span>
-        </div>
+        <PosterFooter doc={doc} className="mag-foot" />
       </div>
       <div className="mag-side">{doc.year}</div>
     </div>

@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react'
-import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { AppCaption, AppIconView, PosterFooter, type TemplateProps } from './shared'
 import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function CyberTemplate({ doc, categories, fit }: TemplateProps) {
   const style = {
-    '--ink': doc.color,
     '--icon': `${fit.iconSize}px`,
     '--cols': fit.columns,
     '--title': `${fit.titleSize}px`,
@@ -54,10 +53,7 @@ export function CyberTemplate({ doc, categories, fit }: TemplateProps) {
         ))}
       </div>
 
-      <div className="cy-foot">
-        <span>LAT 31.2304 / LON 121.4737</span>
-        <span>EOF</span>
-      </div>
+      <PosterFooter doc={doc} className="cy-foot" />
     </div>
   )
 }

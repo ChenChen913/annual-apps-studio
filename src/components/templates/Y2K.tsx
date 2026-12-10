@@ -1,10 +1,9 @@
 import type { CSSProperties } from 'react'
-import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { AppCaption, AppIconView, PosterFooter, type TemplateProps } from './shared'
 import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function Y2KTemplate({ doc, categories, fit }: TemplateProps) {
   const style = {
-    '--ink': doc.color,
     '--icon': `${fit.iconSize}px`,
     '--cols': fit.columns,
     '--title': `${fit.titleSize}px`,
@@ -47,11 +46,7 @@ export function Y2KTemplate({ doc, categories, fit }: TemplateProps) {
         ))}
       </div>
 
-      <div className="y2k-foot">
-        <span>EST. {doc.year}</span>
-        <span>WWW.MY-APPS.COM</span>
-        <span>BEST VIEWED 1024×768</span>
-      </div>
+      <PosterFooter doc={doc} className="y2k-foot" />
     </div>
   )
 }

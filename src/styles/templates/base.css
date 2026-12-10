@@ -4,6 +4,23 @@
   background-repeat: no-repeat;
 }
 
+/**
+ * 图标统一容器（SPEC §3.5）。
+ *
+ * 只统一几何令牌：圆角与裁切口径。品牌原色与原始形状保持不变——统一的
+ * 是「容器」，不是「配色」。各模板可用 `--frame-radius` 覆盖（像素风要直角）。
+ */
+.icon-frame {
+  border-radius: var(--frame-radius, 22%);
+  object-fit: contain;
+  object-position: center;
+  flex: none;
+}
+
+.shape-circle .icon-frame {
+  border-radius: 50%;
+}
+
 .tile-fallback {
   display: inline-grid;
   place-items: center;

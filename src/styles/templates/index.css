@@ -1,7 +1,6 @@
 /* ---------- templates: index ---------- */
 
 .tpl-index {
-  --ink: #211d18;
   --cat: #786d5f;
   color: var(--ink);
   font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;

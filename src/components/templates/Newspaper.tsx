@@ -1,5 +1,5 @@
 import { Fragment, type CSSProperties } from 'react'
-import { AppCaption, AppIconView, type TemplateProps } from './shared'
+import { AppCaption, AppIconView, PosterFooter, type TemplateProps } from './shared'
 import { appDragAttrs, categoryDragAttrs } from '../../lib/dragAttrs'
 
 export function NewspaperTemplate({ doc, categories, fit }: TemplateProps) {
@@ -7,7 +7,6 @@ export function NewspaperTemplate({ doc, categories, fit }: TemplateProps) {
   const sparse = totalApps > 0 && totalApps <= 6
   const iconSize = sparse ? 220 : fit.iconSize
   const style = {
-    '--ink': doc.color,
     '--icon': `${iconSize}px`,
     '--cols': fit.columns,
     '--title': `${fit.titleSize}px`,
@@ -76,10 +75,7 @@ export function NewspaperTemplate({ doc, categories, fit }: TemplateProps) {
           ))}
         </div>
 
-        <footer className="np-foot">
-          <span>ANNUAL SOFTWARE TIMES · {doc.year}</span>
-          <span>PRINTED LOCALLY · NO CLOUD REQUIRED</span>
-        </footer>
+        <PosterFooter doc={doc} className="np-foot" />
       </div>
     </div>
   )
