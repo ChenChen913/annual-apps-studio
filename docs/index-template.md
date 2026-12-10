@@ -60,6 +60,6 @@
 - 模板定义：`src/data/templates.ts`
 - 模板渲染：`src/components/templates/Index.tsx`
 - 示例数据：`src/data/aiIndex.ts`
-- 模板入口与空白名录：`src/components/panels/TemplatePanel.tsx`
+- 模板入口与空白名录：`src/components/panels/ThemePanel.tsx`（名录已改为「内容类型」卡片，入口在 `ContentTypes.tsx`）
 - 分类 / 条目编辑：`src/components/panels/ContentPanel.tsx`
 - 头像核对经验：`docs/avatar-sourcing.md`

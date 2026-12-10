@@ -114,5 +114,5 @@
 - 本地头像：`public/creators/`
 - 来源与尺寸：`public/creators_sources.json`
 - 名录模板：`src/components/templates/Index.tsx`
-- 模板入口：`src/components/panels/TemplatePanel.tsx`
+- 模板入口：`src/components/panels/ThemePanel.tsx`（名录内容入口在 `ContentTypes.tsx`）
 - 内容编辑：`src/components/panels/ContentPanel.tsx`

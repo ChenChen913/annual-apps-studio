@@ -245,6 +245,7 @@ tests/visual/baseline/  # 视觉回归基线截图
 examples/ai/            # 书单、音乐、榜单的 brief 示例
 docs/
   assets/               # README 截图（styles.jpg / editor.jpg / demo.gif）
+  spec/                 # 待实施规格：风格护栏与版式引擎、P4 多页工程
   dev/                  # 内部工作文档，不对外承诺
   template-preview/     # 80 个风格的设计归档工作台，不参与构建
 release/
@@ -257,11 +258,17 @@ release/
 
 | 文档 | 内容 |
 | --- | --- |
-| [docs/content-model.md](./docs/content-model.md) | **内容模型与产品路线图**：内容 / 版式 / 风格三层模型、7 类已上线内容、8 套版式、P0–P3 完成记录、Markdown 导出规范、P0–P4 路线与决策记录（Q1–Q5 已定案） |
+| [docs/content-model.md](./docs/content-model.md) | **内容模型与产品路线图**：内容 / 版式 / 风格三层模型、7 类已上线内容、8 套版式、P0–P3 完成记录、Markdown 导出规范、P0–P5 路线与决策记录（Q1–Q5 已定案） |
+| [docs/spec/style-consistency.md](./docs/spec/style-consistency.md) | **风格一致性与版式引擎 SPEC**：对比度 / 纸面 / 安全区 / 最小字号 / 图标容器 / 风格缩略图六项护栏，竖版重算与垂直分配等版式规则，逐风格重做顺序与验收断言 |
+| [docs/spec/multi-page.md](./docs/spec/multi-page.md) | **P4 多页工程 SPEC**：页签 UI、画幅与背景的「应用到所有页」、撤销栈按页隔离、批量导出 zip、草稿箱降级、校验与测试清单 |
 | [docs/index-template.md](./docs/index-template.md) | 名录（AI 创作者与信息源）内容的编辑说明 |
 | [docs/avatar-sourcing.md](./docs/avatar-sourcing.md) | 头像与站点图标的核对流程 |
 | [docs/ai-interface.md](./docs/ai-interface.md) | **AI 接口**：HTTP / CLI / MCP 用法、brief 字段、图片封面、给 Agent 的系统提示词 |
+| [docs/content-type-prompts.md](./docs/content-type-prompts.md) | **内容类型 UI 提示词**：7 类内容各一段可直接交给前端 Agent 的提示词，含通用视觉要求 |
+| [docs/font-research.md](./docs/font-research.md) | 字体调研与落地记录（10 款中文 + 18 款西文 + 19 套搭配，含授权核对） |
+| [docs/layout-qa.md](./docs/layout-qa.md) | 极端排版检查记录（越界 / 重叠口径，不含可读性） |
 | [docs/template-preview/模板工作台-说明.md](./docs/template-preview/模板工作台-说明.md) | 80 个风格的设计归档与审阅工作台（双击 HTML 即可打开） |
+| [docs/dev/项目审查与风格改进报告-2026-12-10.md](./docs/dev/项目审查与风格改进报告-2026-12-10.md) | **最新一次外部审查**：16 套风格的六类共性病因、逐风格诊断、工程 P0/P1/P2 清单、三层改进方案 |
 | [docs/dev/项目评估与优化建议.md](./docs/dev/项目评估与优化建议.md) | 内部评估记录，含已知问题与后续优先级 |
 
 ---
@@ -330,6 +337,7 @@ release/
 
 ## 已知限制
 
+- **风格可读性**：L1 护栏已落地（对比度自动翻转、纸面不透明、统一页脚与安全区、最小字号、图标统一容器、风格卡片真实缩略图，见 [`docs/spec/style-consistency.md`](./docs/spec/style-consistency.md) §9）。仍未做的是版式引擎（L2）：**竖版内容仍偏上、条目少时会留白**，以及逐风格重做（L3）。
 - 9:16 等窄画幅下，部分模板（可爱、手账、杂志、报纸）为了保留风格化留白，行距偏大，软件数量多时会出现明显空白。
 - 多页项目（`pages.length > 1`）目前只支持导入校验后拒绝；多页编辑与页面管理在 P4 开放。
 - 内置 115 个图标覆盖常用 AI / 开发 / 办公软件，但并非全量；小众桌面软件需要用户自行上传。

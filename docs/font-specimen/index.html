@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>字体样张 · B 方案｜annual-apps-studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23161513'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23f2eee4' font-family='Georgia,serif'%3EB%3C/text%3E%3C/svg%3E">
+<style>
+/* ===== 字体：全部本地 WOFF2，OFL 1.1 ===== */
+@font-face{font-family:"WenKai";src:url("./fonts/wenkai-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"WenKai";src:url("./fonts/wenkai-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Smiley";src:url("./fonts/smiley-sans.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"NeoZhiSong";src:url("./fonts/neozhisong-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"NeoXiHei";src:url("./fonts/neoxihei-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"ArkPixel";src:url("./fonts/ark-pixel-12.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Huiwen";src:url("./fonts/huiwen-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Zhuque";src:url("./fonts/zhuque-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"ChillRound";src:url("./fonts/chillround-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"MaShanZheng";src:url("./fonts/mashanzheng-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Nanxi";src:url("./fonts/nanxi-youmo-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"HuoSong";src:url("./fonts/huosong-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Gumo";src:url("./fonts/nanxi-gumo-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+
+@font-face{font-family:"Bebas Neue";src:url("./fonts/bebas-neue-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Anton";src:url("./fonts/anton-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Archivo Black";src:url("./fonts/archivo-black-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url("./fonts/playfair-display-700.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"DM Serif Display";src:url("./fonts/dm-serif-display-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("./fonts/cormorant-garamond-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url("./fonts/space-grotesk-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter";src:url("./fonts/inter-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("./fonts/jetbrains-mono-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("./fonts/ibm-plex-mono-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"VT323";src:url("./fonts/vt323-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Press Start 2P";src:url("./fonts/press-start-2p-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Orbitron";src:url("./fonts/orbitron-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Bungee";src:url("./fonts/bungee-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Audiowide";src:url("./fonts/audiowide-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Caveat";src:url("./fonts/caveat-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Kalam";src:url("./fonts/kalam-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"UnifrakturMaguntia";src:url("./fonts/unifrakturmaguntia-400.woff2") format("woff2");font-weight:400;font-display:swap}
+
+/* ===== 基础 ===== */
+:root{
+  --paper:#f2eee4;
+  --paper-2:#e7e0d2;
+  --ink:#161513;
+  --ink-soft:#3b3831;
+  --muted:#7c7566;
+  --line:rgba(22,21,19,.16);
+  --accent:#c4482a;
+  --green:#24584a;
+  --white:#fffdf7;
+  --mono:"JetBrains Mono","IBM Plex Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+section[id]{scroll-margin-top:24px}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Inter","WenKai","PingFang SC","Microsoft YaHei",sans-serif;
+  font-synthesis:none;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:var(--ink);color:var(--paper)}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+
+/* ===== 顶部 ===== */
+.top{
+  position:relative;z-index:50;
+  background:rgba(242,238,228,.92);
+  border-bottom:1px solid var(--line);
+}
+.top-inner{max-width:1280px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;gap:24px}
+.brand{font-family:"Smiley","WenKai",sans-serif;font-size:20px;letter-spacing:.02em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.top nav{margin-left:auto;display:flex;gap:22px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.top nav a{text-decoration:none;color:var(--muted)}
+.top nav a:hover{color:var(--ink)}
+
+/* ===== Hero ===== */
+.hero{padding:72px 0 56px;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:48px;align-items:end}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--muted);margin:0 0 18px}
+.hero h1{margin:0;font-family:"Smiley","WenKai",sans-serif;font-weight:400;line-height:.86;letter-spacing:-.02em}
+.hero h1 .cn{display:block;font-size:clamp(92px,13vw,176px)}
+.hero h1 .en{display:block;font-family:"Anton",sans-serif;font-size:clamp(52px,7.4vw,104px);letter-spacing:.01em;color:var(--accent);margin-top:8px}
+.hero-note{border-left:1px solid var(--line);padding-left:28px;padding-bottom:6px}
+.hero-note p{margin:0 0 14px;font-size:13px;line-height:1.9;color:var(--ink-soft)}
+.hero-note p:first-child{font-family:"WenKai",serif;font-size:16px;color:var(--ink)}
+.live-box{margin-top:22px}
+.live-box label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted);margin-bottom:8px}
+.live-input{
+  width:100%;background:transparent;border:0;border-bottom:2px solid var(--ink);
+  padding:8px 0;font-family:"Smiley","WenKai",sans-serif;font-size:24px;color:var(--ink);
+  outline:none;
+}
+.live-input::placeholder{color:rgba(22,21,19,.28)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:28px;margin-top:40px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--muted)}
+.hero-meta b{color:var(--ink);font-weight:400}
+
+/* ===== 区块头 ===== */
+.section{padding:64px 0;border-bottom:1px solid var(--line)}
+.section-head{display:grid;grid-template-columns:64px 1fr 360px;gap:24px;align-items:start;margin-bottom:34px}
+.section-head .idx{font-family:var(--mono);font-size:11px;color:var(--accent);padding-top:8px}
+.section-head h2{margin:0;font-family:"Smiley","WenKai",sans-serif;font-size:40px;font-weight:400;letter-spacing:-.01em}
+.section-head p{margin:6px 0 0;font-size:13px;line-height:1.85;color:var(--muted)}
+
+/* ===== 中文卡 ===== */
+.cn-list{display:grid;gap:18px}
+.cn-card{
+  display:grid;grid-template-columns:250px 1fr;gap:36px;
+  background:var(--card-bg,var(--white));color:var(--card-fg,var(--ink));
+  border:1px solid var(--card-line,var(--line));
+  padding:34px 36px;min-height:260px;
+}
+.cn-meta .num{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--card-muted,var(--muted))}
+.cn-meta h3{margin:12px 0 4px;font-size:24px;font-weight:400;line-height:1.25}
+.cn-meta .role{margin:0 0 18px;font-size:12px;letter-spacing:.06em;color:var(--card-muted,var(--muted))}
+.cn-meta .spec{margin:0;font-family:var(--mono);font-size:10.5px;line-height:1.9;color:var(--card-muted,var(--muted))}
+.cn-sample{min-width:0}
+.cn-xl{margin:0;font-size:clamp(44px,6.2vw,80px);line-height:1.04;letter-spacing:-.01em;word-break:break-word}
+.cn-md{margin:18px 0 0;font-size:clamp(20px,2.4vw,30px);line-height:1.3;color:var(--card-soft,var(--ink-soft))}
+.cn-body{margin:16px 0 0;max-width:56em;font-size:15px;line-height:1.95;color:var(--card-soft,var(--ink-soft))}
+.cn-glyph{margin:20px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--card-muted,var(--muted));word-break:break-all}
+
+.cn-wenkai{--card-bg:#efe8d9;--card-fg:#1a1916;--card-soft:#4c473c;--card-muted:#7c7260;--card-line:#d8cfbd;font-family:"WenKai","PingFang SC",serif}
+.cn-smiley{--card-bg:#121212;--card-fg:#f4f0e6;--card-soft:#d8d2c4;--card-muted:#8e887b;--card-line:#2c2c2c;font-family:"Smiley","WenKai",sans-serif}
+.cn-smiley .cn-xl{font-size:clamp(54px,7.4vw,96px);color:#f4f0e6}
+.cn-smiley .cn-md{color:#d9ff4a}
+.cn-neozhisong{--card-bg:#f8f4ea;--card-fg:#201d18;--card-soft:#4c4538;--card-muted:#8b806d;--card-line:#ded4c2;font-family:"NeoZhiSong","WenKai",serif}
+.cn-neoxihei{--card-bg:#e5eae8;--card-fg:#14201d;--card-soft:#3c4a46;--card-muted:#6f7d78;--card-line:#cbd6d2;font-family:"NeoXiHei","WenKai",sans-serif}
+.cn-ark{--card-bg:#101a12;--card-fg:#c9ff8a;--card-soft:#9fd873;--card-muted:#6b8f55;--card-line:#263a27;font-family:"ArkPixel","WenKai",monospace}
+.cn-ark .cn-xl{font-size:48px;line-height:1.35}
+.cn-ark .cn-md{font-size:24px;line-height:1.6}
+.cn-ark .cn-body{font-size:24px;line-height:1.8}
+.cn-ark .cn-glyph{font-size:12px;letter-spacing:.06em}
+
+.cn-huiwen{--card-bg:#ece1cc;--card-fg:#241b12;--card-soft:#564633;--card-muted:#8b7559;--card-line:#d2bfa1;font-family:"Huiwen","WenKai",serif}
+.cn-huiwen .cn-xl{font-size:clamp(48px,6.4vw,86px);letter-spacing:.01em}
+.cn-zhuque{--card-bg:#f4efe4;--card-fg:#25211a;--card-soft:#514a3d;--card-muted:#8a806e;--card-line:#dcd2c0;font-family:"Zhuque","WenKai",serif}
+.cn-zhuque .cn-xl{font-size:clamp(46px,6.2vw,82px)}
+.cn-chillround{--card-bg:#f2e6d4;--card-fg:#2a2119;--card-soft:#5d4c3c;--card-muted:#907a63;--card-line:#dbc7ae;font-family:"ChillRound","WenKai",sans-serif}
+.cn-chillround .cn-xl{font-size:clamp(48px,6.4vw,86px)}
+.cn-mashan{--card-bg:#f3ecdc;--card-fg:#1e1b16;--card-soft:#4d4335;--card-muted:#8a7a63;--card-line:#d9cdb7;font-family:"MaShanZheng","WenKai",cursive}
+.cn-mashan .cn-xl{font-size:clamp(56px,7.4vw,100px);line-height:1.12}
+.cn-mashan .cn-md{font-size:clamp(22px,2.6vw,32px)}
+.cn-mashan .cn-body{font-size:16.5px;line-height:1.95;max-width:44em}
+.cn-nanxi{--card-bg:#efe3cc;--card-fg:#15110d;--card-soft:#4d3f2e;--card-muted:#8a7458;--card-line:#d3bfa0;font-family:"Nanxi","WenKai",serif}
+.cn-nanxi .cn-xl{font-size:clamp(54px,7vw,94px);line-height:1.06}
+.cn-nanxi .cn-body{font-size:16px;line-height:2;max-width:40em;letter-spacing:.01em}
+.cn-huosong{--card-bg:#efe6d5;--card-fg:#211c15;--card-soft:#4e4434;--card-muted:#8b7a62;--card-line:#d7c7ad;font-family:"HuoSong","WenKai",serif}
+.cn-huosong .cn-xl{font-size:clamp(50px,6.6vw,88px);line-height:1.08}
+.cn-huosong .cn-body{font-size:15.5px;line-height:1.95;max-width:44em}
+.cn-gumo{--card-bg:#e9ddc7;--card-fg:#14100c;--card-soft:#4a3d2d;--card-muted:#897258;--card-line:#cfb99b;font-family:"Gumo","WenKai",serif}
+.cn-gumo .cn-xl{font-size:clamp(52px,6.8vw,90px);line-height:1.05}
+.cn-gumo .cn-body{font-size:16px;line-height:2;max-width:40em}
+
+/* ===== 拉丁 ===== */
+.latin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.latin-card{
+  background:var(--white);border:1px solid var(--line);padding:20px 20px 16px;
+  display:flex;flex-direction:column;min-height:250px;
+  transition:transform .18s ease,border-color .18s ease;
+}
+.latin-card:hover{transform:translateY(-3px);border-color:rgba(196,72,42,.55)}
+.latin-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.latin-name{font-family:"Inter","WenKai",sans-serif;font-size:12px;letter-spacing:.04em}
+.latin-role{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--muted);margin-left:auto}
+.latin-aa{margin:14px 0 2px;font-size:72px;line-height:.95;letter-spacing:-.02em}
+.latin-line{margin:10px 0 0;font-size:15px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.latin-alphabet{margin:14px 0 0;font-size:10.5px;line-height:1.72;letter-spacing:.03em;color:var(--muted);word-break:break-all}
+
+/* ===== 样张 ===== */
+.poster-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.poster{position:relative;aspect-ratio:16/10;overflow:hidden;container-type:inline-size;border:1px solid var(--line)}
+.poster .live-title{display:block}
+
+/* 粗野 */
+.p-brutal{background:#0d0d0d;color:#f2efe4;padding:5cqw}
+.pb-top{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:1.5cqw;letter-spacing:.14em;color:#8f8a7d}
+.pb-title{font-family:"Smiley","WenKai",sans-serif;font-size:15cqw;line-height:.9;margin:3cqw 0 0;letter-spacing:-.01em}
+.pb-sub{font-family:"Anton",sans-serif;font-size:4.6cqw;color:#d9ff4a;letter-spacing:.04em;margin-top:1.2cqw}
+.pb-list{list-style:none;margin:3.4cqw 0 0;padding:0;display:grid;grid-template-columns:1fr;width:56%;gap:.8cqw}
+.pb-list li{display:flex;gap:1.2cqw;align-items:baseline;border-top:1px solid #333;padding-top:.7cqw;font-family:"WenKai",serif;font-size:2.2cqw}
+.pb-list li span:first-child{font-family:"JetBrains Mono",monospace;font-size:1.4cqw;color:#d9ff4a}
+.pb-list li span:last-child{margin-left:auto;font-size:1.4cqw;color:#8f8a7d}
+.pb-big{position:absolute;right:4cqw;bottom:3cqw;text-align:right}
+.pb-big span{display:block;font-family:"Anton",sans-serif;font-size:20cqw;line-height:.8;color:#d9ff4a}
+.pb-big small{display:block;font-family:"JetBrains Mono",monospace;font-size:1.3cqw;letter-spacing:.12em;color:#8f8a7d;margin-top:1cqw}
+
+/* 杂志 */
+.p-mag{background:#f6f0e2;color:#211d18;padding:3.6cqw 3.8cqw}
+.pm-head{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:1.4cqw;letter-spacing:.1em;color:#8a7f6b}
+.pm-title{font-family:"NeoZhiSong","WenKai",serif;font-size:10cqw;line-height:.95;margin:2.2cqw 0 0;letter-spacing:-.02em}
+.pm-sub{font-family:"Playfair Display",serif;font-weight:700;font-size:3.2cqw;letter-spacing:.06em;color:#9b2f1f;margin-top:.8cqw}
+.pm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8cqw;margin-top:2.2cqw}
+.pm-book{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;color:#fff;font-family:"NeoZhiSong",serif;font-size:2cqw;letter-spacing:.4em;writing-mode:vertical-rl}
+.pm-book.b1{background:linear-gradient(160deg,#315c4e,#16352c)}
+.pm-book.b2{background:linear-gradient(160deg,#a34a2b,#6d2c18)}
+.pm-book.b3{background:linear-gradient(160deg,#3b4568,#1e2438)}
+
+/* 极简 */
+.p-min{background:#fbfaf6;color:#141414;padding:4.6cqw}
+.pmin-top{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:1.4cqw;letter-spacing:.12em;color:#7d7d76}
+.pmin-title{font-family:"NeoXiHei","WenKai",sans-serif;font-size:11cqw;line-height:1;margin:3.4cqw 0 0;letter-spacing:-.03em}
+.pmin-count{position:absolute;right:4.6cqw;top:12cqw;font-family:"Inter",sans-serif;font-size:9cqw;line-height:1;color:#c4482a}
+.pmin-count span{display:block;font-family:"JetBrains Mono",monospace;font-size:1.3cqw;letter-spacing:.1em;color:#8a8a80;text-align:right;margin-top:1cqw}
+.pmin-list{list-style:none;margin:3.6cqw 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 4cqw}
+.pmin-list li{display:flex;justify-content:space-between;border-top:1px solid #ddd;padding:.9cqw 0;font-size:2cqw}
+.pmin-list li span:last-child{font-family:"JetBrains Mono",monospace;font-size:1.3cqw;color:#8a8a80}
+.pmin-year{position:absolute;right:4.6cqw;bottom:1.8cqw;font-family:"Inter",sans-serif;font-size:13cqw;line-height:.8;color:transparent;-webkit-text-stroke:1px #dcd9cf}
+
+/* 赛博 */
+.p-cyber{background:#050a12;color:#d8f8ff;padding:4.6cqw;font-family:"NeoXiHei","WenKai",sans-serif}
+.p-cyber:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(82,224,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(82,224,255,.08) 1px,transparent 1px);background-size:4cqw 4cqw;pointer-events:none}
+.pc-top{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:1.3cqw;letter-spacing:.12em;color:#52e0ff}
+.pc-title{position:relative;font-size:12cqw;line-height:1;margin:3.6cqw 0 0;color:#eafcff;text-shadow:0 0 2.4cqw rgba(82,224,255,.55)}
+.pc-sub{font-family:"Orbitron",sans-serif;font-size:3.2cqw;letter-spacing:.16em;color:#52e0ff;margin-top:1.2cqw}
+.pc-list{list-style:none;margin:3cqw 0 0;padding:0;font-family:"JetBrains Mono",monospace;font-size:1.6cqw;line-height:2.1;color:#8fb6c2}
+.pc-list li{display:flex;gap:2cqw;border-bottom:1px solid rgba(82,224,255,.16)}
+.pc-list li span:last-child{margin-left:auto;color:#52e0ff}
+
+/* 像素 */
+.p-pixel{background:#0d160f;color:#b9ff7d;padding:4.4cqw;font-family:"ArkPixel","WenKai",monospace;border:3px solid #2c4a2c}
+.pp-top{display:flex;justify-content:space-between;font-family:"Press Start 2P",monospace;font-size:1.2cqw;line-height:1.8;color:#6f9f56}
+.pp-title{font-size:9.6cqw;line-height:1.4;margin:3.2cqw 0 0}
+.pp-sub{font-family:"Press Start 2P",monospace;font-size:2.2cqw;line-height:1.7;color:#e8ff9a;margin-top:1.2cqw}
+.pp-list{list-style:none;margin:2.6cqw 0 0;padding:0;font-size:2.4cqw;line-height:1.9}
+.pp-list li{display:flex;gap:2cqw}
+.pp-list li span:first-child{color:#6f9f56}
+.pp-list li span:last-child{margin-left:auto;color:#6f9f56}
+.pp-coin{position:absolute;right:4cqw;bottom:3.6cqw;font-family:"Press Start 2P",monospace;font-size:1.5cqw;color:#6f9f56}
+
+/* 手账 */
+.p-journal{background:#f4edda;color:#2a271f;padding:4.4cqw;font-family:"WenKai",serif}
+.p-journal:before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(transparent 0 3.4cqw,rgba(42,39,31,.10) 3.4cqw calc(3.4cqw + 1px));pointer-events:none}
+.pj-top{position:relative;display:flex;justify-content:space-between;font-family:"Caveat",cursive;font-size:2.2cqw;color:#8a7f68}
+.pj-title{position:relative;font-size:11cqw;line-height:1.1;margin:2.6cqw 0 0}
+.pj-sub{position:relative;font-family:"Caveat",cursive;font-size:4.2cqw;color:#9b3b28;margin-top:.6cqw;transform:rotate(-2deg);display:inline-block}
+.pj-list{position:relative;list-style:none;margin:2.6cqw 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.4cqw 4cqw;font-size:2.1cqw}
+.pj-list li{display:flex;gap:1.4cqw;align-items:baseline}
+.pj-box{width:1.6cqw;height:1.6cqw;border:1px solid #6f6452;display:inline-block;flex:none}
+.pj-stamp{position:absolute;right:4cqw;bottom:3cqw;width:10cqw;height:10cqw;border:2px solid #b04a33;border-radius:50%;color:#b04a33;display:flex;align-items:center;justify-content:center;font-family:"NeoZhiSong",serif;font-size:2cqw;text-align:center;transform:rotate(9deg);opacity:.75}
+
+/* 电影 */
+.p-film{background:#1a0c0b;color:#f3e6d2;padding:4.4cqw}
+.pf-top{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:1.3cqw;letter-spacing:.12em;color:#a98d72}
+.pf-title{font-family:"NeoZhiSong","WenKai",serif;font-size:9.4cqw;line-height:1;margin:2.6cqw 0 0}
+.pf-sub{font-family:"Bebas Neue",sans-serif;font-size:3.4cqw;letter-spacing:.1em;color:#d8a35b;margin-top:.8cqw}
+.pf-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw;margin-top:2.2cqw}
+.pf-frame{aspect-ratio:4/5;background:#2b1714;border:1px solid #4a2a24;position:relative;display:flex;align-items:flex-end;padding:1cqw;font-size:1.8cqw;line-height:1.4;color:#d8c3a8}
+.pf-frame:after{content:"★";position:absolute;right:1cqw;top:1cqw;color:#d8a35b;font-size:1.4cqw}
+
+/* Y2K */
+.p-y2k{background:linear-gradient(135deg,#dfe6f2,#b9c6dc 40%,#eef3fb 62%,#93a6c4);color:#101528;padding:4.4cqw;font-family:"Smiley","WenKai",sans-serif;overflow:hidden}
+.py-disc{position:absolute;right:-5cqw;bottom:-12cqw;width:42cqw;height:42cqw;border-radius:50%;background:radial-gradient(circle at 35% 32%,#f7fbff,#c9d6ea 42%,#8fa5ca 62%,#e8eef8 63%,#a8b9d4 72%,#dfe6f2 73%);opacity:.55;pointer-events:none}
+.py-top{position:relative;display:flex;justify-content:space-between;font-family:"Audiowide",sans-serif;font-size:1.3cqw;letter-spacing:.1em;color:#2c3a63}
+.py-title{font-size:12.4cqw;line-height:.92;margin:3.4cqw 0 0;color:#101528;text-shadow:1px 1px 0 #f7fbff,2px 2px 0 #9fb3d1,3px 3px 0 #5c6f95}
+.py-sub{font-family:"Bungee",sans-serif;font-size:3.4cqw;letter-spacing:.06em;color:#1c2a55;margin-top:1cqw}
+.py-badge{position:absolute;right:4cqw;bottom:4cqw;font-family:"Audiowide",sans-serif;font-size:1.4cqw;letter-spacing:.1em;border:1px solid #33406b;padding:1cqw 1.4cqw;border-radius:999px}
+
+/* ===== 尾部 ===== */
+.footer{padding:44px 0 60px}
+.notes-extra{margin:0 0 28px 88px;max-width:760px;font-size:13px;line-height:1.9;color:var(--muted)}
+.footer-grid{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;line-height:1.9;color:var(--muted)}
+.footer b{color:var(--ink);font-weight:400}
+.status{color:var(--green)}
+.status.bad{color:var(--accent)}
+
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:28px}
+  .hero-note{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:22px}
+  .section-head{grid-template-columns:40px 1fr}
+  .section-head p{grid-column:2}
+  .cn-card{grid-template-columns:1fr;gap:20px;padding:26px}
+  .latin-grid{grid-template-columns:repeat(2,1fr)}
+  .poster-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .top-inner{padding:12px 18px}
+  .top nav{display:none}
+  .hero{padding:48px 0 40px}
+  .section{padding:46px 0}
+  .section-head h2{font-size:30px}
+  .latin-grid{grid-template-columns:1fr}
+  .cn-xl{font-size:40px}
+  .cn-ark .cn-xl{font-size:36px}
+  .cn-ark .cn-body{font-size:18px}
+  .cn-ark .cn-md{font-size:18px}
+  .cn-huiwen .cn-xl,.cn-zhuque .cn-xl,.cn-chillround .cn-xl,.cn-nanxi .cn-xl{font-size:40px}
+  .cn-huosong .cn-xl,.cn-gumo .cn-xl{font-size:40px}
+  .cn-mashan .cn-xl{font-size:46px}
+  .notes-extra{margin:0 0 22px;max-width:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">TYPE<span>/</span>B</div>
+    <nav>
+      <a href="#cn">中文 12</a>
+      <a href="#latin">拉丁 18</a>
+      <a href="#posters">组合样张</a>
+      <a href="#notes">说明</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">B 方案 · 字体样张 · 2026</p>
+          <h1><span class="cn">字体</span><span class="en">Specimen</span></h1>
+        </div>
+        <aside class="hero-note">
+          <p>这不是系统字体模拟，是真实 WOFF2 文件。中文 12 款、拉丁 18 款，全部开源许可（OFL / CC0），可商用、可随项目分发。</p>
+          <p>在下面输入一句标题，整页样张会同步替换，方便看同一句话在不同字体里的气质。</p>
+          <div class="live-box">
+            <label for="liveInput">LIVE TITLE / 改一句标题</label>
+            <input id="liveInput" class="live-input" type="text" value="我的年度软件" maxlength="16" placeholder="输入标题">
+          </div>
+        </aside>
+      </div>
+      <div class="hero-meta">
+        <span><b>12</b> 中文</span>
+        <span><b>18</b> 拉丁</span>
+        <span><b>30</b> 款字体</span>
+        <span><b>≈ 25 MB</b> 本地 WOFF2</span>
+        <span>OFL 1.1 / CC0 · 全部可商用</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 中文 ===== -->
+  <section class="section" id="cn">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="idx">01</span>
+        <div><h2>中文 / 12 款</h2></div>
+        <p>文楷保留默认正文；得意黑负责粗标题，新緻宋 / 汇文 / 南西负责宋体，活宋 / 古墨补旧印质感，朱雀补仿宋，新晰黑 / 全圆补无衬线和圆体，马善政补毛笔，方舟像素负责像素风。每款都子集到常用字，加载的是真实海报用字。</p>
+      </div>
+
+      <div class="cn-list">
+        <article class="cn-card cn-wenkai">
+          <div class="cn-meta">
+            <span class="num">01 / KAI</span>
+            <h3>霞鹜文楷</h3>
+            <p class="role">正文 · 雅致 · 手账</p>
+            <p class="spec">LXGW WenKai<br>400 / 500 · 864 KB<br>SIL OFL 1.1 · 已有</p>
+          </div>
+          <div class="cn-sample">
+            <p class="cn-xl live-title">我的年度软件</p>
+            <p class="cn-md">AI 创作者与信息源 · 2026</p>
+            <p class="cn-body">把这一年的软件、书影音和创作者，整理成一页可以打印的海报。中文排版先看骨架，再看气质；文楷的好处是温和，坏处是容易让所有模板都长得一样。</p>
+            <p class="cn-glyph">Aa Bb Cc 0123456789 「引号」——……《书名》？！</p>
+          </div>
+        </article>
+
+        <article class="cn-card cn-smiley">
+          <div class="cn-meta">
+            <span class="num">02 / DISPLAY</span>
+            <h3>得意黑</h3>
+            <p class="role">粗标题 · 粗野 · Y2K</p>
+            <p class="spec">Smiley Sans<br>400 · 1.1 MB<br>SIL OFL 1.1 · RFN</p>
+          </div>
+          <div class="cn-sample">
+            <p class="cn-xl live-title">我的年度软件</p>
+            <p class="cn-md">AI 创作者与信息源 · 2026</p>
+            <p class="cn-body">窄、斜、有速度感。它不适合正文，但往标题上一放，粗野、Y2K、名录三套模板立刻和其他风格拉开距离。</p>
+            <p class="cn-glyph">Aa Bb Cc 0123456789 「引号」——……《书名》？！</p>
+          </div>
+        </article>
+
+        <article class="cn-card cn-neozhisong">
+          <div class="cn-meta">
+            <span class="num">03 / SERIF</span>
+            <h3>霞鹜新緻宋</h3>
+            <p class="role">杂志 · 报纸 · 书脊</p>
+            <p class="spec">LXGW Neo ZhiSong<br>400 · 1.2 MB 子集<br>SIL OFL 1.1</p>
+          </div>
+          <div class="cn-sample">
+            <p class="cn-xl live-title">我的年度软件</p>
+            <p class="cn-md">AI 创作者与信息源 · 2026</p>
+            <p class="cn-body">比系统宋体更清瘦，横细竖粗的对比够用但不夸张。适合做杂志封面、报纸头版、书脊，也适合给“雅致”补一点印刷味。</p>
+            <p class="cn-glyph">Aa Bb Cc 0123456789 「引号」——……《书名》？！</p>
+          </div>
+        </article>
+
+        <article class="cn-card cn-neoxihei">
+          <div class="cn-meta">
+            <span class="num">04 / SANS</span>
+            <h3>霞鹜新晰黑</h3>
+            <p class="role">极简 · 赛博 · 正文</p>
+            <p class="spec">LXGW Neo XiHei<br>400 · 871 KB 子集<br>SIL OFL 1.1</p>
+          </div>
+          <div class="cn-sample">
+            <p class="cn-xl live-title">我的年度软件</p>
+            <p class="cn-md">AI 创作者与信息源 · 2026</p>
+            <p class="cn-body">中性、干净、不抢戏。极简和赛博都需要一套可靠的黑体做骨架；它比文楷更适合小字号正文和密集列表。</p>
+            <p class="cn-glyph">Aa Bb Cc 0123456789 「引号」——……《书名》？！</p>
+          </div>
+        </article>
+
+        <article class="cn-card cn-ark">
+          <div class="cn-meta">
+            <span class="num">05 / PIXEL</span>
+            <h3>方舟像素 12px</h3>
+            <p class="role">像素 · 游戏 · 终端</p>
+            <p class="spec">Ark Pixel 12px<br>400 · 553 KB<br>SIL OFL 1.1</p>
+          </div>
+          <div class="cn-sample">
+            <p class="cn-xl live-title">我的年度软件</p>
+            <p class="cn-md">AI 创作者与信息源 · 2026</p>
+            <p class="cn-body">12px 点阵，字号用 24 / 36 / 48 的倍数才清晰。像素模板以前只有英文像像素，中文一落系统字体就穿帮；这款补上了。</p>
+            <p class="cn-glyph">Aa Bb Cc 0123456789 「引号」——……《书名》？！</p>
+          </div>
+        </article>
+
+        <article class="cn-card cn-huiwen">
+          <div class="cn-meta">
+            <span class="num">06 / LETTERPRESS</span>
+            <h3>汇文明朝体</h3>
+            <p class="role">旧铅字 · 老书 · 复古</p>
+            <p class="spec">Huiwen Mincho<br>400 · 2.4 MB 子集<br>CC0 1.0</p>
+          </div>
+          <div class="cn-sample">
+            <p class="cn-xl live-title">我的年度软件</p>
+            <p class="cn-md">AI 创作者与信息源 · 2026</p>
+            <p class="cn-body">字形来自五六十年代的汉字改革文件和旧书印刷，横细竖粗，笔画边缘保留铅字的不平整。它比新緻宋更“旧”，适合复古书单、老报纸、文化展览；放大做标题最有味道。</p>
+            <p class="cn-glyph">Aa Bb Cc 0123456789 「引号」——……《书名》？！</p>
+          </div>
+        </article>
+
+        <article class="cn-card cn-zhuque">
+          <div class="cn-meta">
+            <span class="num">07 / FANGSONG</span>
+            <h3>朱雀仿宋</h3>
+            <p class="role">民国仿宋 · 书卷 · 引文</p>
+            <p class="spec">Zhuque Fangsong<br>400 · 1.4 MB 子集<br>SIL OFL 1.1</p>
+          </div>
+          <div class="cn-sample">
+            <p class="cn-xl live-title">我的年度软件</p>
+            <p class="cn-md">AI 创作者与信息源 · 2026</p>
+            <p class="cn-body">以民国活字「南宋」为蓝本：重心略低、撇捺舒展，笔画比普通仿宋更有刀刻感。适合书籍正文、引文、文化类长标题；小字号也稳，不会像像素字体那样挑尺寸。</p>
+            <p class="cn-glyph">Aa Bb Cc 0123456789 「引号」——……《书名》？！</p>
+          </div>
+        </article>
+
+        <article class="cn-card cn-chillround">
+          <div class="cn-meta">
+            <span class="num">08 / ROUND</span>
+            <h3>寒蝉全圆体</h3>
+            <p class="role">复古圆体 · 温和 · 生活</p>
+            <p class="spec">Chill Round F<br>400 · 926 KB 子集<br>SIL OFL 1.1</p>
+          </div>
+          <div class="cn-sample">
+            <p class="cn-xl live-title">我的年度软件</p>
+            <p class="cn-md">AI 创作者与信息源 · 2026</p>
+            <p class="cn-body">基于小杉圆体和粉圆调整，笔画末端圆润，但结构不幼稚。适合手账、生活类书单、轻松的活动海报；和文楷比，它更图形化，和新晰黑比，它更软。</p>
+            <p class="cn-glyph">Aa Bb Cc 0123456789 「引号」——……《书名》？！</p>
+          </div>
+        </article>
+
+        <article class="cn-card cn-mashan">
+          <div class="cn-meta">
+            <span class="num">09 / BRUSH</span>
+            <h3>马善政毛笔楷书</h3>
+            <p class="role">毛笔 · 手写 · 国风</p>
+            <p class="spec">Ma Shan Zheng<br>400 · 1.7 MB 子集<br>SIL OFL 1.1</p>
+          </div>
+          <div class="cn-sample">
+            <p class="cn-xl live-title">我的年度软件</p>
+            <p class="cn-md">AI 创作者与信息源 · 2026</p>
+            <p class="cn-body">真正的毛笔楷书，飞白、粗细和起收笔都保留着。适合国风标题、引用、节日海报；不要拿它排正文，小字号会糊成一团。</p>
+            <p class="cn-glyph">Aa Bb Cc 0123456789 「引号」——……《书名》？！</p>
+          </div>
+        </article>
+
+        <article class="cn-card cn-nanxi">
+          <div class="cn-meta">
+            <span class="num">10 / INK</span>
+            <h3>南西油墨宋</h3>
+            <p class="role">油墨 · 复古标题 · 小红书</p>
+            <p class="spec">Nanxi Youmosong<br>400 · 5.4 MB 子集<br>SIL OFL 1.1</p>
+          </div>
+          <div class="cn-sample">
+            <p class="cn-xl live-title">我的年度软件</p>
+            <p class="cn-md">AI 创作者与信息源 · 2026</p>
+            <p class="cn-body">这两年被小红书复古海报带火的一类“油墨宋”：笔画边缘有毛刺、露白和墨疙瘩，像旧印刷机压出来的。适合大字号标题、书封、展览海报；小字会脏，别排长正文。</p>
+            <p class="cn-glyph">Aa Bb Cc 0123456789 「引号」——……《书名》？！</p>
+          </div>
+        </article>
+
+        <article class="cn-card cn-huosong">
+          <div class="cn-meta">
+            <span class="num">11 / MOVABLE TYPE</span>
+            <h3>寒蝉活宋体</h3>
+            <p class="role">活字油墨 · 斑驳 · 旧印刷</p>
+            <p class="spec">Chill Huo Song F<br>400 · 3.8 MB 子集<br>SIL OFL 1.1</p>
+          </div>
+          <div class="cn-sample">
+            <p class="cn-xl live-title">我的年度软件</p>
+            <p class="cn-md">AI 创作者与信息源 · 2026</p>
+            <p class="cn-body">基于 Shippori Mincho 改造，把清晰笔画做成轻微油墨溢出：边缘发毛、转角有缺口，但整体仍是宋体骨架。它比汇文更“脏”，适合旧书封、唱片封套、复古海报；大字号最能看出颗粒。</p>
+            <p class="cn-glyph">Aa Bb Cc 0123456789 「引号」——……《书名》？！</p>
+          </div>
+        </article>
+
+        <article class="cn-card cn-gumo">
+          <div class="cn-meta">
+            <span class="num">12 / ANCIENT INK</span>
+            <h3>南西古墨宋</h3>
+            <p class="role">重墨 · 古籍 · 做旧</p>
+            <p class="spec">Nanxi Gumo Song<br>400 · 3.9 MB 子集<br>SIL OFL 1.1</p>
+          </div>
+          <div class="cn-sample">
+            <p class="cn-xl live-title">我的年度软件</p>
+            <p class="cn-md">AI 创作者与信息源 · 2026</p>
+            <p class="cn-body">和油墨宋同作者，但更偏“古墨”：细横常断，粗竖和转角有更大的露白与缺口，像旧印版吸墨不匀。它比汇文更粗、更破，适合展览题字、古籍封面、深色底反白；小字会显脏。</p>
+            <p class="cn-glyph">Aa Bb Cc 0123456789 「引号」——……《书名》？！</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 拉丁 ===== -->
+  <section class="section" id="latin">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="idx">02</span>
+        <div><h2>拉丁 / 18 款</h2></div>
+        <p>只影响英文、数字和符号，中文仍回退到中文家族。单款 6–50 KB，全部加起来不到 400 KB，是这套方案里最便宜的部分。</p>
+      </div>
+
+      <div class="latin-grid">
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Bebas Neue</span><span class="latin-role">窄高大写 / 电影</span></div><p class="latin-aa" style="font-family:'Bebas Neue'">Aa</p><p class="latin-line" style="font-family:'Bebas Neue'">ANNUAL APPS 2026</p><p class="latin-alphabet" style="font-family:'Bebas Neue'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Anton</span><span class="latin-role">超粗标题 / 粗野</span></div><p class="latin-aa" style="font-family:'Anton'">Aa</p><p class="latin-line" style="font-family:'Anton'">ANNUAL APPS 2026</p><p class="latin-alphabet" style="font-family:'Anton'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Archivo Black</span><span class="latin-role">粗黑几何 / 极简</span></div><p class="latin-aa" style="font-family:'Archivo Black'">Aa</p><p class="latin-line" style="font-family:'Archivo Black'">ANNUAL APPS 2026</p><p class="latin-alphabet" style="font-family:'Archivo Black'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Playfair Display</span><span class="latin-role">高对比衬线 / 杂志</span></div><p class="latin-aa" style="font-family:'Playfair Display';font-weight:700">Aa</p><p class="latin-line" style="font-family:'Playfair Display';font-weight:700">Annual Apps 2026</p><p class="latin-alphabet" style="font-family:'Playfair Display';font-weight:700">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">DM Serif Display</span><span class="latin-role">优雅迪多 / 书脊</span></div><p class="latin-aa" style="font-family:'DM Serif Display'">Aa</p><p class="latin-line" style="font-family:'DM Serif Display'">Annual Apps 2026</p><p class="latin-alphabet" style="font-family:'DM Serif Display'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Cormorant Garamond</span><span class="latin-role">细衬线 / 雅致</span></div><p class="latin-aa" style="font-family:'Cormorant Garamond'">Aa</p><p class="latin-line" style="font-family:'Cormorant Garamond'">Annual Apps 2026</p><p class="latin-alphabet" style="font-family:'Cormorant Garamond'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Space Grotesk</span><span class="latin-role">几何无衬线 / 科技</span></div><p class="latin-aa" style="font-family:'Space Grotesk'">Aa</p><p class="latin-line" style="font-family:'Space Grotesk'">Annual Apps 2026</p><p class="latin-alphabet" style="font-family:'Space Grotesk'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Inter</span><span class="latin-role">中性 UI / 数字</span></div><p class="latin-aa" style="font-family:'Inter'">Aa</p><p class="latin-line" style="font-family:'Inter'">Annual Apps 2026</p><p class="latin-alphabet" style="font-family:'Inter'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">JetBrains Mono</span><span class="latin-role">等宽 / 终端</span></div><p class="latin-aa" style="font-family:'JetBrains Mono'">Aa</p><p class="latin-line" style="font-family:'JetBrains Mono'">ANNUAL APPS 2026</p><p class="latin-alphabet" style="font-family:'JetBrains Mono'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">IBM Plex Mono</span><span class="latin-role">打字机 / 小票</span></div><p class="latin-aa" style="font-family:'IBM Plex Mono'">Aa</p><p class="latin-line" style="font-family:'IBM Plex Mono'">ANNUAL APPS 2026</p><p class="latin-alphabet" style="font-family:'IBM Plex Mono'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">VT323</span><span class="latin-role">荧光屏 / 赛博</span></div><p class="latin-aa" style="font-family:'VT323'">Aa</p><p class="latin-line" style="font-family:'VT323'">ANNUAL APPS 2026</p><p class="latin-alphabet" style="font-family:'VT323'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Press Start 2P</span><span class="latin-role">8-bit / 像素</span></div><p class="latin-aa" style="font-family:'Press Start 2P';font-size:56px">Aa</p><p class="latin-line" style="font-family:'Press Start 2P';font-size:12px">ANNUAL APPS 2026</p><p class="latin-alphabet" style="font-family:'Press Start 2P';font-size:8px">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Orbitron</span><span class="latin-role">科技几何 / 赛博</span></div><p class="latin-aa" style="font-family:'Orbitron'">Aa</p><p class="latin-line" style="font-family:'Orbitron'">ANNUAL APPS 2026</p><p class="latin-alphabet" style="font-family:'Orbitron'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Bungee</span><span class="latin-role">街头贴纸 / Y2K</span></div><p class="latin-aa" style="font-family:'Bungee'">Aa</p><p class="latin-line" style="font-family:'Bungee'">ANNUAL APPS 2026</p><p class="latin-alphabet" style="font-family:'Bungee'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Audiowide</span><span class="latin-role">未来圆角 / Y2K</span></div><p class="latin-aa" style="font-family:'Audiowide'">Aa</p><p class="latin-line" style="font-family:'Audiowide'">Annual Apps 2026</p><p class="latin-alphabet" style="font-family:'Audiowide'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Caveat</span><span class="latin-role">马克笔 / 手账</span></div><p class="latin-aa" style="font-family:'Caveat'">Aa</p><p class="latin-line" style="font-family:'Caveat';font-size:24px">Annual Apps 2026</p><p class="latin-alphabet" style="font-family:'Caveat';font-size:14px">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">Kalam</span><span class="latin-role">随性手写 / 便签</span></div><p class="latin-aa" style="font-family:'Kalam'">Aa</p><p class="latin-line" style="font-family:'Kalam';font-size:20px">Annual Apps 2026</p><p class="latin-alphabet" style="font-family:'Kalam';font-size:12px">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+
+        <article class="latin-card"><div class="latin-top"><span class="latin-name">UnifrakturMaguntia</span><span class="latin-role">黑 letter / 报头</span></div><p class="latin-aa" style="font-family:'UnifrakturMaguntia'">Aa</p><p class="latin-line" style="font-family:'UnifrakturMaguntia'">Annual Apps 2026</p><p class="latin-alphabet" style="font-family:'UnifrakturMaguntia'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; @ # %</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 组合样张 ===== -->
+  <section class="section" id="posters">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="idx">03</span>
+        <div><h2>组合样张 / 8 张</h2></div>
+        <p>同一套字体，放进不同模板会长什么样。这里不追求最终排版，只看“中文标题 + 拉丁标题 + 数字”三者的关系是否成立。</p>
+      </div>
+
+      <div class="poster-grid">
+        <div class="poster p-brutal">
+          <div class="pb-top"><span>2026 / ANNUAL</span><span>NO.01</span></div>
+          <div class="pb-title live-title">年度软件</div>
+          <div class="pb-sub">ANNUAL APPS</div>
+          <ul class="pb-list">
+            <li><span>01</span><span>飞书</span><span>协作</span></li>
+            <li><span>02</span><span>剪映</span><span>视频</span></li>
+            <li><span>03</span><span>豆包</span><span>AI</span></li>
+            <li><span>04</span><span>Figma</span><span>设计</span></li>
+          </ul>
+          <div class="pb-big"><span>20</span><small>APPS / 2026</small></div>
+        </div>
+
+        <div class="poster p-mag">
+          <div class="pm-head"><span>BOOKS / ISSUE 06</span><span>DEC 2026</span></div>
+          <div class="pm-title live-title">年度书单</div>
+          <div class="pm-sub">BOOKS OF THE YEAR</div>
+          <div class="pm-grid">
+            <div class="pm-book b1"><span>在峡江的转弯处</span></div>
+            <div class="pm-book b2"><span>可能性的艺术</span></div>
+            <div class="pm-book b3"><span>芯片战争</span></div>
+          </div>
+        </div>
+
+        <div class="poster p-min">
+          <div class="pmin-top"><span>SOFTWARE / 2026</span><span>20 ITEMS</span></div>
+          <div class="pmin-title live-title">年度软件</div>
+          <div class="pmin-count">20<span>APPS</span></div>
+          <ul class="pmin-list">
+            <li><span>飞书</span><span>01</span></li>
+            <li><span>剪映</span><span>02</span></li>
+            <li><span>豆包</span><span>03</span></li>
+            <li><span>Figma</span><span>04</span></li>
+            <li><span>VS Code</span><span>05</span></li>
+            <li><span>Arc</span><span>06</span></li>
+          </ul>
+          <div class="pmin-year">2026</div>
+        </div>
+
+        <div class="poster p-cyber">
+          <div class="pc-top"><span>SYSTEM / 2026</span><span>ONLINE</span></div>
+          <div class="pc-title live-title">年度软件</div>
+          <div class="pc-sub">ANNUAL SYSTEM</div>
+          <ul class="pc-list">
+            <li><span>[01]</span><span>FEISHU</span><span>ACTIVE</span></li>
+            <li><span>[02]</span><span>CAPCUT</span><span>ACTIVE</span></li>
+            <li><span>[03]</span><span>DOUBAO</span><span>ACTIVE</span></li>
+            <li><span>[04]</span><span>FIGMA</span><span>ACTIVE</span></li>
+          </ul>
+        </div>
+
+        <div class="poster p-pixel">
+          <div class="pp-top"><span>PLAYER 01</span><span>2026</span></div>
+          <div class="pp-title live-title">年度软件</div>
+          <div class="pp-sub">ANNUAL APPS</div>
+          <ul class="pp-list">
+            <li><span>&gt;</span><span>飞书</span><span>01</span></li>
+            <li><span>&gt;</span><span>剪映</span><span>02</span></li>
+            <li><span>&gt;</span><span>豆包</span><span>03</span></li>
+            <li><span>&gt;</span><span>Figma</span><span>04</span></li>
+          </ul>
+          <div class="pp-coin">INSERT COIN</div>
+        </div>
+
+        <div class="poster p-journal">
+          <div class="pj-top"><span>DEC / 2026</span><span>page 01</span></div>
+          <div class="pj-title live-title">新年清单</div>
+          <div class="pj-sub">things to keep</div>
+          <ul class="pj-list">
+            <li><span class="pj-box"></span><span>每天写 200 字</span></li>
+            <li><span class="pj-box"></span><span>把书读完再买</span></li>
+            <li><span class="pj-box"></span><span>周末不看工作群</span></li>
+            <li><span class="pj-box"></span><span>学会一个新工具</span></li>
+            <li><span class="pj-box"></span><span>每周跑两次步</span></li>
+            <li><span class="pj-box"></span><span>把照片整理完</span></li>
+          </ul>
+          <div class="pj-stamp">慢慢<br>来</div>
+        </div>
+
+        <div class="poster p-film">
+          <div class="pf-top"><span>FILMS / 2026</span><span>12 TITLES</span></div>
+          <div class="pf-title live-title">年度片单</div>
+          <div class="pf-sub">BEST FILMS</div>
+          <div class="pf-row">
+            <div class="pf-frame">奥本海默</div>
+            <div class="pf-frame">可怜的东西</div>
+            <div class="pf-frame">坠落的审判</div>
+          </div>
+        </div>
+
+        <div class="poster p-y2k">
+          <div class="py-disc"></div>
+          <div class="py-top"><span>Y2K / ARCHIVE</span><span>2000—2026</span></div>
+          <div class="py-title live-title">年度软件</div>
+          <div class="py-sub">ANNUAL APPS</div>
+          <div class="py-badge">CD-ROM · 2026</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 说明 ===== -->
+  <section class="section" id="notes">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="idx">04</span>
+        <div><h2>说明</h2></div>
+        <p>这页只做选型，不代表最终模板。字体文件都在本目录 fonts/ 下，开源授权；中文按 GB2312 一级字（3755 字）子集，生僻字会回退到文楷或系统字体。</p>
+      </div>
+      <p class="notes-extra">你提到的“最近一年小红书复古字体”，大概率是汇文明朝、南西油墨 / 古墨、寒蝉活宋这一类；朝华标题、京华老宋也常出现，但它们是免费商用、非开源，按仓库口径没有收进来。</p>
+      <div class="footer">
+        <div class="footer-grid">
+          <div>
+            <b>B 方案</b><br>
+            中文 12 款 + 拉丁 18 款<br>
+            合计约 25 MB WOFF2
+          </div>
+          <div>
+            <b>授权</b><br>
+            SIL OFL 1.1 / CC0 1.0<br>
+            可商用 / 可嵌入 / 不可单独售卖
+          </div>
+          <div>
+            <b>加载状态</b><br>
+            <span id="fontStatus" class="status">检查中…</span>
+          </div>
+          <div>
+            <b>下一步</b><br>
+            你圈定字体后，我再接进模板并跑导出校验。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var input = document.getElementById('liveInput');
+  var targets = Array.prototype.slice.call(document.querySelectorAll('.live-title'));
+  var defaults = targets.map(function (el) { return el.textContent; });
+
+  function apply(value) {
+    var text = (value || '').trim() || '我的年度软件';
+    targets.forEach(function (el) { el.textContent = text; });
+  }
+
+  if (input) {
+    input.addEventListener('input', function () { apply(input.value); });
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        input.value = '';
+        targets.forEach(function (el, index) { el.textContent = defaults[index]; });
+      }
+    });
+  }
+
+  var families = [
+    'WenKai', 'Smiley', 'NeoZhiSong', 'NeoXiHei', 'ArkPixel',
+    'Huiwen', 'Zhuque', 'ChillRound', 'MaShanZheng', 'Nanxi', 'HuoSong', 'Gumo',
+    'Bebas Neue', 'Anton', 'Archivo Black', 'Playfair Display', 'DM Serif Display',
+    'Cormorant Garamond', 'Space Grotesk', 'Inter', 'JetBrains Mono', 'IBM Plex Mono',
+    'VT323', 'Press Start 2P', 'Orbitron', 'Bungee', 'Audiowide', 'Caveat', 'Kalam',
+    'UnifrakturMaguntia'
+  ];
+
+  function report() {
+    var ok = families.filter(function (name) {
+      try { return document.fonts.check('16px "' + name + '"'); } catch (error) { return false; }
+    });
+    var el = document.getElementById('fontStatus');
+    if (!el) return;
+    if (ok.length === families.length) {
+      el.textContent = '全部 ' + families.length + ' 款已加载';
+      el.className = 'status';
+    } else {
+      el.textContent = ok.length + ' / ' + families.length + ' 款已加载，检查 fonts/ 目录';
+      el.className = 'status bad';
+    }
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(report);
+  } else {
+    setTimeout(report, 800);
+  }
+})();
+</script>
+</body>
+</html>
