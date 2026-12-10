@@ -111,18 +111,30 @@ function TemplateThumb({ doc, templateId }: { doc: PosterDoc; templateId: Templa
     return () => observer.disconnect()
   }, [])
 
-  // 进入视口后排队拿槽位，卸载时归还
+  // 进入视口后排队拿槽位；挂载并过一帧后归还，避免长期占位导致后面的卡片永远是占位图。
   useEffect(() => {
     if (!visible) return
     let cancelled = false
     let held = false
+    let frame = 0
     void requestThumbSlot().then(() => {
       held = true
-      if (cancelled) releaseThumbSlot()
-      else setMounted(true)
+      if (cancelled) {
+        releaseThumbSlot()
+        return
+      }
+      setMounted(true)
+      // 两帧之后再放行下一张：限制同一帧里一起布局的 Poster 数量，又不把槽位留到卸载
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          held = false
+          releaseThumbSlot()
+        })
+      })
     })
     return () => {
       cancelled = true
+      if (frame) cancelAnimationFrame(frame)
       if (held) releaseThumbSlot()
     }
   }, [visible])

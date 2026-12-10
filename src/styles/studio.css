@@ -1131,6 +1131,26 @@ textarea.text-input {
   box-shadow: 0 0 0 2px var(--accent);
 }
 
+/* 缩略图占位：舞台是深色底，占位字必须用舞台前景色，否则「Aa」会黑底黑字看不见 */
+.template-thumb-placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--stage-fg);
+  opacity: 0.5;
+}
+
+.template-thumb-placeholder i {
+  display: block;
+  font-style: normal;
+}
+
+.template-thumb-placeholder .thumb-line {
+  width: 64%;
+  height: 2px;
+  background: currentColor;
+}
+
 .thumb-title {
   font-size: 16px;
   line-height: 1;

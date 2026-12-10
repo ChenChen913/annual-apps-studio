@@ -69,7 +69,8 @@ const DATASETS: Array<{ name: string; make: (templateId: TemplateId, ratio: Rati
 afterEach(cleanup)
 
 describe('模板渲染冒烟', () => {
-  it('17 套模板 × 6 种画幅 × 3 种数据规模都能渲染出画布', () => {
+  // 18 条渲染路径 × 6 画幅 × 3 数据规模 = 300+ 次挂载，本地约 3.5s，CI 的 2 核机器会顶到 5s 默认上限
+  it('17 套模板 × 6 种画幅 × 3 种数据规模都能渲染出画布', { timeout: 30_000 }, () => {
     const failures: string[] = []
     for (const ratio of RATIO_IDS) {
       for (const templateId of TEMPLATE_IDS) {

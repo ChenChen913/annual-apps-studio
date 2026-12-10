@@ -87,6 +87,7 @@ async function captureDesktop() {
   await shot(page, 'desktop-1440-content')
 
   await clickTab(page, 'style')
+  await waitForThumbs(page)
   await shot(page, 'desktop-1440-style')
 
   await clickTab(page, 'background')
@@ -126,6 +127,7 @@ async function captureMobile() {
     const panel = document.querySelector('.studio-panel')
     if (panel) window.scrollTo(0, Math.max(0, panel.getBoundingClientRect().top + window.scrollY - 8))
   })
+  await waitForThumbs(page)
   await page.waitForTimeout(150)
   await shot(page, 'mobile-390-style')
 
@@ -187,6 +189,25 @@ async function clickTab(page, id) {
   )
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.waitForTimeout(120)
+}
+
+async function waitForThumbs(page) {
+  // 缩略图是进视口后分批挂载的（并发上限 4）：等视口内全部挂上再截图，
+  // 否则截图会拍到不同批次的 Aa 占位，产生随机差异。预备区（rootMargin）不算，
+  // 因为面板自身的滚动容器会裁掉视口外的部分，IO 不会为它们触发。
+  await page.waitForFunction(
+    () => {
+      const thumbs = [...document.querySelectorAll('.template-thumb')]
+      return thumbs
+        .filter((node) => {
+          const rect = node.getBoundingClientRect()
+          return rect.top < window.innerHeight && rect.bottom > 0
+        })
+        .every((node) => node.querySelector('.template-thumb-stage'))
+    },
+    undefined,
+    { timeout: 8000 },
+  )
 }
 
 async function shot(page, name) {
