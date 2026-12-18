@@ -1,5 +1,15 @@
 # AI 接口：让外部 Agent 直接生成海报
 
+## 排版诊断与严格模式
+
+在 brief 里设置 `"strictLayout": true` 可以拒绝有文字省略、局部越界、遮挡或标题超限的图片。默认模式将这些问题放进 `diagnostics.warnings`。预期条目缺失、完全不可见或图片解码失败时，两种模式都会停止渲染。严格模式不会替换输入内容，也不会自动拆页。
+
+CLI、MCP 以及 HTTP 的 `?json=1` 响应提供 `diagnostics`。可查看 `layout.escapedExamples` 和 `layout.adjustments` 定位条目。二进制 HTTP 响应通过 `X-Annual-Layout-Overflow`、`X-Annual-Layout-Warnings` 和 `X-Annual-Template-Level` 说明排版及适配情况。仅文字省略时也应检查警告数量。
+
+标题上限 60 字，分组名 20 字，名称和副标题各 30 字，每项最多 3 个标签，每个标签最多 12 字。备注上限取决于内容类型。超限会收到字段错误。旧工程的历史长文本仍予保留。
+
+## 接口入口
+
 这个项目现在有三种“给 AI 用”的入口：
 
 1. **MCP server**：`npm run mcp`，Claude Desktop / Cursor 等客户端直接挂载，作为工具调用。
