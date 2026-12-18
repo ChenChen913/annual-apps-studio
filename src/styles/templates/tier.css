@@ -2,7 +2,7 @@
 
 .tpl-tier {
   color: var(--ink);
-  font-family: "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: 'LXGW WenKai', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
 .tier-board {
@@ -14,20 +14,19 @@
   padding: 4.4% 5.2%;
 }
 
+.tier-board {
+  background: #0a1819a6;
+  color: #fff;
+}
 .tier-head {
   display: flex;
-  flex-direction: column;
-  gap: 0.5em;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2em;
 }
-
-.tier-kicker {
-  font-size: calc(var(--tr-title) * 0.2);
-  font-weight: 500;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  opacity: 0.68;
+.tier-meta {
+  white-space: nowrap;
 }
-
 .tier-title {
   margin: 0;
   font-size: var(--tr-title);
@@ -39,7 +38,7 @@
 .tier-meta {
   margin: 0;
   font-size: calc(var(--tr-name) * 0.82);
-  opacity: 0.6;
+  font-weight: 500;
 }
 
 .tier-bands {
@@ -51,7 +50,6 @@
 }
 
 .tier-band {
-  --tier-color: #d8a13a;
   display: grid;
   align-items: center;
   flex: 1 1 0;
@@ -59,40 +57,33 @@
   gap: 1.2%;
   min-height: 0;
   padding: 1.1% 1.4%;
-  overflow: hidden;
-  border-radius: 14px;
-  border-left: 6px solid var(--tier-color);
-  background: rgba(10, 14, 16, 0.46);
+  border-top: 1px solid #ffffff45;
+  background: #122221e8;
+  color: #fff;
 }
-
-/* 档位颜色按位置固定：改名成「神 / 好用」也保持同一套配色 */
 .tier-band:nth-child(1) {
-  --tier-color: #f0c14b;
+  --tier-color: #bef5dd;
 }
-
 .tier-band:nth-child(2) {
-  --tier-color: #b98cf0;
+  --tier-color: #91d9bc;
 }
-
 .tier-band:nth-child(3) {
-  --tier-color: #5aa9e6;
+  --tier-color: #69bea2;
 }
-
-.tier-band:nth-child(4) {
-  --tier-color: #69c08a;
+.tier-band {
+  --tier-color: #61aa99;
 }
-
-.tier-band:nth-child(5) {
-  --tier-color: #9aa6a1;
-}
-
 .tier-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--tier-color);
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  margin-right: 12%;
+  min-height: 26px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  color: #10251f;
+  background: var(--tier-color);
 }
-
 .tier-label b {
   font-size: calc(var(--tr-title) * 0.62);
   font-weight: 800;
@@ -103,8 +94,8 @@
 .tier-items {
   display: grid;
   align-content: center;
-  justify-items: center;
-  gap: 1.1% 1.6%;
+  justify-items: stretch;
+  gap: 12px 1.6%;
   min-height: 0;
 }
 
@@ -152,9 +143,10 @@
 .tier-note {
   display: -webkit-box;
   overflow: hidden;
-  font-size: calc(var(--tr-name) * 0.76);
+  font-size: max(15px, calc(var(--tr-name) * 0.78));
+  overflow-wrap: anywhere;
   line-height: 1.3;
-  opacity: 0.72;
+  color: #d5e8df;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -168,8 +160,8 @@
 }
 
 /* 竖版画幅：档位标签收窄一点，给条目更多横向空间 */
-.poster[data-ratio="9:16"] .tier-band,
-.poster[data-ratio="2:3"] .tier-band,
-.poster[data-ratio="3:4"] .tier-band {
+.poster[data-ratio='9:16'] .tier-band,
+.poster[data-ratio='2:3'] .tier-band,
+.poster[data-ratio='3:4'] .tier-band {
   grid-template-columns: 8% minmax(0, 1fr);
 }

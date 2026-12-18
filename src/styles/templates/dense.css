@@ -3,17 +3,6 @@
   display: none;
 }
 
-.poster.is-dense .idx2-name {
-  margin-top: 4px;
-  font-size: 12px !important;
-  line-height: 1.2;
-  -webkit-line-clamp: 1;
-}
-
-.poster.is-dense .idx2-cat-name {
-  font-size: 13px !important;
-}
-
 .poster.is-dense .px-cats {
   top: 176px;
   bottom: 46px;

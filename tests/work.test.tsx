@@ -4,6 +4,7 @@ import { createRef } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Poster } from '../src/components/Poster'
 import { RATIOS } from '../src/data/ratios'
+import { createListDoc } from '../src/data/listSample'
 import { createBooksDoc, createFilmsDoc, createMusicDoc } from '../src/data/workSample'
 import { sanitizeDoc } from '../src/lib/project'
 import type { PosterDoc } from '../src/types'
@@ -35,6 +36,42 @@ describe('作品类内容（P3）', () => {
       }
     }
     expect(failures).toEqual([])
+  })
+
+  it.each([1, 5, 12, 13, 41])('片单和音乐各保留 %i 个条目与组名', (count) => {
+    for (const doc of [createFilmsDoc(), createMusicDoc()]) {
+      const group = doc.categories[0]
+      const apps = Array.from({ length: count }, (_, i) => ({ ...group.apps[0], id: 'item-' + i }))
+      const { container, unmount } = renderPoster({ ...doc, categories: [{ ...group, apps }] })
+      expect(container.querySelector('.cw-body h2')?.textContent).toContain(group.name)
+      expect(container.querySelectorAll('.cover-card')).toHaveLength(count)
+      expect(container.querySelectorAll('.cover-score')).toHaveLength(doc.kind === 'music' ? 0 : count)
+      unmount()
+    }
+  })
+
+  it('三十本书合到同一组时续架并保留所有作者', () => {
+    const doc = createBooksDoc()
+    const apps = doc.categories.flatMap((g) => g.apps)
+    const { container } = renderPoster({ ...doc, categories: [{ ...doc.categories[0], apps }] })
+    expect(container.querySelectorAll('.shelf-row')).toHaveLength(3)
+    const rows = Array.from(container.querySelectorAll('.shelf-spine-text'))
+    expect(rows.map((r) => r.querySelector('span')?.textContent)).toEqual(apps.map((a) => a.subtitle))
+    expect(rows.map((r) => r.querySelector('b')?.textContent)).toEqual(apps.map((a) => a.name))
+  })
+
+  it('小票按真实完成数汇总，收起空备注', () => {
+    const doc = createListDoc()
+    const { container } = renderPoster({ ...doc, templateId: 'receipt' })
+    expect(container.querySelector('.receipt-total')?.textContent).toContain('完成 2/8剩余 6')
+    expect(container.querySelectorAll('.receipt-note')).toHaveLength(8)
+    const categories = doc.categories.map((g) => ({
+      ...g,
+      apps: g.apps.map((a) => ({ ...a, done: true, note: '' })),
+    }))
+    const second = renderPoster({ ...doc, templateId: 'receipt', categories }).container
+    expect(second.querySelector('.receipt-total')?.textContent).toContain('完成 8/8剩余 0')
+    expect(second.querySelectorAll('.receipt-note')).toHaveLength(0)
   })
 
   it('封面按焦点裁切，缺图时用渐变占位', () => {
@@ -91,7 +128,17 @@ describe('作品类内容（P3）', () => {
       categories: [
         {
           ...doc.categories[0],
-          apps: [{ id: first.id, name: first.name, libraryId: null, iconSrc: null, note: '', rating: 0, tags: [] }],
+          apps: [
+            {
+              id: first.id,
+              name: first.name,
+              libraryId: null,
+              iconSrc: null,
+              note: '',
+              rating: 0,
+              tags: [],
+            },
+          ],
         },
       ],
     }

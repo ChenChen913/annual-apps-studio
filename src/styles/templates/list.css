@@ -1,441 +1,182 @@
-/* ---------- 热敏小票（P2） ---------- */
-
-.tpl-receipt {
-  color: #2b2a26;
-}
-
-.receipt-paper {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  background:
-    radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.16), transparent 42%),
-    #d9d3c4;
-}
-
-.receipt-sheet {
-  position: relative;
-  display: flex;
-  width: 76%;
-  max-width: 900px;
-  height: auto;
-  max-height: 92%;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 2.8em 3em;
-  background: #f6f2e7;
-  color: #2b2a26;
-  font-family: "Courier New", "SFMono-Regular", ui-monospace, monospace;
-  font-size: var(--rc-name);
-  box-shadow: 0 22px 46px rgba(24, 20, 12, 0.32);
-}
-
-/* 上下锯齿撕边 */
-.receipt-sheet::before,
-.receipt-sheet::after {
-  position: absolute;
-  right: 0;
-  left: 0;
-  height: 10px;
-  content: "";
-  background: radial-gradient(circle at 7px 10px, #f6f2e7 6.4px, transparent 7px) repeat-x;
-  background-size: 14px 10px;
-}
-
-.receipt-sheet::before {
-  top: -9px;
-}
-
-.receipt-sheet::after {
-  bottom: -9px;
-  background: radial-gradient(circle at 7px 0, #f6f2e7 6.4px, transparent 7px) repeat-x;
-  background-size: 14px 10px;
-}
-
-.receipt-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35em;
-  text-align: center;
-}
-
-.receipt-kicker {
-  font-size: calc(var(--rc-cat) * 0.62);
-  letter-spacing: 0.32em;
-  opacity: 0.68;
-}
-
-.receipt-title {
-  margin: 0;
-  font-size: var(--rc-title);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: 0.02em;
-}
-
-.receipt-meta {
-  margin: 0;
-  font-size: calc(var(--rc-name) * 0.8);
-  letter-spacing: 0.16em;
-  opacity: 0.7;
-}
-
-.receipt-rule {
-  margin: 1.4em 0 1.1em;
-  border-top: 2px dashed rgba(43, 42, 38, 0.45);
-}
-
-.receipt-group {
-  margin-bottom: 0.9em;
-}
-
-.receipt-groups {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
-}
-
-.receipt-sheet.is-two-col .receipt-groups {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  gap: 0 1.8em;
-}
-
-.receipt-sheet.is-two-col .receipt-group {
-  margin-bottom: 0.55em;
-}
-
-.receipt-sheet.is-two-col .receipt-row {
-  gap: 0.35em;
-  padding: 0.24em 0;
-  font-size: 8px;
-}
-
-.receipt-sheet.is-two-col .receipt-name {
-  max-width: 58%;
-}
-
-.receipt-sheet.is-two-col .receipt-note {
-  display: none;
-}
-
-.receipt-group-name {
-  margin: 0 0 1.2%;
-  font-size: var(--rc-cat);
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-
-.receipt-group-name::before {
-  content: "— ";
-}
-
-.receipt-group-name::after {
-  content: " —";
-}
-
-.receipt-row {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5em;
-  padding: 0.42em 0;
-  font-size: var(--rc-name);
-  line-height: 1.3;
-}
-
-.receipt-name {
-  flex: none;
-  max-width: 46%;
-  overflow: hidden;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.receipt-leader {
-  min-width: 16px;
-  flex: 1;
-  border-bottom: 2px dotted rgba(43, 42, 38, 0.42);
-  transform: translateY(-0.22em);
-}
-
-.receipt-note {
-  flex: none;
-  max-width: 46%;
-  font-size: calc(var(--rc-name) * 0.84);
-  opacity: 0.82;
-  text-align: right;
-}
-
-.receipt-empty {
-  margin: 0.4em 0;
-  font-size: calc(var(--rc-name) * 0.84);
-  opacity: 0.5;
-  text-align: center;
-}
-
-.receipt-total {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-size: calc(var(--rc-name) * 1.05);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-
-.receipt-barcode {
-  height: 2.2em;
-  margin: 1.1em auto 0.8em;
-  width: 62%;
-  background: repeating-linear-gradient(
-    90deg,
-    #2b2a26 0 2px,
-    transparent 2px 4px,
-    #2b2a26 4px 5px,
-    transparent 5px 9px,
-    #2b2a26 9px 12px,
-    transparent 12px 14px
-  );
-}
-
-.receipt-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: auto;
-  font-size: calc(var(--rc-name) * 0.7);
-  letter-spacing: 0.04em;
-  opacity: 0.8;
-}
-
-/* ---------- 待办便签（P2） ---------- */
-
-.tpl-todo {
-  color: #3a3226;
-}
-
+.receipt-paper,
 .todo-paper {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 0;
-  background:
-    radial-gradient(circle at 78% 12%, rgba(255, 255, 255, 0.3), transparent 46%),
-    #d8cdb2;
+  align-items: center;
+  padding: 4%;
 }
-
+.receipt-sheet,
 .todo-sheet {
   position: relative;
   display: flex;
-  width: 82%;
-  max-width: 980px;
-  height: auto;
-  max-height: 90%;
   flex-direction: column;
-  padding: 3em 3.2em 2.4em;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.32), transparent 22%),
-    #f7e58a;
-  color: #3a3226;
-  font-family: "Kaiti SC", "STKaiti", "LXGW WenKai", "PingFang SC", sans-serif;
-  font-size: var(--td-name);
-  box-shadow: 0 26px 50px rgba(64, 48, 12, 0.32);
+  gap: 1.2em;
+  padding: 2.4em;
+  width: min(94%, 920px);
+  max-height: 100%;
+  color: var(--ink);
+  background: #f6f2e7;
+  font-size: max(18px, var(--rc-name));
+  line-height: 1.38;
 }
-
-.todo-tape {
+.todo-sheet {
+  width: min(100%, 1150px);
+  padding: 2.65em;
+  background: #fff7da;
+  font-size: max(18px, var(--td-name));
+}
+.receipt-sheet.is-two-col,
+.todo-sheet.is-two-col {
+  width: 96%;
+}
+.receipt-sheet:before,
+.receipt-sheet:after {
+  content: '';
+  height: 13px;
   position: absolute;
-  top: -12px;
-  left: 50%;
-  width: 24%;
-  height: 26px;
-  background: rgba(255, 255, 255, 0.52);
-  box-shadow: 0 2px 6px rgba(70, 55, 20, 0.18);
-  transform: translateX(-50%) rotate(-2deg);
+  inset: -12px 0 auto;
+  background:
+    linear-gradient(135deg, transparent 50%, #f6f2e7 50%) 0 0/24px 24px,
+    linear-gradient(45deg, #f6f2e7 50%, transparent 50%) 0 0/24px 24px;
 }
-
-.todo-head {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25em;
-  margin-bottom: 1.1em;
+.receipt-sheet:after {
+  transform: rotate(180deg);
+  inset: auto 0 -12px;
 }
-
+.receipt-head {
+  text-align: center;
+}
+.receipt-title,
 .todo-title {
-  margin: 0;
-  font-size: var(--td-title);
-  font-weight: 700;
-  line-height: 1.16;
-  letter-spacing: 0.01em;
+  font-size: var(--rc-title);
+  line-height: 1.18;
+  overflow-wrap: anywhere;
 }
-
-.todo-meta {
-  margin: 0;
-  font-size: calc(var(--td-name) * 0.78);
-  opacity: 0.62;
+.receipt-meta {
+  margin-top: 0.5em;
+  letter-spacing: 0.16em;
 }
-
-.todo-group {
-  margin-bottom: 0.9em;
+.receipt-rule {
+  border-top: 2px dashed;
 }
-
+.receipt-groups,
 .todo-groups {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
-}
-
-.todo-sheet.is-two-col .todo-groups {
   display: grid;
+  gap: 1.5em 3em;
+  min-height: min-content;
+  align-items: start;
+}
+.is-two-col .receipt-groups,
+.is-two-col .todo-groups {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  gap: 0 1.8em;
 }
-
-/* 清单到 50–60 条时，三组并排，纸面撑满高度，避免缩成一张小纸条 */
-.ratio-16x9.is-cat-dense .todo-sheet {
-  height: 88%;
-  max-height: none;
+.receipt-group-name,
+.todo-group-name {
+  font-size: max(1.1em, var(--rc-cat));
+  font-weight: 650;
+  margin-bottom: 0.42em;
+  overflow-wrap: anywhere;
 }
-
-.ratio-16x9.is-cat-dense .todo-sheet.is-two-col .todo-groups {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 1.2em;
+.receipt-row {
+  display: flex;
+  gap: 0.55em;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding: 0.23em 0;
 }
-
-.ratio-16x9.is-cat-dense .todo-sheet.is-two-col .todo-list {
-  columns: 1;
+.receipt-check {
+  white-space: pre;
+  width: 2.2em;
 }
-
-.ratio-16x9.is-cat-dense .todo-sheet.is-two-col .todo-item {
-  break-inside: avoid;
+.receipt-note,
+.receipt-name,
+.todo-name,
+.todo-note {
+  overflow-wrap: anywhere;
 }
-
-.ratio-16x9.is-cat-dense .todo-sheet.is-two-col .todo-name {
-  font-size: 11px;
+.receipt-note {
+  font-size: 0.9em;
 }
-
-.todo-sheet.is-two-col .todo-group {
-  margin-bottom: 0.55em;
-}
-
-.todo-sheet.is-two-col .todo-item {
-  gap: 0.45em;
-  padding: 0.2em 0;
-}
-
-.todo-sheet.is-two-col .todo-name {
-  font-size: 11px;
-  line-height: 1.2;
-}
-
-.todo-sheet.is-two-col .todo-note {
+.receipt-row:has(.wrap) .receipt-leader {
   display: none;
 }
-
-.todo-sheet.is-two-col .todo-box {
-  width: 1em;
-  height: 1em;
-  border-width: 1.5px;
+.receipt-note.wrap {
+  flex-basis: 100%;
+  padding-left: 3.05em;
 }
-
-.todo-group-name {
-  margin: 0 0 1.2%;
-  padding-bottom: 0.4em;
-  border-bottom: 2px solid rgba(58, 50, 38, 0.22);
-  font-size: var(--td-cat);
-  font-weight: 700;
-}
-
-.todo-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.todo-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7em;
-  padding: 0.38em 0;
-}
-
-.todo-box {
-  display: grid;
-  width: 1.1em;
-  height: 1.1em;
-  flex: none;
-  margin-top: 0.18em;
-  place-items: center;
-  border: 2px solid rgba(58, 50, 38, 0.62);
-  border-radius: 3px;
-  font-size: var(--td-name);
-  line-height: 1;
-}
-
-.todo-item.is-done .todo-box {
-  background: rgba(58, 50, 38, 0.82);
-  color: #f7e58a;
-  font-size: calc(var(--td-name) * 0.82);
-}
-
-.todo-text {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.1em;
-}
-
-.todo-name {
-  font-size: var(--td-name);
-  font-weight: 600;
-  line-height: 1.28;
-}
-
-.todo-note {
-  font-size: calc(var(--td-name) * 0.78);
-  line-height: 1.34;
-  /* 备注压在勾选高亮（#f7e58a）上：0.66 的不透明度实测只有 3.94:1，
-     抬到 0.86 才过 4.5（SPEC §3.1 的对比度护栏会按像素取样卡这条）。 */
-  opacity: 0.86;
-}
-
-.todo-item.is-done .todo-name,
-.todo-item.is-done .todo-note {
-  text-decoration: line-through;
-  opacity: 0.5;
-}
-
-.todo-empty {
-  margin: 0.3em 0;
-  font-size: calc(var(--td-name) * 0.84);
+.receipt-leader {
+  flex: 1;
+  min-width: 2em;
+  border-bottom: 2px dotted;
   opacity: 0.45;
 }
-
-.todo-foot {
+.receipt-total {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 2%;
-  border-top: 1px dashed rgba(58, 50, 38, 0.32);
-  font-size: calc(var(--td-name) * 0.7);
-  opacity: 0.72;
+  font-size: 1.18em;
+  font-weight: 700;
 }
-
-/* 小票在窄画幅下收一点边距，避免纸卷贴边 */
-.poster[data-ratio="9:16"] .receipt-sheet,
-.poster[data-ratio="3:4"] .receipt-sheet,
-.poster[data-ratio="2:3"] .receipt-sheet {
-  width: 82%;
-  max-height: 94%;
+.todo-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  border-bottom: 2px solid;
+  padding-bottom: 1em;
 }
-
+.todo-title {
+  font-size: var(--td-title);
+}
+.todo-meta {
+  color: #1e6247;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.todo-group-name {
+  font-size: max(1.1em, var(--td-cat));
+}
+.todo-item {
+  display: grid;
+  grid-template-columns: 1.28em minmax(0, 1fr);
+  gap: 0.85em;
+  border-bottom: 1px solid #563f222c;
+  padding: 0.55em 0;
+  align-items: start;
+}
+.todo-box {
+  aspect-ratio: 1;
+  border: 2px solid;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.is-done .todo-box {
+  background: #23593f;
+  color: white;
+  border-color: #23593f;
+}
+.todo-name,
+.todo-note {
+  display: block;
+}
+.todo-note {
+  margin-top: 0.2em;
+  font-size: max(16px, 0.86em);
+}
+.is-done .todo-name {
+  text-decoration: line-through;
+  text-decoration-color: #23593f;
+}
+.ratio-16x9 :is(.receipt-sheet, .todo-sheet) {
+  gap: 0.82em;
+  padding: 1.7em 2.5em;
+}
+.ratio-16x9 .todo-item {
+  padding: 0.35em 0;
+}
+.ratio-16x9 :is(.receipt-groups, .todo-groups) {
+  row-gap: 1em;
+}

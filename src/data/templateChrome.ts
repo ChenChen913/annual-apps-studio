@@ -263,7 +263,7 @@ export const TEMPLATE_CHROME: Record<TemplateId, TemplateChrome> = {
     labelGap: 8,
     paper: true,
     paperFill: 'sheet',
-    paperColor: '#d8cdb2',
+    paperColor: '#fff7da',
     paperMargin: 0,
     footerPlacement: 'inside',
     supportsMeta: true,

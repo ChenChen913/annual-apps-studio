@@ -30,28 +30,47 @@ function hashText(value: string): number {
 function artwork(name: string, variant: number): string {
   const hash = hashText(name)
   const [deep, mid, accent] = PALETTES[(hash + variant) % PALETTES.length]
-  const cx = 90 + (hash % 220)
-  const cy = 120 + (hash % 260)
-  const r = 90 + (hash % 110)
-  const bandY = 300 + (hash % 170)
-  const lean = (hash % 2 ? 1 : -1) * (30 + (hash % 70))
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
-<defs>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="${deep}"/><stop offset="1" stop-color="${mid}"/>
-</linearGradient>
-<linearGradient id="a" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="${accent}" stop-opacity="0.95"/><stop offset="1" stop-color="${accent}" stop-opacity="0.12"/>
-</linearGradient>
-</defs>
-<rect width="400" height="600" fill="url(#g)"/>
-<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#a)" opacity="0.9"/>
-<rect x="${-40 + lean}" y="${bandY}" width="480" height="${26 + (hash % 26)}" fill="${accent}" opacity="0.55" transform="rotate(${lean / 6} 200 ${bandY})"/>
-<rect x="0" y="520" width="400" height="80" fill="${deep}" opacity="0.55"/>
-<circle cx="330" cy="80" r="4" fill="${accent}" opacity="0.9"/>
-<circle cx="350" cy="104" r="4" fill="${accent}" opacity="0.6"/>
-<circle cx="310" cy="104" r="4" fill="${accent}" opacity="0.4"/>
-</svg>`
+  const shapes = [
+    '<path d="M0 0H400L0 600Z"/><circle cx="265" cy="320" r="105" fill="' + mid + '"/>',
+    Array.from(
+      { length: 8 },
+      (_, i) =>
+        '<circle cx="200" cy="300" r="' +
+        (30 + i * 27) +
+        '" fill="none" stroke="' +
+        accent +
+        '" stroke-width="' +
+        (4 + i) +
+        '"/>',
+    ).join(''),
+    '<path d="M0 475H80V395H160V315H240V235H320V155H400V600H0Z"/><circle cx="104" cy="166" r="54"/>',
+    Array.from(
+      { length: 12 },
+      (_, i) =>
+        '<rect x="' +
+        (44 + (i % 3) * 110) +
+        '" y="' +
+        (90 + Math.floor(i / 3) * 110) +
+        '" width="92" height="92" rx="' +
+        (i % 3) * 18 +
+        '" opacity="' +
+        (0.2 + ((i + hash) % 6) * 0.15) +
+        '"/>',
+    ).join(''),
+    '<path d="M40 600V275a160 160 0 0 1 320 0V600Z"/><path fill="' +
+      deep +
+      '" d="M140 600V315a60 60 0 0 1 120 0V600Z"/>',
+    Array.from(
+      { length: 20 },
+      (_, i) =>
+        '<path d="M-10 ' +
+        (100 + i * 18) +
+        ' q130 -155 220 5t220 -10" fill="none" stroke="' +
+        accent +
+        '" stroke-width="7"/>',
+    ).join(''),
+  ]
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${deep}"/><stop offset="1" stop-color="${mid}"/></linearGradient></defs><rect width="400" height="600" fill="url(#g)"/><g fill="${accent}">${shapes[variant % 6]}</g></svg>`
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 

@@ -1,353 +1,194 @@
-/* ---------- 封面墙（P3） ---------- */
-
-.tpl-coverwall {
+.tpl-coverwall,
+.tpl-shelf:not(.poster) {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  color: #f4f0e6;
+  padding: 3.5% 5% 4.5%;
+  gap: 16px;
+  line-height: 1.24;
 }
-
-.cw-head {
+.cw-head,
+.shelf-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+}
+.cw-head h1,
+.shelf-head h1 {
+  line-height: 1.18;
+  font-weight: 500;
+}
+.cw-head p,
+.shelf-head p {
+  font: 20px var(--font-mono);
+  white-space: nowrap;
+}
+.cw-body,
+.shelf-rows {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-bottom: 2.2%;
+  justify-content: space-evenly;
+  min-height: 0;
 }
-
-.cw-kicker {
-  font-family: "Segoe UI", "PingFang SC", sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  opacity: 0.6;
+.cw-body.parallel {
+  flex-direction: row;
+  gap: 32px;
 }
-
-.cw-title {
-  margin: 0;
-  font-family: "LXGW WenKai", "Songti SC", serif;
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: 0.01em;
+.cw-body section {
+  min-width: 0;
 }
-
-.cw-meta {
-  margin: 0;
-  font-family: "Segoe UI", "PingFang SC", sans-serif;
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  opacity: 0.62;
+.parallel section {
+  flex: 1;
 }
-
+.cw-body h2 {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 24px;
+  font-weight: 500;
+  border-top: 1px solid;
+  padding-block: 11px;
+}
+.cw-body h2 small {
+  font: 18px var(--font-mono);
+}
 .cw-grid {
   display: grid;
-  flex: 1;
-  min-height: 0;
-  align-content: center;
   justify-content: center;
+  gap: 16px 22px;
 }
-
-.tpl-coverwall.is-packed .cw-head {
-  gap: 3px;
-  padding-bottom: 1%;
-}
-
-.tpl-coverwall.is-packed .cw-kicker,
-.tpl-coverwall.is-packed .cw-meta {
-  font-size: 9px;
-}
-
-.tpl-coverwall.is-packed .cover-caption {
-  gap: 0;
-  padding-top: 4px;
-}
-
-.tpl-coverwall.is-packed .cover-caption b {
-  font-size: 11px;
-  line-height: 1.2;
-}
-
-.tpl-coverwall.is-packed .cover-caption span {
-  font-size: 9px;
-  line-height: 1.15;
-}
-
-.tpl-coverwall.is-packed .cover-score {
-  top: 3px;
-  right: 3px;
-  padding: 1px 4px;
-  font-size: 8px;
-}
-
 .cover-card {
   display: flex;
-  min-width: 0;
   flex-direction: column;
-  gap: 0;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
 }
-
 .cover-frame {
-  position: relative;
-  overflow: hidden;
-  border-radius: 2px;
-  background: rgba(0, 0, 0, 0.18);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32);
+  background: #87796220;
+  box-shadow: 0 6px 18px #0002;
 }
-
 .cover-art {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-
 .cover-fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255, 255, 255, 0.86);
-  font-family: "LXGW WenKai", serif;
-  font-size: 64px;
+  display: grid;
+  place-items: center;
+  font: 44px var(--font-song);
+  color: #fff;
 }
-
-.cover-score {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(10, 12, 16, 0.62);
-  color: #f6e7b4;
-  font-family: "Segoe UI", "PingFang SC", sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  backdrop-filter: blur(4px);
-}
-
 .cover-caption {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  padding-top: 8px;
-}
-
-.cover-caption b {
-  overflow: hidden;
-  font-family: "LXGW WenKai", "PingFang SC", serif;
-  /* SPEC §3.4：封面说明不再跟着容器 14px 走，兜住条目名下限 */
-  font-size: max(1em, var(--name-min, 0px));
-  font-weight: 600;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cover-caption span {
-  overflow: hidden;
-  font-family: "Segoe UI", "PingFang SC", sans-serif;
-  font-size: 0.68em;
-  line-height: 1.2;
-  opacity: 0.66;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cw-empty {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  opacity: 0.6;
-}
-
-.cw-foot,
-.shelf-foot {
-  display: flex;
-  flex-shrink: 0;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 2px;
-  padding-top: 1.4%;
-  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  font-family: "Segoe UI", "PingFang SC", sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  opacity: 0.62;
-}
-
-/* ---------- 书脊货架（P3） ---------- */
-
-/* 货架的版式根节点。海报根（`.poster.tpl-shelf`）也带 `tpl-shelf`，那是给
-   fonts.css 做命名空间用的；罩层与文字色只应该落在模板自己的根节点上。 */
-.tpl-shelf:not(.poster) {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  /* 文字与描边都跟护栏派生的墨色走；罩层按 `data-scrim` 选深浅（Shelf.tsx 按墨色给） */
-  color: var(--ink);
-  background:
-    linear-gradient(180deg, rgba(255, 249, 235, 0.72), rgba(244, 233, 210, 0.28) 38%, rgba(255, 255, 255, 0) 72%);
-}
-
-/* 浅墨（深底）时罩层换成深色，否则背景图会把浅字吃掉 */
-.tpl-shelf:not(.poster)[data-scrim='dark'] {
-  background:
-    linear-gradient(180deg, rgba(8, 12, 16, 0.72), rgba(8, 12, 16, 0.28) 38%, rgba(8, 12, 16, 0) 72%);
-}
-
-.shelf-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  padding-bottom: 2%;
-  border-bottom: 2px solid currentColor;
-}
-
-.shelf-kicker {
-  font-family: "Segoe UI", "PingFang SC", sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.3em;
-  opacity: 0.5;
-}
-
-.shelf-head h1 {
-  margin: 6px 0 0;
-  font-family: "Songti SC", "LXGW WenKai", serif;
-  font-weight: 700;
-  line-height: 1.05;
-}
-
-.shelf-meta {
-  margin: 0 0 4px;
-  font-family: "Segoe UI", "PingFang SC", sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  white-space: nowrap;
-  opacity: 0.55;
-}
-
-.shelf-rows {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  flex-direction: column;
-  justify-content: space-evenly;
-  padding-top: 1.4%;
-}
-
-.shelf-row {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  gap: 2%;
-}
-
-.shelf-label {
-  display: flex;
-  height: 100%;
-  padding-right: 2%;
-  flex-direction: column;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px;
-  border-right: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  min-height: 46px;
+  align-items: baseline;
+}
+.cover-caption b,
+.cover-caption span {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.cover-caption span {
+  grid-column: 1/-1;
+  font-size: 16px;
+}
+.cover-score {
+  font: 15px var(--font-mono);
+  white-space: nowrap;
 }
 
-.shelf-label b {
-  font-family: "Songti SC", "LXGW WenKai", serif;
-  /* SPEC §3.4：分类名按 1.1em 继承会被容器压小，兜住下限 */
-  font-size: max(1.1em, var(--cat-min, 0px));
-  letter-spacing: 0.12em;
+.tpl-shelf:not(.poster) {
+  background: #f6f0e5ed;
 }
-
-.shelf-label span {
-  font-family: "Segoe UI", "PingFang SC", sans-serif;
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  opacity: 0.5;
+.tpl-shelf:not(.poster)[data-scrim='dark'] {
+  background: #221e1cde;
 }
-
+.shelf-row {
+  display: grid;
+  grid-template-columns: 43% minmax(0, 1fr);
+  column-gap: 3%;
+  align-items: center;
+  border-bottom: 9px solid #634533;
+  padding-bottom: 3px;
+}
+.shelf-label {
+  grid-column: 1/-1;
+  font: 26px var(--font-song);
+  margin-block: 10px;
+}
+.wide .shelf-row {
+  grid-template-columns: 8% 36% minmax(0, 1fr);
+  column-gap: 2%;
+}
+.wide .shelf-label {
+  grid-column: 1;
+}
 .shelf-books {
   display: flex;
-  flex: 1;
-  align-items: flex-end;
-  padding: 0 2%;
+  gap: 4px;
+  align-items: end;
+  align-self: end;
 }
-
 .shelf-book {
   position: relative;
-  overflow: hidden;
-  flex: none;
-  border-radius: 1px 2px 0 0;
-  box-shadow: 2px 0 6px rgba(38, 28, 16, 0.22);
+  flex: 1;
+  max-width: 100px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  color: #291d19;
+  isolation: isolate;
 }
-
 .shelf-book .cover-art {
   position: absolute;
   inset: 0;
+  z-index: -1;
+  border-radius: 4px 4px 0 0;
+  filter: saturate(0.6);
 }
-
-.shelf-spine-fill,
-.shelf-spine-shade {
-  position: absolute;
-  inset: 0;
+.shelf-mark {
+  width: 100%;
+  margin-top: 10px;
+  text-align: center;
+  background: #fff3db;
+  font: 17px/1.5 var(--font-mono);
 }
-
-.shelf-spine-shade {
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0) 26%, rgba(0, 0, 0, 0.18) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.4));
-}
-
-.shelf-spine-text {
-  position: absolute;
-  inset: 8% 15% 7%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35em;
-  color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+.shelf-vertical {
   writing-mode: vertical-rl;
-  text-orientation: mixed;
+  background: #fff3db;
+  padding: 8px 2px;
+  font: 18px/1.2 var(--font-song);
+  white-space: nowrap;
 }
-
-.shelf-spine-text b {
-  overflow: hidden;
-  max-height: 100%;
-  font-family: "Songti SC", "LXGW WenKai", serif;
-  font-size: 1em;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  line-height: 1.25;
-}
-
-.shelf-board {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 9px;
-  border-radius: 1px;
-  background: linear-gradient(180deg, #c9a878, #8b6842 62%, #5f4527);
-  box-shadow: 0 5px 9px rgba(45, 30, 15, 0.24);
-}
-
-.shelf-empty {
-  flex: 1;
-  display: flex;
+.shelf-catalog {
+  display: grid;
+  column-gap: 20px;
+  row-gap: 7px;
   align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  opacity: 0.55;
 }
-
-.shelf-foot {
-  margin-top: 1.2%;
-  padding-top: 0.8%;
+.shelf-spine-text {
+  display: flex;
+  gap: 10px;
+  font: 18px/1.22 var(--font-ui);
+  align-items: baseline;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.shelf-spine-text b {
+  font-weight: 550;
+}
+.shelf-spine-text small {
+  font: 15px var(--font-mono);
+}
+.shelf-spine-text span {
+  font-size: 15px;
 }
