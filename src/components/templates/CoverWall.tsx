@@ -14,7 +14,7 @@ function wallMetrics(counts: number[], w: number, h: number, aspect: number, par
     const lines = counts.map((n) => Math.ceil(n / cols))
     const rows = Math.max(1, parallel ? Math.max(...lines) : lines.reduce((a, b) => a + b, 0))
     const cell = (groupWidth - (cols - 1) * 22) / cols
-    const width = Math.min(cell, (available / rows - 80) / aspect)
+    const width = Math.min(cell / (aspect === 1 ? 1.23 : 1), (available / rows - 80) / aspect)
     if (width > best.width) best = { cols, width, cell }
   }
   return { ...best, width: Math.max(68, Math.floor(best.width)), cell: Math.max(68, Math.floor(best.cell)) }
@@ -31,10 +31,15 @@ export function CoverWallTemplate({ doc, categories, ink }: TemplateProps) {
   const { cols, width, cell } = wallMetrics(counts, w * 0.9, h * 0.88 - size * 1.2 - 32, aspect, parallel)
   return (
     <div
-      className="tpl-coverwall"
-      style={{ color: ink, background: relativeLuminance(ink) > 0.42 ? '#0b121bc9' : '#fcf8efdc' }}
+      className={'tpl-coverwall ' + (music ? 'records' : 'cinema')}
+      data-scrim={relativeLuminance(ink) > 0.42 ? 'dark' : 'light'}
+      style={{
+        color: ink,
+        background: relativeLuminance(ink) > 0.42 ? (music ? '#151327e3' : '#0b121bdf') : '#fcf8efef',
+      }}
     >
       <header className="cw-head">
+        <i className="cw-emblem" aria-hidden="true" />
         <h1 className="cw-title" style={{ fontSize: size }}>
           {doc.title}
         </h1>

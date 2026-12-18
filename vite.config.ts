@@ -16,7 +16,7 @@ const withBase = (path: string) => `${BASE.replace(/\/$/, '')}${path}`
 /**
  * 需要离线可用的固定资源（不参与 hash 命名，直接来自 `public/`）。
  *
- * 这里只放「默认海报用得到」的一小份：3 张默认背景 + 默认 20 个软件的图标 + 字体 + PWA 图标。
+ * 这里仅缓存推荐背景、速选缩略图、默认 20 个软件的图标、常用字体与 PWA 图标。
  * 其余背景与图标在上线后首次使用时由 fetch 处理器写入缓存，避免安装阶段拉 40+ MB。
  */
 const PRECACHE = [
@@ -33,6 +33,10 @@ const PRECACHE = [
   '/fonts/chillround-400.woff2',
   '/fonts/inter-400.woff2',
   '/fonts/zhuque-400.woff2',
+  ...['ridge','tide','orbit','linen','flux','meadow'].flatMap(key=>['','-thumb'].map(suffix=>'/backgrounds/studio-'+key+suffix+'.webp')),
+  ...['elegant','magazine','pixel','cute','film','newspaper','minimal','brutalist','cyber','terminal','journal','y2k'].map(key=>'/previews/'+key+'.webp'),
+  '/backgrounds/design-mesh.webp',
+  '/backgrounds/design-mesh-thumb.webp',
   '/backgrounds/bg_forest.webp',
   '/backgrounds/bg_bay.webp',
   '/backgrounds/bg_night.webp',

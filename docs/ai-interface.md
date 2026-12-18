@@ -194,7 +194,7 @@ Cursor 等客户端同理，命令是 `node`，参数指向 `scripts/mcp.mjs`。
 | 工具 | 作用 |
 | --- | --- |
 | `render_poster` | 输入 `brief`，可选 `format` / `scale` / `out`；返回图片内容和保存路径 |
-| `get_schema` | 完整 brief 规范：7 类内容、16 套风格、6 种画幅、67 张背景、限制与示例 |
+| `get_schema` | 完整 brief 规范：7 类内容、16 套风格、6 种画幅、34 张精选背景、限制与示例 |
 | `list_styles` | 精简版：每类内容的默认风格 + 推荐风格 + 16 套风格列表 |
 
 `render_poster` 不传 `out` 时写到 `ai-output/mcp-<时间戳>.png`；同一次会话里浏览器只启动一次，多次调用复用。
@@ -234,7 +234,7 @@ Cursor 等客户端同理，命令是 `node`，参数指向 `scripts/mcp.mjs`。
 | `items` | 否 | 只有一组时的快捷写法 |
 | `groupName` | 否 | 只有一组且未写 `groups` 时的组名 |
 | `footer` | 否 | 覆盖页脚：`note` / `credit` / `promo` / `promoName` |
-| `background` | 否 | 背景 id，见 `/api/schema` 的 `backgrounds` |
+| `background` | 否 | 年度软件未指定时跟随模板推荐图。可选 id 见 `/api/schema` 的 `backgrounds`。已下架的旧 id 仍可显式使用 |
 | `backgroundImage` | 否 | 自定义背景图，必须是 `data:image/...` |
 | `autoCover` | 否 | 作品类没给封面、创作者没给头像时，是否自动生成抽象封面 / 首字头像，默认 `true` |
 | `dim` | 否 | 背景压暗，0–65 |

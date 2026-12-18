@@ -173,7 +173,7 @@ export function ContentPanel() {
       <div className="panel-section quick-editor">
         <label className="field mb-0">
           <span className="field-label">
-            <span>{spec.name} · 主标题</span>
+            <span>海报标题</span>
             <strong>{doc.title.length}/60</strong>
           </span>
           <input
@@ -198,7 +198,9 @@ export function ContentPanel() {
         </div>
       </div>
       <details className="type-switch">
-        <summary>切换内容类型或载入示例</summary>
+        <summary>
+          内容类型 <b>{spec.name}</b>
+        </summary>
         <ContentTypes />
       </details>
       <details className="more-fields">
@@ -279,10 +281,7 @@ export function ContentPanel() {
         <SectionTitle icon={<ImageIcon size={13} />}>
           {sectionLabel}与{entryLabel}
         </SectionTitle>
-        <p className="panel-note">
-          一行对应一个{sectionLabel}。拖动{entryLabel}左侧的手柄可以排序或跨{sectionLabel}拖动；也可以增删
-          {sectionLabel}、改名、换图标。
-        </p>
+        <p className="panel-note">拖动手柄调整顺序，点击图标替换。</p>
 
         <div className="cat-list">
           {doc.categories.map((category, catIndex) => (

@@ -10,15 +10,17 @@ const server = await preview({
 const browser = await chromium.launch({ executablePath: findBrowser(), headless: true })
 const page = await browser.newPage({ viewport: { width: 1440, height: 940 }, serviceWorkers: 'block' })
 const dir = 'test-results/plates/after'
+const updatePreviews = process.argv.includes('--update-previews')
 const diagnostics = {}
 await fs.mkdir(dir, { recursive: true })
 const geo = {}
 try {
   await page.goto(server.resolvedUrls.local[0])
   await page.waitForTimeout(400)
+  await page.addStyleTag({ content: '.app-toast{visibility:hidden!important}' })
   const p = page.locator('.preview-frame .poster')
   const tab = (id) => page.click('[data-tab="' + id + '"]')
-  const shot = async (name, ratio) => {
+  const shot = async (name, ratio, quickStyle = false) => {
     await page.click('[data-ratio="' + ratio + '"]')
     await page.waitForTimeout(300)
     await page.evaluate(async () => {
@@ -41,7 +43,26 @@ try {
           i.offsetHeight,
         ]),
       )
-    await p.screenshot({ path: dir + '/' + key + '.png', animations: 'disabled' })
+    const png = await p.screenshot({ path: dir + '/' + key + '.png', animations: 'disabled' })
+    if (updatePreviews && quickStyle && ratio === '16:9') {
+      if (report.message) throw new Error(key + ' 的速选缩略图存在排版问题')
+      const preview = await page.evaluate(
+        async (src) => {
+          const img = new Image()
+          img.src = src
+          await img.decode()
+          const canvas = document.createElement('canvas')
+          canvas.width = 360
+          canvas.height = 203
+          const ctx = canvas.getContext('2d')
+          ctx.imageSmoothingQuality = 'high'
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+          return canvas.toDataURL('image/webp', 0.94).split(',')[1]
+        },
+        'data:image/png;base64,' + png.toString('base64'),
+      )
+      await fs.writeFile('public/previews/' + name + '.webp', Buffer.from(preview, 'base64'))
+    }
   }
   const ratios = ['16:9', '4:5', '3:4', '1:1', '9:16', '2:3']
   await tab('style')
@@ -51,7 +72,7 @@ try {
   for (const name of styles.filter((id) => !['coverWall', 'shelf', 'todo', 'receipt'].includes(id))) {
     await page.click('[data-template-id="' + name + '"]')
     await tab('content')
-    for (const ratio of ratios) await shot(name, ratio)
+    for (const ratio of ratios) await shot(name, ratio, true)
     await tab('style')
   }
   await tab('content')

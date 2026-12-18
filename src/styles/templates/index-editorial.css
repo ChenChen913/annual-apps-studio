@@ -93,3 +93,52 @@
 .idx2-site-url {
   font: 15px/1.25 var(--font-mono);
 }
+
+.idx2-page {
+  --index-marker: #514588;
+}
+.idx2-page[data-scrim='dark'] {
+  --index-marker: #c0bfff;
+}
+.idx2-page header {
+  align-items: center;
+}
+.idx2-page header span {
+  padding: 8px 20px;
+  border: 1px solid var(--index-marker);
+  border-radius: 40px;
+  font-family: var(--font-mono);
+}
+.idx2-title:before {
+  content: '';
+  display: inline-block;
+  width: 0.78em;
+  height: 0.8em;
+  vertical-align: -0.04em;
+  margin-right: 0.25em;
+  background: radial-gradient(circle, var(--index-marker) 50%, transparent 54%) center/33.33% 33.33%;
+}
+.idx2-cat-name small {
+  color: var(--index-marker);
+  font-weight: bold;
+  letter-spacing: 0.08em;
+}
+.idx2-cat-name small:after {
+  content: '';
+  display: inline-block;
+  width: 32px;
+  height: 2px;
+  background: currentColor;
+  vertical-align: middle;
+  margin-left: 10px;
+}
+.idx2-avatar {
+  box-sizing: content-box;
+  outline: 2px solid #ffffff30;
+}
+.idx2-sites {
+  background: color-mix(in srgb, var(--index-marker) 8%, transparent);
+}
+.idx2-sites .idx2-site-url {
+  color: var(--index-marker);
+}

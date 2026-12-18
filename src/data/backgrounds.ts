@@ -1,6 +1,6 @@
 import { asset } from '../lib/asset'
 
-export type BackgroundFamily = '自然' | '抽象' | '科技' | '极简' | '人物' | '经典'
+export type BackgroundFamily = '新作' | '自然' | '抽象' | '科技' | '极简' | '人物' | '经典'
 
 export type PosterBackground = {
   id: string
@@ -28,7 +28,7 @@ export type BackgroundSource = {
   artist: string
 }
 
-export const BACKGROUND_GROUPS: BackgroundFamily[] = ['自然', '抽象', '科技', '极简', '人物', '经典']
+export const BACKGROUND_GROUPS: BackgroundFamily[] = ['新作', '自然', '抽象', '科技', '极简', '经典']
 
 function photo(
   id: string,
@@ -714,7 +714,7 @@ const DESIGN_LIBRARY: PosterBackground[] = [
   }),
 ]
 
-export const BACKGROUNDS: PosterBackground[] = [
+const ARCHIVE: PosterBackground[] = [
   ...PHOTO_LIBRARY,
   ...DESIGN_LIBRARY,
   {
@@ -1070,7 +1070,58 @@ export const BACKGROUNDS: PosterBackground[] = [
   },
 ]
 
-export const BACKGROUND_MAP = new Map(BACKGROUNDS.map((background) => [background.id, background]))
+// 保留旧 ID 以便用户继续打开旧工程，图库与 AI 的选图列表只展示精选素材。
+const scenes: [string, string, string, boolean][] = [
+  ['ridge', '杉林入暮', '#0e3437', false],
+  ['tide', '暮色归帆', '#152939', false],
+  ['meadow', '南法春野', '#fbf2d6', true],
+  ['linen', '枫影和纸', '#f3ebdc', true],
+  ['flux', '蓝调折光', '#071737', false],
+  ['orbit', '月下小町', '#100939', false],
+]
+const studio = scenes.map(([key, name, base, light]) =>
+  photo('studio-' + key, name, '新作', 'AI 生成', base, light, {
+    provider: 'Annual Studio',
+    title: name,
+    artist: 'OpenAI ImageGen',
+    license: 'AI 生成',
+    pageUrl: '',
+  }),
+)
+export const BACKGROUND_MAP = new Map(
+  [...studio, ...ARCHIVE].map((background) => [background.id, background]),
+)
+const curated = [
+  'photo-forestfog',
+  'photo-reef',
+  'photo-duskcloud',
+  'photo-snowpeak',
+  'photo-dunes',
+  'photo-milkyway',
+  'photo-snowroad',
+  'photo-cliff',
+  'photo-aurora',
+  'photo-citynight',
+  'photo-nightroad',
+  'design-shadow',
+  'design-paper',
+  'design-glass',
+  'design-chrome',
+  'design-mesh',
+  'bay',
+  'night',
+  'forest',
+  'paper',
+  'cream',
+  'mint',
+  'blush',
+  'mist',
+  'midnight',
+  'ink',
+  'deepgreen',
+  'stone',
+]
+export const BACKGROUNDS: PosterBackground[] = [...studio, ...curated.map((id) => BACKGROUND_MAP.get(id)!)]
 
 export function getBackground(id: string): PosterBackground {
   return BACKGROUND_MAP.get(id) ?? BACKGROUNDS[0]

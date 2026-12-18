@@ -29,7 +29,7 @@ export function RangeField({ label, value, min, max, onChange, suffix, hint }: R
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         style={{
-          background: `linear-gradient(90deg, var(--accent) 0%, var(--accent) ${progress}%, #dfe5df ${progress}%, #dfe5df 100%)`,
+          background: `linear-gradient(90deg, var(--accent) 0%, var(--accent) ${progress}%, var(--line) ${progress}%, var(--line) 100%)`,
         }}
       />
       {hint && <span className="field-hint">{hint}</span>}

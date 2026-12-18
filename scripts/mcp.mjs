@@ -60,7 +60,7 @@ const TOOLS = [
     name: 'get_schema',
     title: '查询 brief 规范',
     description:
-      '返回完整的 brief 字段说明、7 类内容、16 套风格、6 种画幅、67 张背景、数量限制与 3 个示例。',
+      '返回完整的 brief 字段说明、7 类内容、16 套风格、6 种画幅、34 张精选背景、数量限制与 3 个示例。',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {

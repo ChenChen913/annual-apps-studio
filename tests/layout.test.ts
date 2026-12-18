@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { BACKGROUNDS } from '../src/data/backgrounds'
+import { BACKGROUNDS,BACKGROUND_MAP } from '../src/data/backgrounds'
 import { ICON_LIBRARY } from '../src/data/icons'
 import { createDefaultCategories, createDefaultDoc } from '../src/data/defaultProject'
 import { AI_INDEX_CATEGORIES, AI_INDEX_TOTAL, createAiIndexDoc } from '../src/data/aiIndex'
@@ -191,7 +191,14 @@ describe('内置素材引用', () => {
   })
 
   it('素材数量达到升级目标', () => {
-    expect(BACKGROUNDS.length).toBeGreaterThanOrEqual(60)
+    expect(BACKGROUNDS).toHaveLength(34)
+    expect(BACKGROUND_MAP.size).toBeGreaterThanOrEqual(73)
+    expect(new Set(BACKGROUNDS.map((b) => b.id)).size).toBe(BACKGROUNDS.length)
+    expect(BACKGROUNDS.some((b) => b.id === 'portrait')).toBe(false)
+    expect(BACKGROUND_MAP.get('portrait')?.id).toBe('portrait')
+    expect(BACKGROUNDS.filter((b) => b.family === '新作')).toHaveLength(6)
+    for (const template of TEMPLATES)
+      expect(BACKGROUNDS.some((b) => b.id === template.recommendBg)).toBe(true)
     expect(ICON_LIBRARY.length).toBeGreaterThanOrEqual(100)
   })
 })
@@ -262,4 +269,15 @@ describe('模板与图标数据', () => {
       expect(existsSync(resolve(publicDir, src.replace(/^\//, ''))), `${src} 缺少文件`).toBe(true)
     }
   })
+})
+
+
+it('旧项目和自定义照片默认固定背景，自动搭配可保存', () => {
+  const current = createDefaultDoc()
+  expect(sanitizeDoc(current).followTemplateBg).toBe(true)
+  expect(sanitizeDoc({ ...current, bg: 'portrait', followTemplateBg: undefined })).toMatchObject({
+    bg: 'portrait',
+    followTemplateBg: false,
+  })
+  expect(sanitizeDoc({ ...current, bg: 'custom' }).followTemplateBg).toBe(false)
 })

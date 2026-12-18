@@ -1,4 +1,18 @@
-import { Download, GripVertical, Loader2, Maximize2, Redo2, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
+import { StyleStrip } from './components/StyleStrip'
+import {
+  Files,
+  PanelsTopLeft,
+  Images,
+  Layers3,
+  Download,
+  GripVertical,
+  Loader2,
+  Maximize2,
+  Redo2,
+  Undo2,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { preflight } from './lib/preflight'
 import { measurePoster } from './lib/measure.mjs'
@@ -13,10 +27,9 @@ import { BackgroundPanel } from './components/panels/BackgroundPanel'
 import { ContentPanel } from './components/panels/ContentPanel'
 import { ProjectPanel } from './components/panels/ProjectPanel'
 import { ThemePanel } from './components/panels/ThemePanel'
-import { BACKGROUNDS } from './data/backgrounds'
-import { ICON_LIBRARY } from './data/icons'
+
 import { RATIOS, getCanvas } from './data/ratios'
-import { THEMES, getTemplate } from './data/templates'
+import { getTemplate } from './data/templates'
 import { CONTENT_KINDS } from './data/contentKinds'
 import { exportPoster, resolveExportScale } from './lib/export'
 import { isEditableTarget } from './lib/keyboard'
@@ -45,15 +58,24 @@ const SAVE_LABEL: Record<SaveState, string> = {
 }
 
 const TABS = [
-  { id: 'content', label: '内容' },
-  { id: 'style', label: '风格' },
-  { id: 'background', label: '背景' },
-  { id: 'project', label: '项目' },
+  { id: 'content', label: '内容', Icon: Layers3 },
+  { id: 'style', label: '风格', Icon: PanelsTopLeft },
+  { id: 'background', label: '背景', Icon: Images },
+  { id: 'project', label: '项目', Icon: Files },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
 
+function subscribePanelOrientation(notify: () => void) {
+  const screen = window.matchMedia('(min-width:1150px)')
+  screen.addEventListener('change', notify)
+  return () => screen.removeEventListener('change', notify)
+}
 function App() {
+  const verticalTabs = useSyncExternalStore(
+    subscribePanelOrientation,
+    () => window.matchMedia('(min-width:1150px)').matches,
+  )
   const doc = usePosterStore((state) => state.doc)
   const pastCount = usePosterStore((state) => state.past.length)
   const futureCount = usePosterStore((state) => state.future.length)
@@ -100,8 +122,12 @@ function App() {
     if (!element) return
     const update = () => {
       const rect = element.getBoundingClientRect()
-      const width = Math.max(280, rect.width - 52)
-      const height = Math.max(200, rect.height - 52)
+      const style = getComputedStyle(element)
+      const width = Math.max(1, rect.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight))
+      const height = Math.max(
+        1,
+        rect.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
+      )
       setFitScale(Math.min(width / canvas.width, height / canvas.height, 1))
     }
     update()
@@ -185,8 +211,14 @@ function App() {
     <div className="app-root">
       <header className="topbar" inert={saveState === 'loading'}>
         <div className="brand" aria-label={`ANNUAL ${doc.year}`}>
-          <span className="brand-wordmark">ANNUAL</span>
-          <span className="brand-issue">{String(doc.year).slice(-2)}</span>
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M2 28 10 7l7 3-8 21z" fill="#a2a6ff" />
+            <path d="M10 30 17 4l7 2-7 26z" fill="#6864ff" />
+            <path d="M20 32V4l7-2 8 28-7 2-4-14v14z" fill="#413ce3" />
+          </svg>
+          <span className="brand-wordmark">
+            Annual <span>Studio</span>
+          </span>
         </div>
 
         <div className="doc-head">
@@ -316,13 +348,11 @@ function App() {
             className="btn"
             onClick={async () => {
               if (
-                await useUiStore
-                  .getState()
-                  .askConfirm({
-                    title: '重新载入本机存档？',
-                    message: '未保存的修改会丢失，请先备份。',
-                    confirmLabel: '重新载入',
-                  })
+                await useUiStore.getState().askConfirm({
+                  title: '重新载入本机存档？',
+                  message: '未保存的修改会丢失，请先备份。',
+                  confirmLabel: '重新载入',
+                })
               )
                 location.reload()
             }}
@@ -334,7 +364,12 @@ function App() {
 
       <main className="studio-main" inert={saveState === 'loading'}>
         <aside className="panel studio-panel">
-          <nav className="panel-tabs" role="tablist" aria-label="编辑面板">
+          <nav
+            className="panel-tabs"
+            role="tablist"
+            aria-label="编辑面板"
+            aria-orientation={verticalTabs ? 'vertical' : 'horizontal'}
+          >
             {TABS.map((item, index) => (
               <button
                 key={item.id}
@@ -349,7 +384,14 @@ function App() {
                 onClick={() => setTab(item.id)}
                 onKeyDown={(event) => {
                   const key = event.key
-                  if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') {
+                  if (
+                    key !== 'ArrowUp' &&
+                    key !== 'ArrowDown' &&
+                    key !== 'ArrowLeft' &&
+                    key !== 'ArrowRight' &&
+                    key !== 'Home' &&
+                    key !== 'End'
+                  ) {
                     return
                   }
                   event.preventDefault()
@@ -358,13 +400,15 @@ function App() {
                       ? 0
                       : key === 'End'
                         ? TABS.length - 1
-                        : (index + (key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length
+                        : (index + (key === 'ArrowRight' || key === 'ArrowDown' ? 1 : -1) + TABS.length) %
+                          TABS.length
                   setTab(TABS[next].id)
                   const buttons =
                     event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
                   buttons?.[next]?.focus()
                 }}
               >
+                <item.Icon size={20} strokeWidth={1.8} aria-hidden="true" />
                 {item.label}
               </button>
             ))}
@@ -386,9 +430,7 @@ function App() {
 
         <section className="stage studio-stage">
           <div className="stage-bar">
-            <span className="stage-title">
-              画布 <b>{doc.ratio}</b>
-            </span>
+            <span className="stage-title">画幅</span>
             <div className="ratio-switch">
               {RATIOS.map((ratio) => (
                 <button
@@ -400,6 +442,14 @@ function App() {
                   onClick={() => setRatio(ratio.id)}
                   title={ratio.hint}
                 >
+                  <i
+                    aria-hidden="true"
+                    style={{
+                      aspectRatio: ratio.width + '/' + ratio.height,
+                      width: ratio.width >= ratio.height ? 15 : undefined,
+                      height: ratio.width < ratio.height ? 15 : undefined,
+                    }}
+                  />
                   {ratio.id}
                 </button>
               ))}
@@ -448,6 +498,7 @@ function App() {
             </div>
           </div>
           <div
+            data-format={doc.ratio}
             className={`preview-area ${zoomed ? 'is-zoomed' : ''}`}
             ref={previewAreaRef}
             onDoubleClick={(event) => {
@@ -501,10 +552,15 @@ function App() {
               <RatioTrial doc={doc} key={String(classic)} />
             </div>
           )}
-          <div className="stage-foot">
-            {THEMES.length} 套风格 · {BACKGROUNDS.length} 张背景 · {ICON_LIBRARY.length} 个内置图标 ·
-            离线可用已下载的素材。
-          </div>
+          {!classic && (
+            <StyleStrip
+              onMore={() => {
+                setTab('style')
+                panelScrollRef.current?.scrollTo({ top: 0 })
+                document.getElementById('panel-tab-style')?.focus()
+              }}
+            />
+          )}
         </section>
       </main>
 

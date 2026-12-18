@@ -151,6 +151,8 @@ export type PosterDoc = {
   ratio: RatioId
   exportFormat: ExportFormat
   bg: string
+  /** 新建软件海报跟随模板配图，手动选择背景后锁定。 */
+  followTemplateBg?: boolean
   customBg: string | null
   dim: number
   /** 背景缩放，100 = 铺满 */

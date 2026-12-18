@@ -191,7 +191,7 @@ describe('AI brief → 海报文档', () => {
 })
 
 describe('AI schema', () => {
-  it('覆盖七类内容、17 个模板、6 种画幅与 67 张背景', () => {
+  it('覆盖七类内容、17 个模板、6 种画幅与 34 张精选背景', () => {
     const schema = getAiSchema()
 
     expect(schema.version).toBe(1)
@@ -206,7 +206,7 @@ describe('AI schema', () => {
     ])
     expect(schema.templates).toHaveLength(17)
     expect(schema.ratios).toHaveLength(6)
-    expect(schema.backgrounds).toHaveLength(67)
+    expect(schema.backgrounds).toHaveLength(34)
     expect(schema.examples.length).toBeGreaterThanOrEqual(2)
     expect(schema.templateMatrix).toHaveLength(7)
 
@@ -218,4 +218,19 @@ describe('AI schema', () => {
     const creators = schema.contentKinds.find((kind) => kind.id === 'creators')
     expect(creators?.recommendedThemes).toEqual(['index'])
   })
+})
+
+
+it('年度软件使用对应风格的默认背景和外观，显式旧背景仍可用', () => {
+  const doc = buildAiDoc({ kind: 'apps', template: 'pixel', items: [{ name: 'A' }] })
+  expect(doc.bg).toBe('studio-orbit')
+  expect(doc.followTemplateBg).toBe(true)
+  const archived = buildAiDoc({
+    kind: 'apps',
+    template: 'pixel',
+    items: [{ name: 'A' }],
+    background: 'portrait',
+    dim: 24,
+  })
+  expect(archived).toMatchObject({ bg: 'portrait', dim: 24, followTemplateBg: false })
 })

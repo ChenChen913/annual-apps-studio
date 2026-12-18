@@ -180,7 +180,9 @@ export function sanitizeDoc(input: unknown): PosterDoc {
     ratio,
     exportFormat,
     bg,
-    customBg: typeof raw.customBg === 'string' && raw.customBg.startsWith('data:image/') ? raw.customBg : null,
+    followTemplateBg: kind === 'apps' && raw.followTemplateBg === true && bg !== 'custom',
+    customBg:
+      typeof raw.customBg === 'string' && raw.customBg.startsWith('data:image/') ? raw.customBg : null,
     dim: clampNumber(raw.dim, fallback.dim, 0, 65),
     bgZoom: clampNumber(raw.bgZoom, 100, 100, 220),
     bgX: clampNumber(raw.bgX, 50, 0, 100),
@@ -196,14 +198,10 @@ export function sanitizeDoc(input: unknown): PosterDoc {
     iconShape: raw.iconShape === 'circle' ? 'circle' : 'squircle',
     columns: compact
       ? 1
-      : Math.round(
-          clampNumber(raw.columns, fallback.columns, bounds.columns[0], bounds.columns[1]),
-        ),
+      : Math.round(clampNumber(raw.columns, fallback.columns, bounds.columns[0], bounds.columns[1])),
     iconSize: compact
       ? Math.max(16, Math.round(Number(raw.iconSize) || fallback.iconSize))
-      : Math.round(
-          clampNumber(raw.iconSize, fallback.iconSize, bounds.iconSize[0], bounds.iconSize[1]),
-        ),
+      : Math.round(clampNumber(raw.iconSize, fallback.iconSize, bounds.iconSize[0], bounds.iconSize[1])),
     gapX: Math.round(clampNumber(raw.gapX, fallback.gapX, bounds.gapX[0], bounds.gapX[1])),
     gapY: Math.round(
       compact

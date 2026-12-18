@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="18" fill="#2f6b58"/>
-  <text x="32" y="43" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="700" fill="#ffffff" text-anchor="middle">26</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <rect width="48" height="48" fill="#fff"/>
+  <g transform="translate(6 7)">
+    <path d="M2 28 10 7l7 3-8 21z" fill="#a2a6ff"/>
+    <path d="M10 30 17 4l7 2-7 26z" fill="#6864ff"/>
+    <path d="M20 32V4l7-2 8 28-7 2-4-14v14z" fill="#413ce3"/>
+  </g>
 </svg>

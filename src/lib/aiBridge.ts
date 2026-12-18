@@ -1,3 +1,4 @@
+import { defaultFontPairing } from '../data/fonts'
 import { BACKGROUNDS, BACKGROUND_MAP } from '../data/backgrounds'
 import {
   CONTENT_KINDS,
@@ -325,18 +326,27 @@ function createAiDoc(brief: AiBrief): { doc: PosterDoc; template: TemplateResolu
 
   const footerInput = brief.footer && typeof brief.footer === 'object' ? brief.footer : undefined
   const backgroundImage = dataImage(brief.backgroundImage, 'background')
+  const templateDef = getTemplate(templateId)
+  const appearance = brief.kind === 'apps' ? templateDef.defaults : base
   const background =
     typeof brief.background === 'string' && BACKGROUND_MAP.has(brief.background)
       ? brief.background
-      : base.bg
+      : brief.kind === 'apps'
+        ? templateDef.recommendBg
+        : base.bg
   const pickedBackground = BACKGROUND_MAP.get(background)
-  const templateDef = getTemplate(templateId)
+  const dim = numberValue(
+    brief.dim,
+    pickedBackground?.light ? Math.min(appearance.dim, templateDef.chrome.paper ? 0 : 12) : appearance.dim,
+    0,
+    65,
+  )
   // 背景亮暗和文字颜色不匹配时自动翻转；与界面共用 lib/contrast 的同一份实现，
   // 避免「AI 出图好看、界面点出来难看」（SPEC §3.1）。
-  const inkDecision = pickInk(base.color, {
+  const inkDecision = pickInk(appearance.color, {
     paper: templateDef.chrome.paper ? templateDef.chrome.paperColor : undefined,
     bgLight: backgroundImage ? undefined : pickedBackground?.light,
-    dim: numberValue(brief.dim, base.dim, 0, 65),
+    dim,
   })
   const color = inkDecision.color
 
@@ -355,16 +365,13 @@ function createAiDoc(brief: AiBrief): { doc: PosterDoc; template: TemplateResolu
     exportFormat: 'png',
     categories,
     bg: backgroundImage ? 'custom' : background,
+    fontPairing: brief.kind === 'apps' ? defaultFontPairing(templateId) : base.fontPairing,
+    followTemplateBg: brief.kind === 'apps' && !brief.background && !backgroundImage,
     customBg: backgroundImage,
     color: typeof brief.color === 'string' ? brief.color : color,
-    dim: numberValue(
-      brief.dim,
-      pickedBackground?.light ? Math.min(base.dim, templateDef.chrome.paper ? 0 : 12) : base.dim,
-      0,
-      65,
-    ),
+    dim,
     names: typeof brief.names === 'boolean' ? brief.names : base.names,
-    shadow: typeof brief.shadow === 'boolean' ? brief.shadow : base.shadow,
+    shadow: typeof brief.shadow === 'boolean' ? brief.shadow : appearance.shadow,
     showMeta: typeof brief.showMeta === 'boolean' ? brief.showMeta : base.showMeta,
     iconShape: brief.iconShape === 'circle' ? 'circle' : base.iconShape,
   }

@@ -33,7 +33,12 @@ export function IndexTemplate({ doc, categories, fit, ink }: TemplateProps) {
   return (
     <div
       className={'idx2-page' + (horizontal ? ' compact' : '')}
-      style={{ color: ink, background: relativeLuminance(ink) > 0.42 ? '#0b151bcc' : '#faf8efdd' }}
+      data-scrim={relativeLuminance(ink) > 0.42 ? 'dark' : 'light'}
+      style={{
+        color: ink,
+        background:
+          relativeLuminance(ink) > 0.42 ? 'linear-gradient(120deg,#181736f2,#0c1827de)' : '#faf8efed',
+      }}
     >
       <header>
         <h1 className="idx2-title" style={{ fontSize: Math.min(fit.titleSize, width * 0.052) }}>
@@ -45,7 +50,12 @@ export function IndexTemplate({ doc, categories, fit, ink }: TemplateProps) {
       </header>
       <div className="idx2-body">
         {groups.map(({ g, site, cols, rows }, i) => (
-          <section key={g.id} style={{ flexGrow: rows }} {...categoryDragAttrs(g.id)}>
+          <section
+            className={site ? 'idx2-sites' : undefined}
+            key={g.id}
+            style={{ flexGrow: rows }}
+            {...categoryDragAttrs(g.id)}
+          >
             <div
               className="idx2-cat-name"
               style={{ fontSize: Math.max(18, Math.min(doc.catSize, width * 0.016)) }}

@@ -23,6 +23,7 @@ import { usePrefsStore } from '../../store/prefsStore'
 import { useUiStore } from '../../store/uiStore'
 import type { ContentKind, FontCjkId, FontLatinChoice, PosterDoc, TemplateId } from '../../types'
 import { Poster } from '../Poster'
+import { useBackgroundSelection } from './useBackgroundSelection'
 import { RangeField, SectionTitle } from '../ui'
 
 /** 风格卡片缩略图的逻辑宽度（画布 1600 宽按此宽度等比缩放） */
@@ -106,6 +107,7 @@ function TemplateThumb({ doc, templateId }: { doc: PosterDoc; templateId: Templa
     return {
       ...doc,
       templateId,
+      bg: doc.kind === 'apps' && doc.followTemplateBg ? getTemplate(templateId).recommendBg : doc.bg,
       ...resolveTemplateLayout(templateId, doc.ratio, doc.categories),
       color,
       dim,
@@ -198,7 +200,8 @@ export function ThemePanel() {
   const applyTemplate = usePosterStore((state) => state.applyTemplate)
   const setFontPairing = usePosterStore((state) => state.setFontPairing)
   const setFontField = usePosterStore((state) => state.setFontField)
-  const setBackground = usePosterStore((state) => state.setBackground)
+  const followBackground = usePosterStore((state) => state.followBackground)
+  const selectBackground = useBackgroundSelection()
   const showToast = useUiStore((state) => state.showToast)
   const favorites = usePrefsStore((state) => state.favoriteTemplates)
   const toggleFavorite = usePrefsStore((state) => state.toggleFavorite)
@@ -243,9 +246,9 @@ export function ThemePanel() {
     <>
       <div className="panel-section">
         <SectionTitle icon={<Palette size={13} />}>风格</SectionTitle>
-        <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="style-filter">
           <span className="panel-note">
-            共 {THEMES.length} 套 · 收藏 {favorites.length} 套
+            {THEMES.length} 套风格 · 收藏 {favorites.length} 套
             {showFit && fitTemplates.length > 0 && ` · 适配 ${fitTemplates.length} 套`}
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -253,6 +256,7 @@ export function ThemePanel() {
               <button
                 className={`chip ${onlyFit ? 'active' : ''}`}
                 type="button"
+                aria-pressed={onlyFit}
                 onClick={() => setOnlyFit((value) => !value)}
               >
                 只看适配
@@ -261,27 +265,27 @@ export function ThemePanel() {
             <button
               className={`chip ${onlyFavorites ? 'active' : ''}`}
               type="button"
+              aria-pressed={onlyFavorites}
               onClick={() => setOnlyFavorites((value) => !value)}
             >
               <Star size={11} fill={onlyFavorites ? 'currentColor' : 'none'} />
               只看收藏
             </button>
+            {!isTier && (
+              <button type="button" className="chip" aria-pressed={classic} onClick={toggleClassic}>
+                {classic ? '切回新版' : '对照旧版'}
+              </button>
+            )}
           </div>
         </div>
-        {!isTier && (
-          <button type="button" className="chip" aria-pressed={classic} onClick={toggleClassic}>
-            通用风格 · {classic ? '切回新版' : '对照旧版'}
-          </button>
-        )}
+
         {isCreators && doc.templateId !== 'index' && (
           <button type="button" className="btn" onClick={() => applyTemplate('index')}>
             恢复名录版式
           </button>
         )}
         {isTier && (
-          <p className="style-lock-note">
-            当前内容是「年度榜单」，使用分档专用版式。风格暂不生效，等榜单接入主题令牌后开放。
-          </p>
+          <p className="style-lock-note">年度榜单使用专用分档版式。换到其他内容类型后可选择风格。</p>
         )}
         {degraded && !isTier && (
           <p className="style-lock-note">
@@ -295,6 +299,34 @@ export function ThemePanel() {
             当前内容是「AI
             创作者与信息源」，完整版式是「名录」；其他风格会把内容按图标网格重排，标「需微调」但仍可切换。
           </p>
+        )}
+        {!isTier && (
+          <div className="recommend-row">
+            <span>推荐背景</span>
+            <button
+              className="chip"
+              type="button"
+              onClick={async () => {
+                if (await selectBackground(current.recommendBg))
+                  showToast(`已搭配「${current.recommendBgName}」背景`)
+              }}
+            >
+              {current.recommendBgName}
+            </button>
+            {chrome.recommendedRatio && (
+              <span className="recommend-hint">推荐画幅 {chrome.recommendedRatio}</span>
+            )}
+            {doc.kind === 'apps' && (
+              <label className="follow-bg">
+                <input
+                  type="checkbox"
+                  checked={!!doc.followTemplateBg}
+                  onChange={(event) => followBackground(event.target.checked)}
+                />
+                自动搭配
+              </label>
+            )}
+          </div>
         )}
         <div className={`template-grid ${isTier ? 'is-locked' : ''}`}>
           {visibleTemplates.map((template) => {
@@ -365,24 +397,6 @@ export function ThemePanel() {
               : '当前筛选下没有风格，试试关掉「只看适配」。'}
           </p>
         )}
-
-        <div className="recommend-row">
-          <span>推荐背景</span>
-          <button
-            className="chip"
-            type="button"
-            onClick={() => {
-              setBackground(current.recommendBg)
-              showToast(`已搭配「${current.recommendBgName}」背景`)
-            }}
-          >
-            {current.recommendBgName}
-          </button>
-          {chrome.recommendedRatio && (
-            <span className="recommend-hint">推荐画幅 {chrome.recommendedRatio}</span>
-          )}
-          <span className="recommend-hint">切换模板不会改变已选背景</span>
-        </div>
       </div>
 
       <div className="panel-section">

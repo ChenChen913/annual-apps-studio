@@ -96,6 +96,7 @@ try {
   })
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'networkidle' })
   await sleep(300)
+  await page.addStyleTag({content:'.app-toast{visibility:hidden!important}'})
 
   const shots = []
   for (const group of GROUPS) {
@@ -142,16 +143,11 @@ try {
   const poster = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
   await poster.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
     * { box-sizing: border-box; margin: 0 }
-    body { background: #0d1110; }
-    main { display: grid; grid-template-columns: repeat(4, 480px); }
-    figure { position: relative; width: 480px; height: 270px; overflow: hidden }
-    img { display: block; width: 100%; height: 100%; object-fit: cover }
-    figcaption {
-      position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 16px 12px;
-      background: linear-gradient(transparent, rgba(0, 0, 0, .78));
-      color: #fff; font: 500 15px/1.2 "PingFang SC", "Microsoft YaHei", sans-serif;
-      letter-spacing: .04em;
-    }
+    body { background: #f2f4f9; padding:20px; }
+    main { display: grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+    figure { overflow: hidden; border-radius:8px; background:white;box-shadow:0 2px 8px #13152a11; }
+    img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover }
+    figcaption { padding:10px 16px; color:#26233c; font:600 16px/1.4 "PingFang SC","Microsoft YaHei",sans-serif; }
   </style></head><body><main>${cells}</main></body></html>`)
   await poster.waitForTimeout(500)
   await poster.screenshot({ path: join(OUT, 'styles.jpg'), type: 'jpeg', quality: 90, fullPage: true })

@@ -165,7 +165,7 @@ export function createAiIndexDoc(): PosterDoc {
     fontPairing: 'index-song',
     ratio: '4:5',
     exportFormat: 'png',
-    bg: 'photo-forestfog-tall',
+    bg: 'photo-forestfog',
     bgBlur: 2,
     dim: 30,
     color: '#ffffff',

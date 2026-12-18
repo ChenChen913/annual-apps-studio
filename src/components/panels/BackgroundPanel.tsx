@@ -1,17 +1,23 @@
 import { ImagePlus, Loader2, RotateCcw, Search, SlidersHorizontal, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
-import { BACKGROUNDS, BACKGROUND_GROUPS, type BackgroundFamily } from '../../data/backgrounds'
+import {
+  BACKGROUND_MAP,
+  BACKGROUNDS,
+  BACKGROUND_GROUPS,
+  type BackgroundFamily,
+} from '../../data/backgrounds'
 import { processBackgroundFile } from '../../lib/icon'
 import { assertDataImageSize, assertImageFileSize } from '../../lib/limits'
 import { usePosterStore } from '../../store/posterStore'
 import { useUiStore } from '../../store/uiStore'
+import { useBackgroundSelection } from './useBackgroundSelection'
 import { RangeField, SectionTitle } from '../ui'
 
 type Filter = '全部' | BackgroundFamily | '深色' | '浅色'
 
 export function BackgroundPanel() {
   const doc = usePosterStore((state) => state.doc)
-  const setBackground = usePosterStore((state) => state.setBackground)
+  const selectBackground = useBackgroundSelection()
   const applyCustomBackground = usePosterStore((state) => state.applyCustomBackground)
   const useCustomBackground = usePosterStore((state) => state.useCustomBackground)
   const resetBgAdjustments = usePosterStore((state) => state.resetBgAdjustments)
@@ -22,10 +28,8 @@ export function BackgroundPanel() {
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const request = useRef({ serial: 0 })
   const [available, setAvailable] = useState<Set<string> | null>(null)
   useEffect(() => {
-    const pending = request.current
     const refresh = async () => {
       if (navigator.onLine || !('caches' in window)) return setAvailable(null)
       const entries = await Promise.all(
@@ -39,26 +43,10 @@ export function BackgroundPanel() {
     window.addEventListener('online', refresh)
     window.addEventListener('offline', refresh)
     return () => {
-      pending.serial++
       window.removeEventListener('online', refresh)
       window.removeEventListener('offline', refresh)
     }
   }, [])
-  const selectBackground = async (id: string, src?: string) => {
-    const serial = ++request.current.serial
-    const current = usePosterStore.getState().doc
-    if (src) {
-      const image = new Image()
-      image.src = src
-      try {
-        await image.decode()
-      } catch {
-        if (serial === request.current.serial) showToast('图片未下载或加载失败，已保留原背景。请联网重试')
-        return
-      }
-    }
-    if (serial === request.current.serial && current === usePosterStore.getState().doc) setBackground(id)
-  }
 
   const backgrounds = useMemo(() => {
     const value = query.trim().toLowerCase()
@@ -97,12 +85,18 @@ export function BackgroundPanel() {
     }
   }
 
-  const activeBackground = BACKGROUNDS.find((background) => background.id === doc.bg)
+  const activeBackground = BACKGROUND_MAP.get(doc.bg)
 
   return (
     <>
       <div className="panel-section">
-        <SectionTitle icon={<ImagePlus size={13} />}>背景库</SectionTitle>
+        <div className="bg-panel-head">
+          <SectionTitle icon={<ImagePlus size={13} />}>背景库</SectionTitle>{' '}
+          <button className="btn" type="button" onClick={() => fileRef.current?.click()} disabled={busy}>
+            {busy ? <Loader2 className="animate-spin" size={13} /> : <Upload size={13} />}
+            {busy ? '处理中…' : '上传照片'}
+          </button>
+        </div>
         <div className="modal-search mb-2">
           <Search size={14} />
           <input
@@ -118,6 +112,7 @@ export function BackgroundPanel() {
               key={group}
               className={`chip ${filter === group ? 'active' : ''}`}
               type="button"
+              aria-pressed={filter === group}
               onClick={() => setFilter(group)}
             >
               {group}
@@ -128,6 +123,7 @@ export function BackgroundPanel() {
               key={tone}
               className={`chip chip-tone ${filter === tone ? 'active' : ''}`}
               type="button"
+              aria-pressed={filter === tone}
               onClick={() => setFilter(filter === tone ? '全部' : tone)}
             >
               {tone}
@@ -145,7 +141,7 @@ export function BackgroundPanel() {
                 type="button"
                 aria-pressed={active}
                 disabled={Boolean(available && !available.has(background.id))}
-                onClick={() => void selectBackground(background.id, background.src)}
+                onClick={() => void selectBackground(background.id)}
                 title={`${background.family} · ${background.name}`}
               >
                 <span className="bg-thumb">
@@ -203,15 +199,6 @@ export function BackgroundPanel() {
           </p>
         )}
 
-        <button
-          className="btn mt-3 w-full text-[11.5px]"
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          disabled={busy}
-        >
-          {busy ? <Loader2 className="animate-spin" size={13} /> : <Upload size={13} />}
-          {busy ? '处理中…' : '上传自己的照片'}
-        </button>
         <p className="panel-note mt-2">
           背景共 {BACKGROUNDS.length} 张，离线可用已下载的素材。上传照片只保存在你的浏览器里。
         </p>

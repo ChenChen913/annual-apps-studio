@@ -18,13 +18,16 @@
   max-height: 100%;
   color: var(--ink);
   background: #f6f2e7;
+  box-shadow:
+    0 30px 60px -21px #45241045,
+    0 5px 16px #401e0014;
   font-size: max(18px, var(--rc-name));
   line-height: 1.38;
 }
 .todo-sheet {
   width: min(100%, 1150px);
   padding: 2.65em;
-  background: #fff7da;
+  background: #fffdf5;
   font-size: max(18px, var(--td-name));
 }
 .receipt-sheet.is-two-col,
@@ -123,8 +126,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 1em;
-  border-bottom: 2px solid;
-  padding-bottom: 1em;
+  border-bottom: 2px solid #316458;
+  padding-bottom: 0.8em;
 }
 .todo-title {
   font-size: var(--td-title);
@@ -179,4 +182,109 @@
 }
 .ratio-16x9 :is(.receipt-groups, .todo-groups) {
   row-gap: 1em;
+}
+
+.todo-stack {
+  display: grid;
+  gap: 1.2em;
+}
+.todo-sheet {
+  border-top: 0.52em solid #245845;
+  border-radius: 6px;
+}
+.todo-sheet:before {
+  content: '';
+  position: absolute;
+  inset: 1em auto 1em 0;
+  width: 1.45em;
+  background: radial-gradient(ellipse at center, #c9bdab 0%, #ebe3d8 17%, transparent 21%) 0 0/100% 2.6em;
+}
+.todo-title {
+  color: #194536;
+}
+.todo-group-name {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  color: #174838;
+}
+.todo-group-name i {
+  font: 600 0.77em/1.55 var(--font-plex-mono);
+  background: #ffde88;
+  padding: 0 0.4em;
+  border-radius: 0.2em;
+}
+.todo-meta {
+  font: 600 1em/1.35 var(--font-ui);
+  min-width: 6.5em;
+}
+.todo-meta span,
+.todo-meta i {
+  display: block;
+  background: #dae5da;
+  height: 0.32em;
+  border-radius: 1em;
+}
+.todo-meta span {
+  margin-top: 0.42em;
+}
+.todo-meta i {
+  background: #1a694e;
+}
+.todo-item {
+  border-color: #24584538;
+}
+.todo-note {
+  color: #665e50;
+}
+.todo-box {
+  color: #245845;
+}
+.receipt-sheet {
+  font-family: var(--font-mono);
+}
+.receipt-group-name {
+  border-left: 0.36em solid;
+  padding-left: 0.55em;
+  line-height: 1.12;
+}
+.receipt-bars {
+  width: 28%;
+  height: 1.45em;
+  background: repeating-linear-gradient(
+    to right,
+    currentColor 0 2px,
+    transparent 2px 4px,
+    currentColor 4px 10px,
+    transparent 10px 14px,
+    currentColor 14px 17px,
+    transparent 17px 19px,
+    currentColor 19px 20px,
+    transparent 20px 24px
+  );
+}
+.ratio-16x9 .todo-stack {
+  gap: 1em;
+}
+.ratio-16x9 .todo-paper[data-compact='false'] .todo-sheet {
+  font-size: max(23px, var(--td-name));
+  padding-block: 2.2em;
+}
+.ratio-16x9 .todo-paper[data-compact='true'] .todo-item {
+  padding-block: 0.22em;
+}
+.poster:not(.ratio-16x9) .todo-paper[data-compact='false'] .todo-sheet {
+  font-size: max(23px, var(--td-name));
+}
+.poster:not(.ratio-16x9) .receipt-paper[data-compact='false'] .receipt-sheet {
+  font-size: max(25px, var(--rc-name));
+  gap: 1.5em;
+}
+.poster:not(.ratio-16x9) .receipt-paper[data-compact='false'] .receipt-row {
+  padding-block: 0.46em;
+}
+@media print {
+  .receipt-sheet {
+    box-shadow: none;
+  }
 }

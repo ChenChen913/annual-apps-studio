@@ -334,3 +334,27 @@ describe('外观与模板（审查报告 P0-1 / P0-2）', () => {
     expect(store().doc.templateId).toBe('magazine')
   })
 })
+
+
+describe('自动搭配背景', () => {
+  beforeEach(reset)
+  it('首开按风格配图，手选后固定，重新开启可整步撤销', () => {
+    store().applyTemplate('film')
+    expect(store().doc.bg).toBe('studio-tide')
+    store().setBackground('bay')
+    store().applyTemplate('pixel')
+    expect(store().doc.bg).toBe('bay')
+    store().followBackground(true)
+    expect(store().doc.bg).toBe('studio-orbit')
+    store().undo()
+    expect(store().doc).toMatchObject({ bg: 'bay', followTemplateBg: false })
+  })
+  it('上传背景和旧文档不会因切换风格换图', () => {
+    store().applyCustomBackground('data:image/png;base64,iVBORw0KGgo=')
+    store().applyTemplate('film')
+    expect(store().doc.bg).toBe('custom')
+    usePosterStore.setState({ doc: { ...createDefaultDoc(), bg: 'portrait', followTemplateBg: undefined } })
+    store().applyTemplate('magazine')
+    expect(store().doc.bg).toBe('portrait')
+  })
+})

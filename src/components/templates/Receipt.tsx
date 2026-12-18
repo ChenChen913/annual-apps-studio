@@ -18,7 +18,7 @@ export function ReceiptTemplate({ doc, categories }: TemplateProps) {
   } as CSSProperties
 
   return (
-    <div className="receipt-paper">
+    <div className="receipt-paper" data-compact={total > 12}>
       <div className={`paper-layer receipt-sheet ${twoCol ? 'is-two-col' : ''}`} style={style}>
         <header className="receipt-head">
           <h1 className="receipt-title">{doc.title}</h1>
@@ -58,6 +58,7 @@ export function ReceiptTemplate({ doc, categories }: TemplateProps) {
           <span>
             完成 {done}/{total}
           </span>
+          <i className="receipt-bars" aria-hidden="true" />
           <span>剩余 {total - done}</span>
         </div>
 

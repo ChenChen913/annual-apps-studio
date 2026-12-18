@@ -107,6 +107,21 @@ try {
   )
   check(bgPressed, '背景卡片应带 aria-pressed')
 
+  const strip = page.locator('.style-strip')
+  const film = strip.locator('.strip-option').filter({ hasText: '电影' })
+  await film.focus()
+  await page.keyboard.press('Enter')
+  check((await film.getAttribute('aria-pressed')) === 'true', '键盘选择风格后，速选栏应同步选中')
+  const chosen = page.locator('.bg-card[aria-pressed="true"]')
+  check((await chosen.innerText()).includes('暮色归帆'), '电影风格自动搭配暮色归帆')
+  await page.locator('.bg-card').filter({ hasText: '杉林入暮' }).click()
+  await page.waitForSelector('.bg-card[aria-pressed="true"]:has-text("杉林入暮")')
+  await strip.locator('.strip-option').filter({ hasText: '像素' }).click()
+  check((await chosen.innerText()).includes('杉林入暮'), '手选背景后切换风格应保留')
+  await page.click('[data-tab="style"]')
+  await page.getByRole('checkbox', { name: '自动搭配' }).check()
+  await page.click('[data-tab="background"]')
+  check((await chosen.innerText()).includes('月下小町'), '重新开启自动搭配后背景应同步')
   await page.click('.stage-expand')
   await page.waitForSelector('.fullscreen-preview')
   check(await page.evaluate(() => document.querySelector('.fullscreen-preview')?.contains(document.activeElement)), '全屏预览打开后焦点应进入对话框')
@@ -135,9 +150,11 @@ try {
   const contrast = await page.evaluate(() => {
     const rootStyle = getComputedStyle(document.documentElement)
     const paper = rootStyle.getPropertyValue('--paper').trim()
-    const tokens = ['--muted', '--muted-weak', '--signal']
+    const tokens = ['--muted', '--muted-weak', '--signal', '--accent']
     const luminance = (hex) => {
-      const parts = hex.replace('#', '').match(/../g).map((part) => parseInt(part, 16) / 255)
+      const rgb = hex.slice(1)
+      const expanded = rgb.length === 3 ? [...rgb].map(c=>c+c).join('') : rgb
+      const parts = expanded.match(/../g).map((part) => parseInt(part, 16) / 255)
       const [r, g, b] = parts.map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
       return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }

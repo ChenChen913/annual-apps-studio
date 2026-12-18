@@ -1,14 +1,14 @@
 {
-  "name": "我的年度软件 · 海报编辑器",
+  "name": "Annual Studio · 年度海报编辑器",
   "short_name": "年度软件",
-  "description": "把这一年的软件做成一页海报：16 套风格、67 张背景、115 个图标、6 种画幅，可离线编辑和导出。",
+  "description": "把这一年的软件做成一页海报：16 套风格、34 张精选背景、115 个图标、6 种画幅，可离线编辑和导出。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#eef0ea",
-  "theme_color": "#2f6b58",
+  "background_color": "#f2f4f9",
+  "theme_color": "#5148df",
   "icons": [
     {
       "src": "./pwa-192.png",

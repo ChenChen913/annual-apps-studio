@@ -35,6 +35,7 @@ type PosterStore = {
   lastAt: number
   setField: <K extends keyof PosterDoc>(key: K, value: PosterDoc[K], historyKey?: string) => void
   setBackground: (id: string) => void
+  followBackground: (enabled: boolean) => void
   applyCustomBackground: (dataUrl: string) => void
   useCustomBackground: () => void
   renameCategory: (id: string, name: string) => void
@@ -130,17 +131,42 @@ export const usePosterStore = create<PosterStore>()(
         set((state) =>
           // 护栏是渲染层派生（SPEC §3.1）：这里不改写 doc.color，也不暗中压 dim。
           // 用户调多少就是多少；浅底看不清由 Poster 的 pickInk 自动换深/浅文字兜底。
-          withHistory(state, { ...state.doc, bg: id }, 'bg'),
+          withHistory(state, { ...state.doc, bg: id, followTemplateBg: false }, 'bg'),
         ),
 
-      useCustomBackground: () => set((state) => withHistory(state, { ...state.doc, bg: 'custom' }, 'bg')),
+      followBackground: (enabled) =>
+        set((state) => {
+          const doc = state.doc
+          if (doc.kind !== 'apps') return {}
+          return withHistory(
+            state,
+            {
+              ...doc,
+              followTemplateBg: enabled,
+              bg: enabled ? getTemplate(doc.templateId).recommendBg : doc.bg,
+            },
+            'follow-bg',
+          )
+        }),
+      useCustomBackground: () =>
+        set((state) => withHistory(state, { ...state.doc, bg: 'custom', followTemplateBg: false }, 'bg')),
 
       applyCustomBackground: (dataUrl) =>
-        set((state) => withHistory(state, { ...state.doc, customBg: dataUrl, bg: 'custom' }, 'custom-bg')),
+        set((state) =>
+          withHistory(
+            state,
+            { ...state.doc, customBg: dataUrl, bg: 'custom', followTemplateBg: false },
+            'custom-bg',
+          ),
+        ),
 
       renameCategory: (id, name) =>
         set((state) =>
-          withHistory(state, mapCategory(state.doc, id, (category) => ({ ...category, name })), `cat-${id}`),
+          withHistory(
+            state,
+            mapCategory(state.doc, id, (category) => ({ ...category, name })),
+            `cat-${id}`,
+          ),
         ),
 
       addCategory: () =>
@@ -365,6 +391,10 @@ export const usePosterStore = create<PosterStore>()(
             {
               ...state.doc,
               templateId: id,
+              bg:
+                state.doc.kind === 'apps' && state.doc.followTemplateBg
+                  ? template.recommendBg
+                  : state.doc.bg,
               ...layout,
               // 外观只在「切换风格」时由模板显式决定（SPEC §6）：
               // 切画幅 / 导出预设 / 自动适配拿到的 layout 里已经没有这三项。
@@ -394,24 +424,16 @@ export const usePosterStore = create<PosterStore>()(
         }),
 
       loadKindSample: (kind) =>
-        set((state) =>
-          withHistory(state, CONTENT_KINDS[kind].createSample(), `load-${kind}`),
-        ),
+        set((state) => withHistory(state, CONTENT_KINDS[kind].createSample(), `load-${kind}`)),
 
       loadKindBlank: (kind) =>
-        set((state) =>
-          withHistory(state, CONTENT_KINDS[kind].createBlank(), `load-blank-${kind}`),
-        ),
+        set((state) => withHistory(state, CONTENT_KINDS[kind].createBlank(), `load-blank-${kind}`)),
 
       loadAiIndex: () =>
-        set((state) =>
-          withHistory(state, CONTENT_KINDS.creators.createSample(), 'load-ai-index'),
-        ),
+        set((state) => withHistory(state, CONTENT_KINDS.creators.createSample(), 'load-ai-index')),
 
       loadBlankIndex: () =>
-        set((state) =>
-          withHistory(state, CONTENT_KINDS.creators.createBlank(), 'load-blank-index'),
-        ),
+        set((state) => withHistory(state, CONTENT_KINDS.creators.createBlank(), 'load-blank-index')),
 
       setRatio: (ratio) =>
         set((state) => {
@@ -489,11 +511,11 @@ export const usePosterStore = create<PosterStore>()(
         } catch {
           return false
         }
-        set(state => withHistory(state, next, null))
+        set((state) => withHistory(state, next, null))
         return true
       },
 
-      resetAll: () => set(state => withHistory(state, createDefaultDoc(), null)),
+      resetAll: () => set((state) => withHistory(state, createDefaultDoc(), null)),
     }),
     {
       name: 'annual-apps-studio-v2',
