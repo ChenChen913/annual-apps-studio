@@ -13,7 +13,8 @@
  *  2. 预缓存逐条 `add` 并各自 catch。旧版用 `cache.addAll`，它是原子的，
  *     任何一个图标改名都会让整个 install 失败，离线能力静默消失。
  */
-const CACHE_NAME = `annual-apps-studio-${SW_VERSION}`
+const PREFIX = 'annual-apps-studio:' + encodeURIComponent(SW_BASE) + ':'
+const CACHE_NAME = PREFIX + SW_VERSION
 const BUILD_ASSETS = SW_ASSETS
 const PRECACHE = SW_PRECACHE
 
@@ -29,7 +30,8 @@ self.addEventListener('install', (event) => {
           try {
             await cache.add(new Request(url, { cache: 'reload' }))
           } catch (error) {
-            // 单个资源缺失不应该拖垮整个安装流程
+            // 入口和运行时不可缺，安装失败时继续使用旧版本。
+            if (url === SW_BASE || BUILD_ASSETS.includes(url)) throw error
             console.warn('[sw] 预缓存跳过', url, error)
           }
         }),
@@ -43,7 +45,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys()
-      await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+      await Promise.all(keys.filter((key) => key.startsWith(PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)))
       await self.clients.claim()
     })(),
   )
@@ -55,23 +57,24 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
   // 在线图标搜索等跨域请求交给浏览器直接走网络
-  if (url.origin !== self.location.origin) return
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(SW_BASE)) return
 
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
+          if (!response.ok || url.pathname !== SW_BASE) return response
           const copy = response.clone()
           caches.open(CACHE_NAME).then((cache) => cache.put(SW_BASE, copy))
           return response
         })
-        .catch(async () => (await caches.match(SW_BASE, { ignoreVary: true })) ?? Response.error()),
+        .catch(async () => (await (await caches.open(CACHE_NAME)).match(SW_BASE, { ignoreVary: true })) ?? Response.error()),
     )
     return
   }
 
   event.respondWith(
-    caches.match(request, { ignoreVary: true }).then((cached) => {
+    caches.open(CACHE_NAME).then(cache => cache.match(request, { ignoreVary: true })).then((cached) => {
       const network = fetch(request)
         .then((response) => {
           if (response.ok && response.type === 'basic') {

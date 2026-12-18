@@ -16,12 +16,14 @@ import { THEMES, getTemplate } from './data/templates'
 import { CONTENT_KINDS } from './data/contentKinds'
 import { exportPoster, resolveExportScale } from './lib/export'
 import { isEditableTarget } from './lib/keyboard'
-import { getSaveState, subscribeSaveState, type SaveState } from './lib/storage'
+import { commitStorage, DOCUMENT, DRAFTS, downloadRecord, issueKey, getSaveState, subscribeSaveState, type SaveState } from './lib/storage'
 import type { ExportFormat } from './types'
 import { usePosterStore } from './store/posterStore'
 import { useUiStore } from './store/uiStore'
 
 const SAVE_LABEL: Record<SaveState, string> = {
+  loading: '正在恢复…',
+  conflict: '有更新，已暂停保存',
   idle: '自动保存',
   saving: '保存中…',
   saved: '已保存到本机',
@@ -58,7 +60,9 @@ function App() {
   const [exporting, setExporting] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const saveState = useSyncExternalStore(subscribeSaveState, getSaveState, getSaveState)
-  const saveFailed = saveState === 'error' || saveState === 'read-error'
+  const failure = useSyncExternalStore(subscribeSaveState, issueKey, issueKey)
+  const saveFailed = ['error','read-error','conflict'].includes(saveState)
+  const scope = failure === DOCUMENT ? '当前海报' : failure === DRAFTS ? '草稿箱' : '图标库'
   const closeFullscreen = useCallback(() => setFullscreen(false), [])
   const previewScale = Math.min(fitScale * previewZoom, 1)
   const zoomed = previewZoom > 1
@@ -142,7 +146,7 @@ function App() {
 
   return (
     <div className="app-root">
-      <header className="topbar">
+      <header className="topbar" inert={saveState === 'loading'}>
         <div className="brand" aria-label={`ANNUAL ${doc.year}`}>
           <span className="brand-wordmark">ANNUAL</span>
           <span className="brand-issue">{String(doc.year).slice(-2)}</span>
@@ -238,13 +242,21 @@ function App() {
         </div>
       </header>
 
-      {saveState === 'read-error' && (
+      {saveFailed && (
         <div role="alert" className="save-banner">
-          本地存档读取失败，自动保存已暂停，避免用默认内容覆盖原有海报。请刷新页面重试；恢复前不要继续编辑。
+          {scope} · {saveState === 'read-error' ? '本地存档读取失败，已暂停保存。请先备份原始数据。' :
+            saveState === 'conflict' ? '另一标签页已保存更新。请导出本地副本，再载入新版。' : '未保存，请重试或下载备份。'}
+          {saveState === 'error' && <button className="btn" onClick={() => void commitStorage(failure)}>重试写入</button>}
+          <button className="btn" onClick={() => {
+            if (!downloadRecord(failure, saveState !== 'read-error')) showToast('暂无可读取的原始数据，请稍后重试')
+          }}>{saveState === 'read-error' ? '下载原始记录' : '下载本地副本'}</button>
+          <button className="btn" onClick={async () => {
+            if (await useUiStore.getState().askConfirm({title:'重新载入本机存档？', message:'未保存的修改会丢失，请先备份。',confirmLabel:'重新载入'})) location.reload()
+          }}>重新载入</button>
         </div>
       )}
 
-      <main className="studio-main">
+      <main className="studio-main" inert={saveState === 'loading'}>
         <aside className="panel studio-panel">
           <nav className="panel-tabs" role="tablist" aria-label="编辑面板">
             {TABS.map((item, index) => (
@@ -392,7 +404,7 @@ function App() {
             </div>
           </div>
           <div className="stage-foot">
-            {THEMES.length} 套风格 · {BACKGROUNDS.length} 张背景 · {ICON_LIBRARY.length} 个内置图标 · 全部资源本地加载，断网可用。
+            {THEMES.length} 套风格 · {BACKGROUNDS.length} 张背景 · {ICON_LIBRARY.length} 个内置图标 · 离线可用已下载的素材。
           </div>
         </section>
       </main>

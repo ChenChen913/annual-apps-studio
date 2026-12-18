@@ -1,23 +1,31 @@
-import { del, get, set as setDb } from 'idb-keyval'
+import { del, get, set as write, update } from 'idb-keyval'
+import type { PosterDoc } from '../types'
 
-export type SaveState = 'idle' | 'saving' | 'saved' | 'error' | 'read-error'
+export type SaveState = 'idle' | 'saving' | 'saved' | 'error' | 'read-error' | 'conflict' | 'loading'
+type Pending = string | (() => string)
+type Slot = {
+  status: SaveState
+  raw?: unknown
+  pending?: Pending
+  timer?: ReturnType<typeof setTimeout>
+  task?: Promise<boolean>
+}
 
-/**
- * 写入节流窗口。
- *
- * 之前每次 `set` 都会立刻把整份文档 `JSON.stringify` 后写进 IndexedDB。
- * 拖动一个滑块会连续触发几十次 `set`，如果上传过自定义背景（几百 KB 到 2 MB 的
- * data URL），就等于连续序列化并写入几十次。这里把 350ms 内的写入合并成一次。
- */
-const WRITE_DELAY = 350
-
-let snapshot: SaveState = 'idle'
+export const DOCUMENT = 'annual-apps-studio-v2'
+export const DRAFTS = 'annual-apps-drafts-v1'
+const RECOVERY = 'annual-apps-before-replace'
+const slots = new Map<string, Slot>()
 const listeners = new Set<() => void>()
+const priorities: SaveState[] = ['read-error','conflict','error','loading','saving','saved','idle']
 
-function emit(next: SaveState) {
-  if (snapshot === next) return
-  snapshot = next
-  listeners.forEach((listener) => listener())
+function slot(name: string): Slot {
+  if (!slots.has(name)) slots.set(name, { status: 'idle' })
+  return slots.get(name)!
+}
+
+function emit(entry: Slot, status: SaveState) {
+  entry.status = status
+  listeners.forEach(fn => fn())
 }
 
 export function subscribeSaveState(listener: () => void) {
@@ -26,104 +34,125 @@ export function subscribeSaveState(listener: () => void) {
 }
 
 export function getSaveState(): SaveState {
-  return snapshot
+  return priorities.find(status => [...slots.values()].some(s => s.status === status)) ?? 'idle'
 }
 
-const pending = new Map<string, string>()
-let timer: ReturnType<typeof setTimeout> | null = null
-let flushing: Promise<void> | null = null
-/**
- * IndexedDB 读取失败时绝不能继续写入。
- *
- * 之前的实现把读取异常吞成 `null`，界面会以默认文档启动；用户随后改一个字，
- * 默认文档就会被写回同一个 key，把原有海报覆盖掉。这里一旦读到异常就锁死写入，
- * 直到用户刷新页面重新读取成功为止。
- */
-let readBlocked = false
+export function issueKey() {
+  const status = getSaveState()
+  return [...slots].find(([, s]) => s.status === status)?.[0] ?? DOCUMENT
+}
 
-/** AI 渲染页（`?ai=1`）只做一次性渲染，不能读写用户的编辑器存档。 */
+export function blockRead(name: string) {
+  emit(slot(name), 'read-error')
+}
+
 export function isAiRenderPage(search: string) {
   return new URLSearchParams(search).has('ai')
 }
-
-/** 给 AI 渲染页使用的空存储：get 返回 null，set/remove 不落盘。 */
 export const memoryStorage = {
   getItem: () => null,
   setItem: () => {},
   removeItem: () => {},
 }
 
-async function flush() {
-  if (readBlocked) {
-    pending.clear()
-    return
-  }
-  if (flushing) await flushing
-  if (!pending.size) return
-  const entries = [...pending]
-  pending.clear()
-  flushing = (async () => {
-    try {
-      await Promise.all(entries.map(([name, value]) => setDb(name, value)))
-      emit(pending.size ? 'saving' : 'saved')
-    } catch (error) {
-      console.warn('本地数据保存失败，建议导出项目文件备份。', error)
-      emit('error')
-    } finally {
-      flushing = null
+class Conflict extends Error {}
+
+// 一个键只有一个写入者。事务中核对上次读取的完整记录，旧版本没有 revision 也能检测冲突。
+export async function commitStorage(name: string): Promise<boolean> {
+  const s = slot(name)
+  clearTimeout(s.timer)
+  if (s.task) return s.task
+  if (['read-error','conflict','loading'].includes(s.status)) return false
+  if (!s.pending) return true
+  const drain = async () => {
+    while (s.pending !== undefined) {
+      const data = s.pending
+      s.pending = undefined
+      try {
+        const text = typeof data === 'function' ? data() : data
+        await update(name, current => {
+          if (current !== s.raw) throw new Conflict()
+          return text
+        })
+        s.raw = text
+      } catch (error) {
+        s.pending ??= data
+        emit(s, error instanceof Conflict ? 'conflict' : 'error')
+        return false
+      }
     }
-  })()
-  await flushing
+    emit(s, 'saved')
+    return true
+  }
+  s.task = drain().finally(() => { s.task = undefined })
+  return s.task
 }
 
-/** 立刻把待写内容落盘（页面隐藏 / 关闭前调用）。 */
 export function flushStorage() {
-  if (timer) {
-    clearTimeout(timer)
-    timer = null
-  }
-  void flush()
+  for (const name of slots.keys()) void commitStorage(name)
 }
 
 export const idbStorage = {
-  getItem: async (name: string) => {
+  async getItem(name: string) {
+    const s = slot(name)
+    emit(s,'loading')
     try {
-      const value = (await get(name)) as unknown
-      if (value === undefined || value === null) return null
-      if (typeof value !== 'string') throw new Error('本地数据不是字符串')
-      // Zustand 会在 storage 返回之后才 JSON.parse；如果这里不先校验，
-      // 损坏的 JSON 会变成「读取失败但未锁写」，后续仍可能覆盖原数据。
-      JSON.parse(value)
-      return value
-    } catch (error) {
-      readBlocked = true
-      console.warn(
-        '本地数据读取失败，已暂停自动保存，避免覆盖原有内容。请刷新页面重试。',
-        error,
-      )
-      emit('read-error')
+      s.raw = await get(name)
+      if (s.raw !== undefined) {
+        if (typeof s.raw !== 'string') throw new Error()
+        const record = JSON.parse(s.raw)
+        if (!record?.state || typeof record.state !== 'object') throw new Error()
+        if (name === DOCUMENT) {
+          if (record.version > 4 || record.state.doc?.schemaVersion > 4 || !record.state.doc) throw new Error()
+          if (record.version !== 4) await write(name + '-migration-backup', s.raw)
+        }
+        if (name === DRAFTS && (!Array.isArray(record.state.drafts) || record.version > 0)) throw new Error()
+      }
+      emit(s,'idle')
+      return (s.raw as string | undefined) ?? null
+    } catch {
+      blockRead(name)
       return null
     }
   },
-  setItem: async (name: string, value: string) => {
-    if (readBlocked) return
-    pending.set(name, value)
-    emit('saving')
-    if (timer) clearTimeout(timer)
-    timer = setTimeout(() => {
-      timer = null
-      void flush()
-    }, WRITE_DELAY)
+  setItem(name: string, value: Pending) {
+    const s = slot(name)
+    if (s.status === 'read-error' || s.status === 'loading') return
+    s.pending = value
+    if (s.status === 'conflict') return
+    if (s.status !== 'error') emit(s, 'saving')
+    clearTimeout(s.timer)
+    s.timer = setTimeout(() => void commitStorage(name), 350)
   },
-  removeItem: async (name: string) => {
-    if (readBlocked) return
-    pending.delete(name)
-    try {
-      await del(name)
-    } catch {
-      // 删不掉不影响使用，下次写入会覆盖
-    }
+  async removeItem(name: string) {
+    const s = slot(name)
+    if (!await commitStorage(name)) return
+    await del(name)
+    s.raw = undefined
+    emit(s, 'idle')
   },
+}
+
+export function downloadRecord(name: string, local = false) {
+  const s = slot(name)
+  const text = local && s.pending ? (typeof s.pending === 'function' ? s.pending() : s.pending) : s.raw
+  if (text === undefined) return false
+  const url = URL.createObjectURL(new Blob([typeof text === 'string' ? text : JSON.stringify(text)], {type:'application/json'}))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name + '-backup.json'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  return true
+}
+
+export type RestorePoint = { doc: PosterDoc; time: number; source: string }
+export const readRecovery = () => get<RestorePoint>(RECOVERY)
+export async function saveRecovery(doc: PosterDoc, source: string) {
+  if (!await commitStorage(DOCUMENT)) throw new Error('当前项目未能安全保存，请先备份或重试')
+  const point = { doc, time: Date.now(), source }
+  await write(RECOVERY, point)
+  return point
 }
 
 if (typeof window !== 'undefined') {

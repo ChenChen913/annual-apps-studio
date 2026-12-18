@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   set: vi.fn(),
+  update: vi.fn(),
   del: vi.fn(),
 }))
 
@@ -37,7 +38,7 @@ describe('IndexedDB 存储保护', () => {
     expect(storage.getSaveState()).toBe('read-error')
     await storage.idbStorage.setItem('annual-apps-studio-v2', '{"doc":{}}')
     await new Promise((resolve) => setTimeout(resolve, 10))
-    expect(mocks.set).not.toHaveBeenCalled()
+    expect(mocks.update).not.toHaveBeenCalled()
   })
 
   it('读取失败后拒绝写入，避免默认文档覆盖原存档', async () => {
@@ -48,7 +49,7 @@ describe('IndexedDB 存储保护', () => {
     await storage.idbStorage.setItem('annual-apps-studio-v2', '{"doc":{"title":"默认"}}')
     await new Promise((resolve) => setTimeout(resolve, 10))
 
-    expect(mocks.set).not.toHaveBeenCalled()
+    expect(mocks.update).not.toHaveBeenCalled()
     expect(storage.getSaveState()).toBe('read-error')
   })
 
@@ -57,10 +58,44 @@ describe('IndexedDB 存储保护', () => {
     const storage = await loadStorage()
 
     expect(await storage.idbStorage.getItem('annual-apps-studio-v2')).toBeNull()
+    mocks.update.mockImplementationOnce(async (_name, fn) => {
+      expect(fn(undefined)).toBe('{"doc":{}}')
+    })
     await storage.idbStorage.setItem('annual-apps-studio-v2', '{"doc":{}}')
     await new Promise((resolve) => setTimeout(resolve, 420))
 
-    expect(mocks.set).toHaveBeenCalledWith('annual-apps-studio-v2', '{"doc":{}}')
+    expect(mocks.update).toHaveBeenCalledTimes(1)
+    expect(storage.getSaveState()).toBe('saved')
+  })
+
+  it('不同键的成功不能清除失败，保留副本重试', async () => {
+    const s = await loadStorage()
+    mocks.update.mockRejectedValueOnce(new Error('quota'))
+    s.idbStorage.setItem(s.DRAFTS, 'draft')
+    expect(await s.commitStorage(s.DRAFTS)).toBe(false)
+    s.idbStorage.setItem(s.DOCUMENT, 'doc')
+    await s.commitStorage(s.DOCUMENT)
+    expect(s.getSaveState()).toBe('error')
+    expect(await s.commitStorage(s.DRAFTS)).toBe(true)
+    expect(s.getSaveState()).toBe('saved')
+  })
+
+  it('已被另一个标签页改写时禁止旧副本覆盖', async () => {
+    const s = await loadStorage()
+    mocks.update.mockImplementationOnce(async (_k, fn) => fn('remote'))
+    s.idbStorage.setItem(s.DOCUMENT,'local')
+    expect(await s.commitStorage(s.DOCUMENT)).toBe(false)
+    expect(s.getSaveState()).toBe('conflict')
+    expect(await s.commitStorage(s.DOCUMENT)).toBe(false)
+  })
+
+  it('只序列化最后一次的快照', async () => {
+    const s = await loadStorage()
+    const stringify = vi.fn(() => 'doc')
+    mocks.update.mockImplementationOnce(async (_k, fn) => fn(undefined))
+    for (let i=0;i<20;i++) s.idbStorage.setItem(s.DOCUMENT, stringify)
+    await s.commitStorage(s.DOCUMENT)
+    expect(stringify).toHaveBeenCalledTimes(1)
   })
 
   it('AI 渲染页使用空存储，不碰用户存档', async () => {

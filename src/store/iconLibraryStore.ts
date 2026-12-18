@@ -1,7 +1,7 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persist } from 'zustand/middleware'
 import { uid } from '../lib/id'
-import { idbStorage } from '../lib/storage'
+import { delayedStorage } from '../lib/persist'
 
 export type SavedIcon = {
   id: string
@@ -75,7 +75,7 @@ export const useIconLibraryStore = create<IconLibraryStore>()(
     {
       name: 'annual-apps-studio-icon-library',
       version: 1,
-      storage: createJSONStorage(() => idbStorage),
+      storage: delayedStorage<Pick<IconLibraryStore,'saved' | 'favorites' | 'recents'>>(),
       partialize: (state) => ({ saved: state.saved, favorites: state.favorites, recents: state.recents }),
     },
   ),

@@ -42,17 +42,17 @@ function sanitizeYear(value: unknown, fallback: number) {
 function sanitizeFooter(input: unknown, fallback: PosterFooter): PosterFooter {
   const raw = input && typeof input === 'object' ? (input as Record<string, unknown>) : {}
   return {
-    note: text(raw.note, fallback.note).slice(0, 80),
-    credit: text(raw.credit, fallback.credit).slice(0, 40),
-    promo: text(raw.promo, fallback.promo).slice(0, 40),
-    promoName: text(raw.promoName, fallback.promoName).slice(0, 40),
+    note: text(raw.note, fallback.note),
+    credit: text(raw.credit, fallback.credit),
+    promo: text(raw.promo, fallback.promo),
+    promoName: text(raw.promoName, fallback.promoName),
   }
 }
 
 function sanitizeApp(input: unknown): AppItem | null {
   if (!input || typeof input !== 'object') return null
   const app = input as Record<string, unknown>
-  const name = text(app.name, '').slice(0, 30)
+  const name = text(app.name, '')
   const libraryId = typeof app.libraryId === 'string' ? app.libraryId : null
   const iconSrc = typeof app.iconSrc === 'string' && app.iconSrc.startsWith('data:image/') ? app.iconSrc : null
   const tags = Array.isArray(app.tags)
@@ -69,10 +69,10 @@ function sanitizeApp(input: unknown): AppItem | null {
     name: name || '未命名',
     libraryId,
     iconSrc,
-    note: text(app.note, '').slice(0, 90),
+    note: text(app.note, ''),
     rating: Math.round(rating),
     tags,
-    subtitle: text(app.subtitle, '').slice(0, 30),
+    subtitle: text(app.subtitle, ''),
     year:
       typeof app.year === 'number' && Number.isFinite(app.year)
         ? Math.round(clampNumber(app.year, 0, 0, 2999)) || null
@@ -91,7 +91,7 @@ function sanitizeCategory(input: unknown): Category | null {
     : []
   return {
     id: typeof category.id === 'string' && category.id ? category.id : uid('cat'),
-    name: text(category.name, '未命名分类').slice(0, 20),
+    name: text(category.name, '未命名分类'),
     apps,
   }
 }
@@ -107,6 +107,7 @@ export function sanitizeDoc(input: unknown): PosterDoc {
   if (!input || typeof input !== 'object') throw new Error('项目文件内容为空或格式不正确')
   let raw = input as Record<string, unknown>
 
+  if (typeof raw.schemaVersion === 'number' && raw.schemaVersion > 4) throw new Error('请使用更高版本的编辑器打开此项目')
   // v4 项目文件：从 pages 里取当前页
   if (Array.isArray(raw.pages)) {
     const pages = raw.pages.filter((page): page is Record<string, unknown> =>
@@ -170,7 +171,7 @@ export function sanitizeDoc(input: unknown): PosterDoc {
   return {
     schemaVersion: 4,
     kind,
-    title: text(raw.title, defaults.title).slice(0, 60),
+    title: text(raw.title, defaults.title),
     year: sanitizeYear(raw.year, defaults.year),
     footer: sanitizeFooter(raw.footer, defaults.footer),
     templateId,

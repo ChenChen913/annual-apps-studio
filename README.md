@@ -1,6 +1,5 @@
 # 我的年度软件 · 海报编辑器
 
-[![Deploy](https://github.com/ChenChen913/annual-apps-studio/actions/workflows/deploy.yml/badge.svg)](https://github.com/ChenChen913/annual-apps-studio/actions/workflows/deploy.yml)
 [![CI](https://github.com/ChenChen913/annual-apps-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/ChenChen913/annual-apps-studio/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ChenChen913/annual-apps-studio?color=2f6b58)](https://github.com/ChenChen913/annual-apps-studio/releases)
 
@@ -57,7 +56,7 @@
 - **草稿箱**：最多 20 份手动存档，同名覆盖；载入时过一遍数据校验。旧草稿缺 `kind` / 背景参数字段会自动补默认值，无法解析的草稿保留并标记为「数据异常」，可手动删除。
 - **项目文件**：导出为单个 `.yearapps`（JSON），可再次导入；导入时校验结构、颜色、背景引用、旧版本字段与体积（文件 32MB 以内，单图与合计图片数据也有上限）。当前 UI 只支持单页，包含多页的文件会被明确拒绝，避免静默丢页。
 - **PWA**：生产构建可安装，首次加载后离线可用。
-- **离线边界**：模板、背景、内置图标、字体全部本地加载；只有「在线搜索图标」需要网络，不联网不影响编辑、保存与导出。
+- **离线边界**：离线可用已下载的素材。首次使用其他背景、字体、图标及在线搜索时需联网。
 
 ---
 

@@ -94,6 +94,8 @@ function serviceWorkerPlugin(): Plugin {
       const version = createHash('sha256')
         .update(files.join('|'))
         .update(precache.join('|'))
+        .update(readFileSync(fileURLToPath(new URL('./scripts/sw.template.js', import.meta.url))))
+        .update(PRECACHE.map(file => createHash('sha256').update(readFileSync(join(PUBLIC_DIR, file))).digest('hex')).join('|'))
         .update(BASE)
         .digest('hex')
         .slice(0, 10)
@@ -146,4 +148,3 @@ export default defineConfig({
     },
   },
 })
-

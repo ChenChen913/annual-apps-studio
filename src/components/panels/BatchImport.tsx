@@ -31,15 +31,11 @@ export function BatchImport() {
 
   const spec = CONTENT_KINDS[doc.kind]
   const defaultGroup = doc.categories[0]?.name ?? `新${spec.sectionLabel}`
-  const groups = useMemo(
-    () =>
-      parseBatchInput(text, {
-        defaultGroup,
-        allowNote: true,
-        allowSubtitle: spec.showSubtitle,
-      }),
-    [text, defaultGroup, spec.showSubtitle],
-  )
+  const {groups, issues} = useMemo(() => {
+    const issues: string[] = []
+    const groups = parseBatchInput(text, {defaultGroup, allowSubtitle: spec.showSubtitle, noteMax: spec.noteMax, issues})
+    return {groups, issues}
+  }, [text, defaultGroup, spec])
   const total = countBatchEntries(groups)
 
   const close = () => {
@@ -48,7 +44,7 @@ export function BatchImport() {
   }
 
   const submit = () => {
-    if (!total) return
+    if (!total || issues.length) return
     batchAddApps(groups)
     showToast(`已导入 ${total} 个${spec.entryLabel}，可 Ctrl+Z 撤销`)
     close()
@@ -80,6 +76,7 @@ export function BatchImport() {
             aria-label={`批量导入${spec.entryLabel}`}
             onChange={(event) => setText(event.target.value)}
           />
+          {!!issues.length && <p role="alert" className="panel-warning">请先修正 {issues.length} 处问题。{issues.slice(0,4).join('，')}</p>}
           <div className="batch-actions">
             <span className="panel-note">
               {total} 个{spec.entryLabel} · {groups.length} 个{spec.sectionLabel}
@@ -87,7 +84,7 @@ export function BatchImport() {
             <button className="btn" type="button" onClick={close}>
               取消
             </button>
-            <button className="btn btn-primary" type="button" disabled={!total} onClick={submit}>
+            <button className="btn btn-primary" type="button" disabled={!total || issues.length > 0} onClick={submit}>
               导入
             </button>
           </div>

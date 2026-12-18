@@ -266,10 +266,13 @@ describe('模板与画幅', () => {
 describe('导入导出', () => {
   beforeEach(reset)
 
-  it('导入完整文档会重置撤销栈', () => {
+  it('导入是一次可撤销、可重做的整体替换', () => {
     store().setField('title', '临时', 'title')
+    const before = store().doc
     store().importDoc(createAiIndexDoc())
-    expect(store().past).toHaveLength(0)
+    store().undo()
+    expect(store().doc).toEqual(before)
+    store().redo()
     expect(store().future).toHaveLength(0)
     expect(store().doc.categories).toHaveLength(8)
   })

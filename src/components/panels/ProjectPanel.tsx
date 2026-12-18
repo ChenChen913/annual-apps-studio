@@ -1,9 +1,10 @@
 import { Archive, Download, FileJson, FileText, FolderOpen, Loader2, Printer, RotateCcw, Save, Trash2 } from 'lucide-react'
-import { useRef, useState, type ChangeEvent } from 'react'
+import { commitStorage, DRAFTS, readRecovery, saveRecovery, type RestorePoint } from '../../lib/storage'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { EXPORT_PRESETS } from '../../data/presets'
 import { CONTENT_KINDS } from '../../data/contentKinds'
 import { getCanvas } from '../../data/ratios'
-import { downloadProjectFile, readProjectFile } from '../../lib/project'
+import { downloadProjectFile, readProjectFile, sanitizeDoc } from '../../lib/project'
 import { assertProjectFileSize } from '../../lib/limits'
 import type { Draft } from '../../lib/drafts'
 import { downloadMarkdown, downloadPlainText } from '../../lib/markdown'
@@ -69,35 +70,64 @@ export function ProjectPanel() {
     }
   }
 
+  const [point, setPoint] = useState<RestorePoint>()
+  const submitting = useRef(false)
+  useEffect(() => {
+    let active = true
+    void readRecovery().then(value => {
+      if (active && value?.doc) setPoint(value)
+    }).catch(() => showToast('恢复点读取失败'))
+    return () => { active = false }
+  }, [showToast])
+
+  const replace = async (next: typeof doc, source: string) => {
+    try {
+      const valid = sanitizeDoc(next)
+      if (usePosterStore.getState().doc !== doc) return showToast('海报已经变化，请重新确认')
+      const backup = await saveRecovery(doc, source)
+      setPoint(backup)
+      if (usePosterStore.getState().doc !== doc) return showToast('海报已经变化，已取消替换')
+      if (importDoc(valid)) showToast(source + '完成，可撤销或从项目面板恢复')
+    } catch {
+      showToast('文档异常或恢复点写入失败，已保留当前海报，请导出备份')
+    }
+  }
+
   const handleImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
-    try {
-      assertProjectFileSize(file.size)
-    } catch (error) {
-      showToast(error instanceof Error ? error.message : '项目文件过大')
-      return
-    }
-    const confirmed = await askConfirm({
-      title: '导入项目文件？',
-      message: '导入会覆盖当前海报的全部内容。建议先导出一份当前项目，或用 Ctrl / Cmd + Z 撤销。',
-      confirmLabel: '导入并覆盖',
-    })
-    if (!confirmed) return
     setBusy(true)
     try {
+      assertProjectFileSize(file.size)
       const next = await readProjectFile(file)
-      if (!importDoc(next)) {
-        showToast('项目文件内容不完整，已保留当前海报')
-        return
-      }
-      showToast('项目已导入')
+      if (await askConfirm({
+        title: '导入项目文件？',
+        message: '将替换当前海报并更新恢复点。可按 Ctrl / Cmd + Z 撤销，刷新后仍可从项目面板恢复上一次替换前的内容。',
+        confirmLabel: '导入并覆盖',
+      })) await replace(next, '项目导入')
     } catch (error) {
-      console.error(error)
       showToast(error instanceof Error ? error.message : '项目文件读取失败')
     } finally {
       setBusy(false)
+    }
+  }
+
+  const submitDraft = async () => {
+    if (submitting.current) return
+    submitting.current = true
+    try {
+      const name = draftName.trim() || doc.title.trim() || '未命名草稿'
+      const previous = drafts.find(d => d.name === name) ?? (drafts.length >= 20 ? drafts.at(-1) : undefined)
+      if (previous && !await askConfirm({
+        title: '替换已有草稿？', message: '保存后将替换「' + previous.name + '」。', confirmLabel: '确认保存'
+      })) return
+      const draft = saveDraft(name, doc)
+      if (!await commitStorage(DRAFTS)) return showToast('草稿未保存，请重试或导出备份')
+      showToast('已保存草稿「' + draft.name + '」')
+      setSavingDraft(false)
+    } finally {
+      submitting.current = false
     }
   }
 
@@ -120,13 +150,17 @@ export function ProjectPanel() {
           </div>
         </div>
         <p className="panel-note">
-          当前内容会自动保存到浏览器本地数据库（IndexedDB），刷新或关闭页面都不会丢失。上传的图片也包含在项目里。
+          内容保存在本机浏览器，清理网站数据会丢失存档。请定期导出含图片的项目文件。
         </p>
         <div className="mt-3 flex flex-col gap-2">
           <button className="btn w-full" type="button" onClick={handleExport}>
             <FileJson size={14} />
             导出项目文件
           </button>
+          {point && <button className="btn" type="button" onClick={async () => {
+            if (await askConfirm({title: '恢复上次替换前的海报？', message: point.doc.title, confirmLabel: '恢复海报'}))
+              await replace(point.doc, '恢复')
+          }}>恢复{point.source}前的海报 · {formatDraftTime(point.time)}</button>}
           <button
             className="btn w-full"
             type="button"
@@ -222,9 +256,7 @@ export function ProjectPanel() {
               onKeyDown={(event) => {
                 if (event.key === 'Enter') {
                   event.preventDefault()
-                  const draft = saveDraft(draftName, doc)
-                  showToast(`已保存草稿「${draft.name}」`)
-                  setSavingDraft(false)
+                  if (!event.nativeEvent.isComposing) void submitDraft()
                 }
               }}
               autoFocus
@@ -232,11 +264,7 @@ export function ProjectPanel() {
             <button
               className="btn btn-primary px-3 text-[11px]"
               type="button"
-              onClick={() => {
-                const draft = saveDraft(draftName, doc)
-                showToast(`已保存草稿「${draft.name}」`)
-                setSavingDraft(false)
-              }}
+              onClick={() => void submitDraft()}
             >
               保存
             </button>
@@ -266,12 +294,7 @@ export function ProjectPanel() {
                         confirmLabel: '载入草稿',
                       })
                       if (!confirmed) return
-                      const loaded = importDoc(JSON.parse(JSON.stringify(draft.doc)) as typeof doc)
-                      if (!loaded) {
-                        showToast('草稿内容不完整，已保留当前海报')
-                        return
-                      }
-                      showToast(`已载入草稿「${draft.name || '未命名草稿'}」`)
+                      await replace(draft.doc, '草稿载入')
                     }}
                   >
                     载入
@@ -288,7 +311,7 @@ export function ProjectPanel() {
                       })
                       if (!confirmed) return
                       removeDraft(draft.id)
-                      showToast('草稿已删除')
+                      showToast(await commitStorage(DRAFTS) ? '草稿已删除' : '删除未保存')
                     }}
                     aria-label={`删除草稿 ${draft.name || '未命名草稿'}`}
                   >
@@ -316,7 +339,7 @@ export function ProjectPanel() {
               })
               if (!confirmed) return
               removeAllDrafts()
-              showToast('草稿箱已清空')
+              showToast(await commitStorage(DRAFTS) ? '草稿箱已清空' : '清空未保存')
             }}
           >
             <Trash2 size={12} />
@@ -357,7 +380,7 @@ export function ProjectPanel() {
           onClick={async () => {
             const confirmed = await askConfirm({
               title: '恢复默认海报？',
-              message: '当前标题、分类、图标、背景和排版都会被清空，草稿箱不受影响。',
+              message: '当前标题、分类、图标、背景和排版都会被清空，草稿箱不受影响，可撤销。',
               confirmLabel: '恢复默认',
               tone: 'danger',
             })

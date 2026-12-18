@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -83,3 +86,69 @@ jobs:
           path: test-results/visual
           if-no-files-found: ignore
           retention-days: 14
+
+  deploy:
+    needs: [check, visual]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 读取 Pages 基址
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: 构建（子路径部署）
+        run: npm run build
+        env:
+          VITE_BASE: ${{ steps.pages.outputs.base_path }}/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      # GitHub 的产物接口有时会延迟几秒才索引到刚上传的 artifact，
+      # deploy-pages 立刻查询会误报 “No artifacts named github-pages”
+      - name: 等待 Pages 产物可查询
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 30); do
+            count=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+              --jq '[.artifacts[] | select(.name == "github-pages")] | length' || echo -1)
+            if [ "$count" -eq 1 ]; then
+              echo "Pages 产物已就绪"
+              sleep 2
+              exit 0
+            fi
+            echo "等待 Pages 产物（第 $attempt 次，当前 $count 个）"
+            sleep 2
+          done
+          echo "Pages 产物在 60 秒内仍未就绪" >&2
+          exit 1
+
+      - name: 核对最新提交
+        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+
+      - name: 发布
+        id: deployment
+        uses: actions/deploy-pages@v4

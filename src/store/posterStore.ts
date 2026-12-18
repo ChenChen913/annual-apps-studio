@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
+import { persist } from 'zustand/middleware'
 import { createDefaultDoc } from '../data/defaultProject'
 import { defaultFontPairing, fontPairingScope, getPosterFonts, sanitizeFontPairing } from '../data/fonts'
 import { CONTENT_KINDS } from '../data/contentKinds'
@@ -9,7 +9,8 @@ import { uid } from '../lib/id'
 import { matchLibraryIcon } from '../lib/iconMatch'
 import { sanitizeDoc } from '../lib/project'
 import type { BatchGroup } from '../lib/batchImport'
-import { idbStorage, isAiRenderPage, memoryStorage } from '../lib/storage'
+import { delayedStorage } from '../lib/persist'
+import { blockRead, DOCUMENT } from '../lib/storage'
 import type {
   AppItem,
   Category,
@@ -488,11 +489,11 @@ export const usePosterStore = create<PosterStore>()(
         } catch {
           return false
         }
-        set({ doc: next, past: [], future: [], lastKey: null, lastAt: 0 })
+        set(state => withHistory(state, next, null))
         return true
       },
 
-      resetAll: () => set({ doc: createDefaultDoc(), past: [], future: [], lastKey: null, lastAt: 0 }),
+      resetAll: () => set(state => withHistory(state, createDefaultDoc(), null)),
     }),
     {
       name: 'annual-apps-studio-v2',
@@ -508,16 +509,14 @@ export const usePosterStore = create<PosterStore>()(
         }
         return state
       },
-      storage: createJSONStorage(() =>
-        typeof window !== 'undefined' && isAiRenderPage(window.location.search)
-          ? memoryStorage
-          : idbStorage,
-      ),
+      storage: delayedStorage<{ doc?: Partial<PosterDoc> }>(),
       merge: (persisted, current) => {
+        if (persisted == null) return current
         try {
           const doc = sanitizeDoc((persisted as { doc?: unknown })?.doc)
           return { ...current, doc }
         } catch {
+          blockRead(DOCUMENT)
           return current
         }
       },
