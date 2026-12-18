@@ -47,7 +47,7 @@
     if (count && typeof window.setDataSize === "function") window.setDataSize(count);
     if (!variant) return;
     var current = null;
-    try { current = APP_STATE.layoutVariant; } catch (error) { /* 页面尚未初始化 */ }
+    try { current = APP_STATE.layoutVariant; } catch { /* 页面尚未初始化 */ }
     if (current !== variant && typeof window.toggleLayoutVariant === "function") {
       window.toggleLayoutVariant();
     }
@@ -57,13 +57,13 @@
     var index = -1;
     try {
       index = STYLES_CONFIG.findIndex(function (item) { return item.id === style; });
-    } catch (error) { /* 页面尚未初始化 */ }
+    } catch { /* 页面尚未初始化 */ }
     if (index >= 0 && typeof window.selectStyle === "function") window.selectStyle(index);
     if (count && typeof window.setCount === "function") window.setCount(count);
     if (rawRatio && typeof window.setAspect === "function") window.setAspect(ratioForPage());
     if (!variant) return;
     var current = null;
-    try { current = currentVariant; } catch (error) { /* 页面尚未初始化 */ }
+    try { current = currentVariant; } catch { /* 页面尚未初始化 */ }
     if (current !== variant && typeof window.toggleVariant === "function") {
       window.toggleVariant();
     }
@@ -80,7 +80,7 @@
       if (rawRatio) state.ratio = ratioForPage();
       if (variant) state.variant = variant === "B" ? 1 : 0;
       if (typeof window.renderPoster === "function") window.renderPoster();
-    } catch (error) { /* 页面尚未初始化 */ }
+    } catch { /* 页面尚未初始化 */ }
   }
 
   function applyList() {
@@ -107,7 +107,7 @@
         currentVariant = variant;
         if (typeof window.renderPosterContent === "function") window.renderPosterContent();
       }
-    } catch (error) { /* 页面尚未初始化 */ }
+    } catch { /* 页面尚未初始化 */ }
   }
 
   function applyMusic() {
@@ -134,7 +134,7 @@
       }
 
       if (typeof window.renderPoster === "function") window.renderPoster();
-    } catch (error) { /* 页面尚未初始化 */ }
+    } catch { /* 页面尚未初始化 */ }
   }
 
   function apply() {

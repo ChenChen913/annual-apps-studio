@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+import { measurePoster } from '../src/lib/measure.mjs'
 const PORT = 4178
 const CANDIDATES = [
   process.env.CHROME_PATH,
@@ -105,7 +106,7 @@ const TEMPLATE_FONT_MIN = {
   receipt: { title: 38, cat: 10, name: 9, note: 8 },
   todo: { title: 40, cat: 11, name: 10, note: 11 },
   index: { title: 46, cat: 12, name: 11, note: 14 },
-  shelf: { name: 8.5 },
+
   tier: { note: 13 },
 }
 
@@ -127,9 +128,19 @@ const ROLE_SELECTORS = {
   y2k: { title: '.y2k-title', cat: '.y2k-cat-head', name: '.y2k-name .cap-name' },
   film: { title: '.film-title', cat: '.film-cat-head h2', name: '.film-name' },
   newspaper: { title: '.np-title', cat: '.np-cat-head span', name: '.np-name' },
-  receipt: { title: '.receipt-title', cat: '.receipt-group-name', name: '.receipt-name', note: '.receipt-note' },
+  receipt: {
+    title: '.receipt-title',
+    cat: '.receipt-group-name',
+    name: '.receipt-name',
+    note: '.receipt-note',
+  },
   todo: { title: '.todo-title', cat: '.todo-group-name', name: '.todo-name', note: '.todo-note' },
-  coverWall: { title: '.cw-title', cat: null, name: '.cover-caption b' },
+  coverWall: {
+    title: '.cw-title',
+    cat: '.cw-body h2',
+    name: '.cover-caption b',
+    note: '.cover-caption span',
+  },
   shelf: { title: '.shelf-head h1', cat: '.shelf-label b', name: '.shelf-spine-text b' },
   tier: { title: '.tier-title', cat: '.tier-label b', name: '.tier-name', note: '.tier-note' },
 }
@@ -138,9 +149,7 @@ const ROLE_SELECTORS = {
  * 已知且记录在案的偏差：命中时只警告。
  * 每一条都对应 SPEC `style-consistency.md` §9.2 的一行，修完要同步删掉这里。
  */
-const KNOWN_DEVIATIONS = [
-  { role: 'name', template: 'shelf', why: '书脊文字压在封面图上，对比度不可控（§9.2 第 7 条，留给 L3）' },
-]
+const KNOWN_DEVIATIONS = []
 
 function isKnown(role, template) {
   return KNOWN_DEVIATIONS.some((item) => item.role === role && item.template === template)
@@ -248,7 +257,7 @@ function survey(selectors) {
       const roles = {}
       for (const [role, selector] of Object.entries(map)) {
         roles[role] = selector ? describe(poster.querySelector(selector)) : null
-        if (selector && !roles[role]) roles[role] = 'missing'
+        if (selector && !roles[role] && !(role === 'note' && !poster.dataset.notes)) roles[role] = 'missing'
       }
 
       const foot = poster.querySelector('.poster-foot')
@@ -372,10 +381,7 @@ async function auditQuality(page, snapshot) {
       )
     }
     if (bottom < insetY - 1) {
-      report(
-        'footer',
-        `${label}: 页脚底部留白 ${bottom.toFixed(0)}px < 安全区 ${insetY.toFixed(0)}px`,
-      )
+      report('footer', `${label}: 页脚底部留白 ${bottom.toFixed(0)}px < 安全区 ${insetY.toFixed(0)}px`)
     }
   }
 
@@ -405,6 +411,11 @@ async function auditQuality(page, snapshot) {
   }
 
   // ---- 对比度（SPEC §3.1）：按实际渲染像素取表面色
+  // 隐藏字形和文字阴影后采集同一位置的底色，避免把文字本身当作表面色。
+  const hideText = await page.addStyleTag({
+    content:
+      '.preview-frame .poster *{-webkit-text-fill-color:transparent !important;text-shadow:none !important}',
+  })
   const viewport = page.viewportSize()
   for (const [role, node] of Object.entries(snapshot.roles)) {
     if (!node || node === 'missing' || typeof node !== 'object') continue
@@ -451,8 +462,8 @@ async function auditQuality(page, snapshot) {
       )
     }
   }
+  await hideText.evaluate((element) => element.remove())
 }
-
 
 try {
   await waitForServer(`http://localhost:${PORT}/`)
@@ -484,23 +495,15 @@ try {
   if (!templates.length) throw new Error('没有找到模板卡片，选择器可能已失效')
   if (!ratios.length) throw new Error('没有找到画幅按钮，选择器可能已失效')
 
-  const escapeScan = () =>
-    page.evaluate(() => {
-      // 限定在预览舞台内：风格面板的模板卡片同样是 .poster（SPEC §3.6）
-      const poster = document.querySelector('.preview-frame .poster') || document.querySelector('.poster')
-      if (!poster) return { missing: true }
-      const box = poster.getBoundingClientRect()
-      const crashed = !!poster.querySelector('.poster-crash')
-      const escapees = []
-      poster.querySelectorAll('.app, .tm-app, .idx2-cell, .jp-item, .tier-item, .todo-item, .receipt-row, .cover-card, .shelf-book').forEach((node) => {
-        const rect = node.getBoundingClientRect()
-        if (rect.height === 0 && rect.width === 0) return
-        if (rect.bottom > box.bottom + 1 || rect.right > box.right + 1 || rect.left < box.left - 1) {
-          escapees.push(node.className)
-        }
-      })
-      return { crashed, escapees: escapees.slice(0, 3), escaped: escapees.length }
+  const escapeScan = async () => {
+    const target = page.locator('.preview-frame .poster')
+    if ((await target.count()) !== 1) return { missing: true }
+    await page.evaluate(async () => {
+      await document.fonts.ready
     })
+    const result = await target.evaluate(measurePoster)
+    return { crashed: result.blocked, escaped: result.escaped, escapees: result.examples, missing: false }
+  }
 
   /** 越界 + 崩溃 + SPEC §3.1–§3.4 的四类护栏一起查。 */
   const inspect = async () => {
@@ -508,11 +511,16 @@ try {
     if (result.missing || result.crashed) return result
     const template = await page.evaluate(
       () =>
-        (document.querySelector('.preview-frame .poster') || document.querySelector('.poster'))?.getAttribute(
-          'data-template',
-        ) || '',
+        (
+          document.querySelector('.preview-frame .poster') || document.querySelector('.poster')
+        )?.getAttribute('data-template') || '',
     )
-    const snapshot = await survey(ROLE_SELECTORS[template] ?? {})(page)
+    const edition = await page.locator('.preview-frame .edition').count()
+    const snapshot = await survey(
+      edition
+        ? { title: '.ed-head h1', cat: '.ed-band h2', name: '.entry-copy .cap-name' }
+        : (ROLE_SELECTORS[template] ?? {}),
+    )(page)
     if (!snapshot.missing) await auditQuality(page, snapshot)
     return result
   }
@@ -523,7 +531,7 @@ try {
     await sleep(120)
     for (const template of templates) {
       await page.click(`[data-template-id="${template}"]`)
-      await sleep(120)
+      await sleep(270)
 
       const result = await inspect()
 
@@ -540,6 +548,7 @@ try {
   }
 
   // 导出链路：切到 4:5 + 1× + PNG，检查下载到的文件尺寸与画布一致
+  await page.click('[data-template-id="elegant"]')
   await page.click('button[data-ratio="4:5"]')
   await page.selectOption('select[aria-label="导出格式"]', 'png')
   await page.selectOption('select[aria-label="导出倍率"]', '1')
@@ -563,6 +572,7 @@ try {
   // 名录是内容类型，不再出现在风格列表里：载入示例后单独按画幅检查一轮
   await page.click('[data-tab="content"]')
   await sleep(150)
+  if (await page.locator('.type-switch:not([open])').count()) await page.click('.type-switch summary')
   await page.click('.content-type-card[data-content-kind="creators"] button')
   await sleep(900)
   for (const ratio of ratios) {
@@ -583,6 +593,7 @@ try {
   // 榜单：第三种内容类型，使用专用分档版式，再按画幅检查一轮
   await page.click('[data-tab="content"]')
   await sleep(150)
+  if (await page.locator('.type-switch:not([open])').count()) await page.click('.type-switch summary')
   await page.click('.content-type-card[data-content-kind="tier"] button')
   await sleep(900)
   for (const ratio of ratios) {
@@ -605,6 +616,7 @@ try {
   // 清单：第四种内容类型，默认待办便签，检查勾选框与各画幅
   await page.click('[data-tab="content"]')
   await sleep(150)
+  if (await page.locator('.type-switch:not([open])').count()) await page.click('.type-switch summary')
   await page.click('.content-type-card[data-content-kind="list"] button')
   await sleep(900)
   for (const ratio of ratios) {
@@ -612,6 +624,8 @@ try {
     await sleep(150)
     const result = await inspect()
     const boxes = await page.$$eval('.todo-box', (nodes) => nodes.length)
+    if ((await page.locator('.preview-frame .todo-note:visible').count()) !== 8)
+      problems.push({ kind: 'layout', text: '清单备注不完整 ' + ratio })
     checked += 1
     if (result.missing) problems.push({ kind: 'layout', text: `list × ${ratio}: 没有渲染出海报` })
     if (result.crashed) problems.push({ kind: 'layout', text: `list × ${ratio}: 触发了错误兜底` })
@@ -652,6 +666,7 @@ try {
   ]) {
     await page.click('[data-tab="content"]')
     await sleep(150)
+    if (await page.locator('.type-switch:not([open])').count()) await page.click('.type-switch summary')
     await page.click(`.content-type-card[data-content-kind="${kind}"] button`)
     await sleep(900)
     for (const ratio of ratios) {
@@ -663,7 +678,10 @@ try {
       if (result.missing) problems.push({ kind: 'layout', text: `${kind} × ${ratio}: 没有渲染出海报` })
       if (result.crashed) problems.push({ kind: 'layout', text: `${kind} × ${ratio}: 触发了错误兜底` })
       if (count !== expected) {
-        problems.push({ kind: 'layout', text: `${kind} × ${ratio}: ${label}条目为 ${count}，应为 ${expected}` })
+        problems.push({
+          kind: 'layout',
+          text: `${kind} × ${ratio}: ${label}条目为 ${count}，应为 ${expected}`,
+        })
       }
       if (result.escaped) {
         problems.push({

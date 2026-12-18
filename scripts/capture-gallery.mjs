@@ -5,8 +5,9 @@
  *   npm run build && node scripts/capture-gallery.mjs
  * 需要本机有 Chrome / Edge，以及 ffmpeg（GIF 合成）。产物写入 docs/assets/。
  */
-import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { preview } from 'vite'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
@@ -26,15 +27,11 @@ const executablePath = CANDIDATES.find((path) => existsSync(path))
 if (!executablePath) throw new Error('找不到 Chrome / Edge，可设置 CHROME_PATH。')
 
 mkdirSync(OUT, { recursive: true })
-rmSync(TMP, { recursive: true, force: true })
 mkdirSync(join(TMP, 'frames'), { recursive: true })
 mkdirSync(join(TMP, 'posters'), { recursive: true })
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
-  shell: true,
-  stdio: 'ignore',
-})
+const server = await preview({ preview: { port: PORT, strictPort: true }, logLevel: 'error' })
 
 async function waitForServer(url, timeout = 20000) {
   const start = Date.now()
@@ -105,6 +102,7 @@ try {
     await page.click('[data-tab="content"]')
     await sleep(150)
     if (group.kind !== 'apps') {
+      if (await page.locator('.type-switch:not([open])').count()) await page.click('.type-switch summary')
       await page.click(`.content-type-card[data-content-kind="${group.kind}"] button`)
       await sleep(900)
     }
@@ -124,7 +122,11 @@ try {
         await sleep(220)
       }
       const file = join(TMP, 'posters', `${id}.png`)
-      await page.locator('.poster').screenshot({ path: file })
+      await page.evaluate(async () => {
+        await document.fonts.ready
+        await Promise.all([...document.querySelectorAll('.preview-frame img')].map((img) => img.decode()))
+      })
+      await page.locator('.preview-frame .poster').screenshot({ path: file })
       shots.push({ id, label, file })
       console.log(`已截图 ${id}`)
     }
@@ -182,6 +184,7 @@ try {
   frames.push(await frame(2))
   await gif.click('[data-tab="content"]')
   frames.push(await frame())
+  if (await gif.locator('.type-switch:not([open])').count()) await gif.click('.type-switch summary')
   await gif.click('.content-type-card[data-content-kind="tier"] button')
   await sleep(1200)
   frames.push(await frame(2))
@@ -190,6 +193,7 @@ try {
   frames.push(await frame(2))
   await gif.click('[data-tab="content"]')
   await sleep(200)
+  if (await gif.locator('.type-switch:not([open])').count()) await gif.click('.type-switch summary')
   await gif.click('.content-type-card[data-content-kind="apps"] button')
   await sleep(400)
   // 「新建年度软件」是破坏性操作，会弹应用内确认框
@@ -237,12 +241,16 @@ try {
     'ffmpeg',
     [
       '-y',
-      '-f', 'concat',
-      '-safe', '0',
-      '-i', listFile,
+      '-f',
+      'concat',
+      '-safe',
+      '0',
+      '-i',
+      listFile,
       '-vf',
       'scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4',
-      '-loop', '0',
+      '-loop',
+      '0',
       gifPath,
     ],
     { stdio: 'inherit' },
@@ -251,6 +259,5 @@ try {
   console.log(`已生成 ${gifPath}（${frames.length} 帧）`)
 } finally {
   await browser.close()
-  server.kill()
+  await server.close()
 }
-
