@@ -30,25 +30,11 @@ export type AiLayoutDiagnostics = {
   escapedExamples: string[]
 }
 
-const ESCAPE_SELECTORS =
-  '.app, .tm-app, .idx2-cell, .jp-item, .tier-item, .todo-item, .receipt-row, .cover-card, .shelf-book'
+import { measurePoster } from './measure.mjs'
+export const inspectPosterOverflow = measurePoster
 
 function pushAdjustment(list: AiAdjustment[], adjustment: AiAdjustment) {
   if (!list.some((item) => item.field === adjustment.field)) list.push(adjustment)
-}
-
-/** 真实 DOM 越界检测；只在浏览器渲染完成后调用。 */
-export function inspectPosterOverflow(node: HTMLElement): { escaped: number; examples: string[] } {
-  const box = node.getBoundingClientRect()
-  const escaped: string[] = []
-  node.querySelectorAll(ESCAPE_SELECTORS).forEach((element) => {
-    const rect = element.getBoundingClientRect()
-    if (rect.height === 0 && rect.width === 0) return
-    if (rect.bottom > box.bottom + 1 || rect.right > box.right + 1 || rect.left < box.left - 1) {
-      escaped.push(element.className)
-    }
-  })
-  return { escaped: escaped.length, examples: Array.from(new Set(escaped)).slice(0, 3) }
 }
 
 /**
@@ -57,21 +43,30 @@ export function inspectPosterOverflow(node: HTMLElement): { escaped: number; exa
  */
 export function diagnoseLayout(
   doc: PosterDoc,
-  escaped: { escaped: number; examples: string[] } = { escaped: 0, examples: [] },
+  escaped: {
+    escaped: number
+    examples: string[]
+    message?: string
+    blocked?: boolean
+    header?: boolean
+  } = { escaped: 0, examples: [] },
 ): AiLayoutDiagnostics {
   const fit = computeFit(doc)
   const groups = doc.categories.length
   const items = doc.categories.reduce((total, category) => total + category.apps.length, 0)
   const hasEscaped = escaped.escaped > 0
-  const overflow = fit.overflow || hasEscaped
+  const overflow = Boolean(
+    escaped.blocked || escaped.header || hasEscaped || (!('message' in escaped) && fit.overflow),
+  )
   const reasons: string[] = []
   const adjustments: AiAdjustment[] = []
 
-  if (fit.overflow) {
+  if (escaped.message) reasons.push(escaped.message)
+  if (fit.overflow && !('message' in escaped)) {
     reasons.push(`内容约 ${fit.rows} 行，超出当前画幅的可用高度`)
   }
-  if (hasEscaped) {
-    reasons.push(`实测有 ${escaped.escaped} 个条目越过海报边界`)
+  if (hasEscaped && !escaped.message) {
+    reasons.push(`实测有 ${escaped.escaped} 个条目越界或遮挡`)
   }
   if (fit.shrunk) {
     reasons.push(`内容较多，图标已自动缩小到 ${fit.iconSize}px`)
@@ -103,7 +98,7 @@ export function diagnoseLayout(
     pushAdjustment(adjustments, {
       field: 'ratio',
       label: '换画幅',
-      hint: '条目多时优先试 16:9 或 4:5；9:16 的可用高度更少',
+      hint: '请预览其他画幅，确认没有越界或遮挡后再导出',
     })
   }
   if (groups >= 6) {

@@ -43,15 +43,11 @@ export function ElegantTemplate({ doc, categories, fit, ink }: TemplateProps) {
   )
   // 60 条时最后一行会越过画布底边：按「图标 + 名称 + 底边留白」反算行距
   const maxPitch = Math.floor(
-    (canvas.height - 16 - fit.startY - fit.iconSize / 2 - 12 - doc.nameSize) /
-      Math.max(1, totalRows - 1),
+    (canvas.height - 16 - fit.startY - fit.iconSize / 2 - 12 - doc.nameSize) / Math.max(1, totalRows - 1),
   )
-  const pitch = Math.max(36, Math.min(fit.gapY, maxPitch))
+  const pitch = Math.max(fit.iconSize + (doc.names ? doc.nameSize + 12 : 4), Math.min(fit.gapY, maxPitch))
   const sparseOffset = sparse
-    ? Math.max(
-        0,
-        Math.round(canvas.height * (doc.ratio === '16:9' ? 0.52 : 0.55) - fit.startY),
-      )
+    ? Math.max(0, Math.round(canvas.height * (doc.ratio === '16:9' ? 0.52 : 0.55) - fit.startY))
     : 0
 
   // 每个分类的起始 Y 由前面所有分类的行数累加得出，避免在渲染中修改可变游标
@@ -160,6 +156,3 @@ export function ElegantTemplate({ doc, categories, fit, ink }: TemplateProps) {
     </>
   )
 }
-
-
-

@@ -22,36 +22,42 @@ export function BackgroundPanel() {
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const request = useRef(0)
+  const request = useRef({ serial: 0 })
   const [available, setAvailable] = useState<Set<string> | null>(null)
   useEffect(() => {
+    const pending = request.current
     const refresh = async () => {
       if (navigator.onLine || !('caches' in window)) return setAvailable(null)
-      const entries = await Promise.all(BACKGROUNDS.map(async bg =>
-        !bg.src || await caches.match(bg.src).catch(() => null) ? bg.id : ''))
+      const entries = await Promise.all(
+        BACKGROUNDS.map(async (bg) =>
+          !bg.src || (await caches.match(bg.src).catch(() => null)) ? bg.id : '',
+        ),
+      )
       setAvailable(new Set(entries))
     }
     void refresh()
-    window.addEventListener('online',refresh)
-    window.addEventListener('offline',refresh)
+    window.addEventListener('online', refresh)
+    window.addEventListener('offline', refresh)
     return () => {
-      request.current++
-      window.removeEventListener('online',refresh)
-      window.removeEventListener('offline',refresh)
+      pending.serial++
+      window.removeEventListener('online', refresh)
+      window.removeEventListener('offline', refresh)
     }
   }, [])
   const selectBackground = async (id: string, src?: string) => {
-    const serial = ++request.current
+    const serial = ++request.current.serial
     const current = usePosterStore.getState().doc
     if (src) {
       const image = new Image()
       image.src = src
-      try { await image.decode() } catch {
-        if (serial === request.current) showToast('图片未下载或加载失败，已保留原背景。请联网重试')
+      try {
+        await image.decode()
+      } catch {
+        if (serial === request.current.serial) showToast('图片未下载或加载失败，已保留原背景。请联网重试')
         return
       }
     }
-    if (serial === request.current && current === usePosterStore.getState().doc) setBackground(id)
+    if (serial === request.current.serial && current === usePosterStore.getState().doc) setBackground(id)
   }
 
   const backgrounds = useMemo(() => {
@@ -138,6 +144,7 @@ export function BackgroundPanel() {
                 className={`bg-card ${active ? 'active' : ''}`}
                 type="button"
                 aria-pressed={active}
+                disabled={Boolean(available && !available.has(background.id))}
                 onClick={() => void selectBackground(background.id, background.src)}
                 title={`${background.family} · ${background.name}`}
               >
@@ -156,7 +163,9 @@ export function BackgroundPanel() {
                   {background.light && <span className="bg-tone">浅</span>}
                 </span>
                 <span className="bg-name">{background.name}</span>
-                <span className="bg-group">{available && !available.has(background.id) ? '未下载' : background.family}</span>
+                <span className="bg-group">
+                  {available && !available.has(background.id) ? '未下载' : background.family}
+                </span>
               </button>
             )
           })}

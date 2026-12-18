@@ -32,6 +32,18 @@ import { IMAGE_LIMITS } from '../src/lib/limits'
 const COVER = 'data:image/png;base64,iVBORw0KGgo='
 
 describe('AI brief → 海报文档', () => {
+  it('超出交互编辑的字段限制时明确报错', () => {
+    expect(() =>
+      buildAiDoc({
+        kind: 'apps',
+        title: '题'.repeat(61),
+        groups: [{ name: '示例', items: [{ name: '软件' }] }],
+      }),
+    ).toThrow(/标题超过 60/)
+    expect(() =>
+      buildAiDoc({ kind: 'apps', groups: [{ name: '示例', items: [{ name: '名'.repeat(31) }] }] }),
+    ).toThrow(/条目名称超过 30/)
+  })
   it('把书单 brief 转成 shelf 文档', () => {
     const doc = buildAiDoc({
       kind: 'books',
@@ -167,9 +179,9 @@ describe('AI brief → 海报文档', () => {
   it('拒绝超限的显式封面与背景 data URL', () => {
     const prefix = 'data:image/png;base64,'
     const oversizedCover = `${prefix}${'A'.repeat(IMAGE_LIMITS.cover.dataUrlChars)}`
-    expect(() =>
-      buildAiDoc({ kind: 'films', items: [{ name: '奥德赛', cover: oversizedCover }] }),
-    ).toThrow(/封面数据超过 5MB/)
+    expect(() => buildAiDoc({ kind: 'films', items: [{ name: '奥德赛', cover: oversizedCover }] })).toThrow(
+      /封面数据超过 5MB/,
+    )
 
     const oversizedBackground = `${prefix}${'A'.repeat(IMAGE_LIMITS.background.dataUrlChars)}`
     expect(() =>

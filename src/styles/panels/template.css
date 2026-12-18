@@ -194,7 +194,7 @@
 
 /* ---------- 风格卡片真实缩略图（SPEC §3.6） ---------- */
 .template-thumb.is-live {
-  height: 58px;
+  height: 98px;
   padding: 0;
   background: #0b0e14;
 }

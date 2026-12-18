@@ -10,6 +10,8 @@ import type { CategoryView, PosterDoc } from '../types'
 import { ErrorBoundary } from './ErrorBoundary'
 import { PosterBackground } from './PosterBackground'
 import { PosterFooter } from './templates/shared'
+import { Edition } from './templates/Edition'
+import { usePrefsStore } from '../store/prefsStore'
 import { CuteTemplate } from './templates/Cute'
 import { CyberTemplate } from './templates/Cyber'
 import { ElegantTemplate } from './templates/Elegant'
@@ -57,6 +59,11 @@ function buildCategories(doc: PosterDoc): CategoryView[] {
 }
 
 export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ doc }, ref) {
+  const classic = usePrefsStore((state) => state.classic)
+  const edition =
+    !classic &&
+    !['elegant', 'index', 'receipt', 'todo', 'coverWall', 'shelf'].includes(doc.templateId) &&
+    doc.kind !== 'tier'
   const fit = computeFit(doc)
   const canvas = getCanvas(doc.ratio)
   const totalApps = doc.categories.reduce((total, category) => total + category.apps.length, 0)
@@ -127,6 +134,8 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
       ref={ref}
       className={`poster ${isTier ? 'tpl-tier' : `tpl-${doc.templateId}`} shape-${doc.iconShape} ${ratioClass(doc.ratio)} ${props.fit.dense ? 'is-dense' : ''} ${doc.categories.length >= 6 ? 'is-many-cats' : ''} ${totalApps > 30 ? 'is-cat-dense' : ''} ${totalApps > 0 && totalApps <= 6 ? 'is-sparse' : ''}`}
       style={posterStyle}
+      data-notes={doc.categories.some((g) => g.apps.some((item) => item.note)) ? 'yes' : undefined}
+      data-entries={JSON.stringify(doc.categories.flatMap((group) => group.apps.map((item) => item.id)))}
       data-template={isTier ? 'tier' : doc.templateId}
       data-ratio={doc.ratio}
       data-font-pairing={pairing.id}
@@ -135,10 +144,7 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
       data-paper={chrome?.paper ? (chrome.paperFill ?? 'mat') : 'none'}
     >
       <PosterBackground doc={doc} />
-      <div
-        className="poster-dim"
-        style={{ backgroundColor: `rgba(6,10,12,${doc.dim / 100})` }}
-      />
+      <div className="poster-dim" style={{ backgroundColor: `rgba(6,10,12,${doc.dim / 100})` }} />
 
       <ErrorBoundary
         key={`${doc.kind}-${doc.templateId}-${doc.ratio}`}
@@ -155,6 +161,8 @@ export const Poster = forwardRef<HTMLDivElement, PosterProps>(function Poster({ 
       >
         {isTier ? (
           <TierTemplate {...props} />
+        ) : edition ? (
+          <Edition {...props} />
         ) : (
           <>
             {doc.templateId === 'elegant' && <ElegantTemplate {...props} />}

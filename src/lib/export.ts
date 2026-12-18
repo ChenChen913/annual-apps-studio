@@ -58,7 +58,7 @@ export async function renderPosterDataUrl(
       try {
         await image.decode()
       } catch {
-        // 背景或图标解码失败时仍然尝试导出，避免整个流程卡死。
+        throw new Error('图片未能加载，请检查素材后重试')
       }
     }),
   )

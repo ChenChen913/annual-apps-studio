@@ -31,4 +31,5 @@
 @import "./styles/font-pairings.css";
 @import "./styles/error.css";
 @import "./styles/studio.css";
+@import "./styles/templates/edition.css";
 @import "./styles/panels/icon-picker.css";

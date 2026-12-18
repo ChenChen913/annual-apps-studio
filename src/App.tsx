@@ -1,5 +1,9 @@
 import { Download, GripVertical, Loader2, Maximize2, Redo2, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { preflight } from './lib/preflight'
+import { measurePoster } from './lib/measure.mjs'
+import { RatioTrial } from './components/RatioTrial'
+import { usePrefsStore } from './store/prefsStore'
 import { AiBridge } from './components/AiBridge'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { FullscreenPreview } from './components/FullscreenPreview'
@@ -16,7 +20,16 @@ import { THEMES, getTemplate } from './data/templates'
 import { CONTENT_KINDS } from './data/contentKinds'
 import { exportPoster, resolveExportScale } from './lib/export'
 import { isEditableTarget } from './lib/keyboard'
-import { commitStorage, DOCUMENT, DRAFTS, downloadRecord, issueKey, getSaveState, subscribeSaveState, type SaveState } from './lib/storage'
+import {
+  commitStorage,
+  DOCUMENT,
+  DRAFTS,
+  downloadRecord,
+  issueKey,
+  getSaveState,
+  subscribeSaveState,
+  type SaveState,
+} from './lib/storage'
 import type { ExportFormat } from './types'
 import { usePosterStore } from './store/posterStore'
 import { useUiStore } from './store/uiStore'
@@ -61,7 +74,7 @@ function App() {
   const [fullscreen, setFullscreen] = useState(false)
   const saveState = useSyncExternalStore(subscribeSaveState, getSaveState, getSaveState)
   const failure = useSyncExternalStore(subscribeSaveState, issueKey, issueKey)
-  const saveFailed = ['error','read-error','conflict'].includes(saveState)
+  const saveFailed = ['error', 'read-error', 'conflict'].includes(saveState)
   const scope = failure === DOCUMENT ? '当前海报' : failure === DRAFTS ? '草稿箱' : '图标库'
   const closeFullscreen = useCallback(() => setFullscreen(false), [])
   const previewScale = Math.min(fitScale * previewZoom, 1)
@@ -117,14 +130,38 @@ function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [undo, redo])
 
+  const classic = usePrefsStore((state) => state.classic)
+  const [affected, setAffected] = useState<string>()
+  const [warning, setWarning] = useState('')
+  useEffect(() => {
+    let active = true
+    const timer = setTimeout(async () => {
+      const node = posterRef.current
+      if (!node) return
+      await document.fonts.ready
+      await Promise.all(Array.from(node.querySelectorAll('img'), (i) => i.decode().catch(() => null)))
+      if (!active) return
+      const report = measurePoster(node)
+      setAffected(report.firstId)
+      setWarning(
+        report.message ? [report.message, report.examples.join('、')].filter(Boolean).join(' · ') : '',
+      )
+    }, 200)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [doc, classic])
+
   const handleExport = async () => {
     if (!posterRef.current) return
     setExporting(true)
     try {
+      if (!(await preflight(posterRef.current, doc))) return
       await exportPoster(posterRef.current, {
         scale: doc.exportScale,
         title: doc.title,
-        templateName: template.name,
+        templateName: doc.kind === 'tier' ? '榜单' : template.name,
         year: doc.year,
         width: canvas.width,
         height: canvas.height,
@@ -159,7 +196,7 @@ function App() {
           <p className="topbar-sub">
             <span>{kindSpec.name}</span>
             <span className="topbar-sub-sep">/</span>
-            <span>{template.name}</span>
+            <span>{doc.kind === 'tier' ? '榜单' : template.name}</span>
             <span className="topbar-sub-sep">/</span>
             <span>
               {doc.categories.length} 个{kindSpec.sectionLabel}
@@ -230,11 +267,22 @@ function App() {
               }
               aria-label="导出倍率"
             >
-              <option value={1}>1× · {canvas.width}×{canvas.height}</option>
-              <option value={2}>2× · {canvas.width * 2}×{canvas.height * 2}</option>
-              <option value={3}>3× · {canvas.width * 3}×{canvas.height * 3}</option>
+              <option value={1}>
+                1× · {canvas.width}×{canvas.height}
+              </option>
+              <option value={2}>
+                2× · {canvas.width * 2}×{canvas.height * 2}
+              </option>
+              <option value={3}>
+                3× · {canvas.width * 3}×{canvas.height * 3}
+              </option>
             </select>
-            <button className="btn btn-primary export-btn" type="button" onClick={handleExport} disabled={exporting}>
+            <button
+              className="btn btn-primary export-btn"
+              type="button"
+              onClick={handleExport}
+              disabled={exporting}
+            >
               {exporting ? <Loader2 className="animate-spin" size={14} /> : <Download size={14} />}
               下载 {doc.exportFormat.toUpperCase()}
             </button>
@@ -244,15 +292,43 @@ function App() {
 
       {saveFailed && (
         <div role="alert" className="save-banner">
-          {scope} · {saveState === 'read-error' ? '本地存档读取失败，已暂停保存。请先备份原始数据。' :
-            saveState === 'conflict' ? '另一标签页已保存更新。请导出本地副本，再载入新版。' : '未保存，请重试或下载备份。'}
-          {saveState === 'error' && <button className="btn" onClick={() => void commitStorage(failure)}>重试写入</button>}
-          <button className="btn" onClick={() => {
-            if (!downloadRecord(failure, saveState !== 'read-error')) showToast('暂无可读取的原始数据，请稍后重试')
-          }}>{saveState === 'read-error' ? '下载原始记录' : '下载本地副本'}</button>
-          <button className="btn" onClick={async () => {
-            if (await useUiStore.getState().askConfirm({title:'重新载入本机存档？', message:'未保存的修改会丢失，请先备份。',confirmLabel:'重新载入'})) location.reload()
-          }}>重新载入</button>
+          {scope} ·{' '}
+          {saveState === 'read-error'
+            ? '本地存档读取失败，已暂停保存。请先备份原始数据。'
+            : saveState === 'conflict'
+              ? '另一标签页已保存更新。请导出本地副本，再载入新版。'
+              : '未保存，请重试或下载备份。'}
+          {saveState === 'error' && (
+            <button className="btn" onClick={() => void commitStorage(failure)}>
+              重试写入
+            </button>
+          )}
+          <button
+            className="btn"
+            onClick={() => {
+              if (!downloadRecord(failure, saveState !== 'read-error'))
+                showToast('暂无可读取的原始数据，请稍后重试')
+            }}
+          >
+            {saveState === 'read-error' ? '下载原始记录' : '下载本地副本'}
+          </button>
+          <button
+            className="btn"
+            onClick={async () => {
+              if (
+                await useUiStore
+                  .getState()
+                  .askConfirm({
+                    title: '重新载入本机存档？',
+                    message: '未保存的修改会丢失，请先备份。',
+                    confirmLabel: '重新载入',
+                  })
+              )
+                location.reload()
+            }}
+          >
+            重新载入
+          </button>
         </div>
       )}
 
@@ -329,9 +405,7 @@ function App() {
               ))}
             </div>
             <div className="stage-actions">
-              <span className="stage-badge">
-                {doc.kind === 'tier' ? '榜单' : template.name}
-              </span>
+              <span className="stage-badge">{doc.kind === 'tier' ? '榜单' : template.name}</span>
               {canDragEntries && (
                 <span
                   className="stage-tip"
@@ -403,8 +477,33 @@ function App() {
               </PreviewDrag>
             </div>
           </div>
+          {warning && (
+            <div className="layout-alert" role="status">
+              {warning}　
+              {affected ? (
+                <button
+                  className="btn"
+                  type="button"
+                  onClick={() => {
+                    setTab('content')
+                    requestAnimationFrame(() =>
+                      document
+                        .querySelector<HTMLInputElement>('[data-edit-id="' + CSS.escape(affected) + '"]')
+                        ?.focus(),
+                    )
+                  }}
+                >
+                  定位条目
+                </button>
+              ) : (
+                '请检查画幅和内容'
+              )}{' '}
+              <RatioTrial doc={doc} key={String(classic)} />
+            </div>
+          )}
           <div className="stage-foot">
-            {THEMES.length} 套风格 · {BACKGROUNDS.length} 张背景 · {ICON_LIBRARY.length} 个内置图标 · 离线可用已下载的素材。
+            {THEMES.length} 套风格 · {BACKGROUNDS.length} 张背景 · {ICON_LIBRARY.length} 个内置图标 ·
+            离线可用已下载的素材。
           </div>
         </section>
       </main>

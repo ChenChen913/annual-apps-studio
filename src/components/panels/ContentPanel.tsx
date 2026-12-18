@@ -1,4 +1,15 @@
-import { Check, ChevronDown, ChevronUp, GripVertical, ImageIcon, Plus, SlidersHorizontal, Trash2, Type, X } from 'lucide-react'
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  GripVertical,
+  ImageIcon,
+  Plus,
+  SlidersHorizontal,
+  Trash2,
+  Type,
+  X,
+} from 'lucide-react'
 import { useState, type DragEvent } from 'react'
 import { ICON_MAP, getIconSrc } from '../../data/icons'
 import { CONTENT_KINDS } from '../../data/contentKinds'
@@ -120,7 +131,9 @@ export function ContentPanel() {
   const handlePick = (icon: IconPick, name?: string) => {
     if (!picker) return
     if (picker.mode === 'add') {
-      const fallbackName = icon.libraryId ? ICON_MAP.get(icon.libraryId)?.label ?? `新${entryLabel}` : `新${entryLabel}`
+      const fallbackName = icon.libraryId
+        ? (ICON_MAP.get(icon.libraryId)?.label ?? `新${entryLabel}`)
+        : `新${entryLabel}`
       addApp(picker.categoryId, {
         name: name?.trim() || fallbackName,
         libraryId: icon.libraryId,
@@ -157,14 +170,10 @@ export function ContentPanel() {
 
   return (
     <>
-      <ContentTypes />
-      <BatchImport />
-
-      <div className="panel-section">
-        <SectionTitle icon={<Type size={13} />}>标题</SectionTitle>
+      <div className="panel-section quick-editor">
         <label className="field mb-0">
           <span className="field-label">
-            <span>主标题</span>
+            <span>{spec.name} · 主标题</span>
             <strong>{doc.title.length}/60</strong>
           </span>
           <input
@@ -174,80 +183,105 @@ export function ContentPanel() {
             onChange={(event) => setField('title', event.target.value, 'title')}
           />
         </label>
-        <label className="field mt-3 mb-0">
-          <span className="field-label">
-            <span>年份</span>
-            <strong>模板装饰文案会跟随它</strong>
-          </span>
-          <input
-            className="text-input"
-            type="number"
-            min={1970}
-            max={2999}
-            value={doc.year}
-            onChange={(event) => {
-              const next = Number(event.target.value)
-              if (Number.isFinite(next) && next >= 1970 && next <= 2999) setField('year', next, 'year')
-            }}
-          />
-        </label>
+        <div className="quick-actions">
+          {doc.categories.length > 0 && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setPicker({ mode: 'add', categoryId: doc.categories[0].id })}
+            >
+              <Plus size={14} />
+              添加{entryLabel}
+            </button>
+          )}
+          <BatchImport />
+        </div>
       </div>
+      <details className="type-switch">
+        <summary>切换内容类型或载入示例</summary>
+        <ContentTypes />
+      </details>
+      <details className="more-fields">
+        <summary>年份与页脚署名</summary>
+        <div className="panel-section">
+          <label className="field mb-0">
+            <span className="field-label">
+              <span>年份</span>
+              <strong>模板装饰文案会跟随它</strong>
+            </span>
+            <input
+              className="text-input"
+              type="number"
+              min={1970}
+              max={2999}
+              value={doc.year}
+              onChange={(event) => {
+                const next = Number(event.target.value)
+                if (Number.isFinite(next) && next >= 1970 && next <= 2999) setField('year', next, 'year')
+              }}
+            />
+          </label>
+        </div>
+
+        <div className="panel-section">
+          <SectionTitle icon={<Type size={13} />}>页脚署名</SectionTitle>
+          <p className="panel-note">留空则该项不显示，方便把模板交给别人复用。</p>
+          <label className="field">
+            <span className="field-label">
+              <span>左下角注释</span>
+              <strong>{doc.footer.note.length}/80</strong>
+            </span>
+            <input
+              className="text-input"
+              value={doc.footer.note}
+              maxLength={80}
+              placeholder="例如：* 未注明来源的默认去搜索"
+              onChange={(event) => setFooterField('note', event.target.value)}
+            />
+          </label>
+          <label className="field">
+            <span className="field-label">
+              <span>整理人</span>
+              <strong>{doc.footer.credit.length}/40</strong>
+            </span>
+            <input
+              className="text-input"
+              value={doc.footer.credit}
+              maxLength={40}
+              placeholder="例如：整理人：你的名字"
+              onChange={(event) => setFooterField('credit', event.target.value)}
+            />
+          </label>
+          <label className="field mb-0">
+            <span className="field-label">
+              <span>关注引导</span>
+              <strong>{doc.footer.promoName.length}/40</strong>
+            </span>
+            <input
+              className="text-input mb-2"
+              value={doc.footer.promo}
+              maxLength={40}
+              placeholder="例如：欢迎关注我的公众号"
+              onChange={(event) => setFooterField('promo', event.target.value)}
+            />
+            <input
+              className="text-input"
+              value={doc.footer.promoName}
+              maxLength={40}
+              placeholder="例如：MaoMaoTech"
+              onChange={(event) => setFooterField('promoName', event.target.value)}
+            />
+          </label>
+        </div>
+      </details>
 
       <div className="panel-section">
-        <SectionTitle icon={<Type size={13} />}>页脚署名</SectionTitle>
-        <p className="panel-note">留空则该项不显示，方便把模板交给别人复用。</p>
-        <label className="field">
-          <span className="field-label">
-            <span>左下角注释</span>
-            <strong>{doc.footer.note.length}/80</strong>
-          </span>
-          <input
-            className="text-input"
-            value={doc.footer.note}
-            maxLength={80}
-            placeholder="例如：* 未注明来源的默认去搜索"
-            onChange={(event) => setFooterField('note', event.target.value)}
-          />
-        </label>
-        <label className="field">
-          <span className="field-label">
-            <span>整理人</span>
-            <strong>{doc.footer.credit.length}/40</strong>
-          </span>
-          <input
-            className="text-input"
-            value={doc.footer.credit}
-            maxLength={40}
-            placeholder="例如：整理人：你的名字"
-            onChange={(event) => setFooterField('credit', event.target.value)}
-          />
-        </label>
-        <label className="field mb-0">
-          <span className="field-label">
-            <span>关注引导</span>
-            <strong>{doc.footer.promoName.length}/40</strong>
-          </span>
-          <input
-            className="text-input mb-2"
-            value={doc.footer.promo}
-            maxLength={40}
-            placeholder="例如：欢迎关注我的公众号"
-            onChange={(event) => setFooterField('promo', event.target.value)}
-          />
-          <input
-            className="text-input"
-            value={doc.footer.promoName}
-            maxLength={40}
-            placeholder="例如：MaoMaoTech"
-            onChange={(event) => setFooterField('promoName', event.target.value)}
-          />
-        </label>
-      </div>
-
-      <div className="panel-section">
-        <SectionTitle icon={<ImageIcon size={13} />}>{sectionLabel}与{entryLabel}</SectionTitle>
+        <SectionTitle icon={<ImageIcon size={13} />}>
+          {sectionLabel}与{entryLabel}
+        </SectionTitle>
         <p className="panel-note">
-          一行对应一个{sectionLabel}。拖动{entryLabel}左侧的手柄可以排序或跨{sectionLabel}拖动；也可以增删{sectionLabel}、改名、换图标。
+          一行对应一个{sectionLabel}。拖动{entryLabel}左侧的手柄可以排序或跨{sectionLabel}拖动；也可以增删
+          {sectionLabel}、改名、换图标。
         </p>
 
         <div className="cat-list">
@@ -304,7 +338,9 @@ export function ContentPanel() {
                       }
                     }}
                     disabled={doc.categories.length <= 1}
-                    title={doc.categories.length <= 1 ? `至少保留一个${sectionLabel}` : `删除${sectionLabel}`}
+                    title={
+                      doc.categories.length <= 1 ? `至少保留一个${sectionLabel}` : `删除${sectionLabel}`
+                    }
                     aria-label={`删除${sectionLabel}`}
                   >
                     <Trash2 size={13} />
@@ -368,12 +404,7 @@ export function ContentPanel() {
                           aria-label={app.done ? `取消完成 ${app.name}` : `标记完成 ${app.name}`}
                           title={app.done ? '取消完成' : '标记完成'}
                           onClick={() =>
-                            updateAppMeta(
-                              category.id,
-                              app.id,
-                              { done: !app.done },
-                              `done-${app.id}`,
-                            )
+                            updateAppMeta(category.id, app.id, { done: !app.done }, `done-${app.id}`)
                           }
                         >
                           {app.done && <Check size={11} />}
@@ -407,6 +438,7 @@ export function ContentPanel() {
 
                       <input
                         className="text-input app-name-input"
+                        data-edit-id={app.id}
                         value={app.name}
                         maxLength={30}
                         onChange={(event) => renameApp(category.id, app.id, event.target.value)}
@@ -500,7 +532,11 @@ export function ContentPanel() {
                               maxLength={30}
                               value={app.subtitle ?? ''}
                               placeholder={`${spec.subtitleLabel}，例如：${
-                                spec.id === 'books' ? '余华' : spec.id === 'music' ? '周杰伦' : '克里斯托弗·诺兰'
+                                spec.id === 'books'
+                                  ? '余华'
+                                  : spec.id === 'music'
+                                    ? '周杰伦'
+                                    : '克里斯托弗·诺兰'
                               }`}
                               onChange={(event) =>
                                 updateAppMeta(
@@ -630,7 +666,11 @@ export function ContentPanel() {
                   </div>
                 ))}
 
-                {!category.apps.length && <p className="app-empty">这个{sectionLabel}还没有{entryLabel}</p>}
+                {!category.apps.length && (
+                  <p className="app-empty">
+                    这个{sectionLabel}还没有{entryLabel}
+                  </p>
+                )}
               </div>
 
               <button

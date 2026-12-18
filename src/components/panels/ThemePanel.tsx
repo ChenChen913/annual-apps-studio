@@ -1,11 +1,12 @@
 import { Check, LayoutGrid, Palette, RotateCcw, Star, Type } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { THEMES, getTemplate } from '../../data/templates'
+import { THEMES, getTemplate, resolveTemplateLayout } from '../../data/templates'
 import { CONTENT_KINDS } from '../../data/contentKinds'
 import { getBackground } from '../../data/backgrounds'
 import { getCanvas } from '../../data/ratios'
 import {
   ALL_FONT_PAIRING_IDS,
+  defaultFontPairing,
   CJK_FONT_OPTIONS,
   FONT_PAIRINGS,
   LATIN_FONT_OPTIONS,
@@ -84,20 +85,40 @@ function ThumbPlaceholder() {
 function TemplateThumb({ doc, templateId }: { doc: PosterDoc; templateId: TemplateId }) {
   const hostRef = useRef<HTMLSpanElement | null>(null)
   const stageRef = useRef<HTMLSpanElement | null>(null)
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(() => typeof IntersectionObserver === 'undefined')
   const [mounted, setMounted] = useState(false)
   const [failed, setFailed] = useState(false)
   const canvas = getCanvas(doc.ratio)
-  const scale = THUMB_WIDTH / canvas.width
-  const previewDoc = useMemo(() => ({ ...doc, templateId }), [doc, templateId])
+  const [size, setSize] = useState([THUMB_WIDTH, 90])
+  useLayoutEffect(() => {
+    const host = hostRef.current
+    if (!host) return
+    const observer = new ResizeObserver(([entry]) =>
+      setSize([entry.contentRect.width, entry.contentRect.height]),
+    )
+    observer.observe(host)
+    return () => observer.disconnect()
+  }, [])
+  const scale = Math.min(size[0] / canvas.width, size[1] / canvas.height)
+  const previewDoc = useMemo(() => {
+    if (doc.templateId === templateId) return doc
+    const { color, dim, shadow } = getTemplate(templateId).defaults
+    return {
+      ...doc,
+      templateId,
+      ...resolveTemplateLayout(templateId, doc.ratio, doc.categories),
+      color,
+      dim,
+      shadow,
+      fontPairing: defaultFontPairing(templateId),
+      fonts: undefined,
+    }
+  }, [doc, templateId])
 
   useEffect(() => {
     const node = hostRef.current
     if (!node) return
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true)
-      return
-    }
+    if (typeof IntersectionObserver === 'undefined') return
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -154,7 +175,13 @@ function TemplateThumb({ doc, templateId }: { doc: PosterDoc; templateId: Templa
         <span
           className="template-thumb-stage"
           ref={stageRef}
-          style={{ transform: `scale(${scale})`, width: canvas.width, height: canvas.height }}
+          style={{
+            transform: `scale(${scale})`,
+            left: (size[0] - canvas.width * scale) / 2,
+            top: (size[1] - canvas.height * scale) / 2,
+            width: canvas.width,
+            height: canvas.height,
+          }}
         >
           <Poster doc={previewDoc} />
         </span>
@@ -177,6 +204,8 @@ export function ThemePanel() {
   const toggleFavorite = usePrefsStore((state) => state.toggleFavorite)
   const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [onlyFit, setOnlyFit] = useState(false)
+  const classic = usePrefsStore((state) => state.classic)
+  const toggleClassic = usePrefsStore((state) => state.toggleClassic)
   const current = getTemplate(doc.templateId)
   const isCreators = doc.kind === 'creators'
   const isTier = doc.kind === 'tier'
@@ -188,20 +217,15 @@ export function ThemePanel() {
   const isCustomFonts = Boolean(doc.fonts)
   const isWorkLayout = doc.templateId === 'coverWall' || doc.templateId === 'shelf'
   const kindSpec = CONTENT_KINDS[doc.kind]
-  const supports = (template: (typeof THEMES)[number]) =>
-    kindSpec.recommendedThemes.includes(template.id)
+  const supports = (template: (typeof THEMES)[number]) => kindSpec.recommendedThemes.includes(template.id)
   const fitTemplates = THEMES.filter(supports)
   const showFit = !isTier
   const visibleTemplates = THEMES.filter(
-    (template) =>
-      (!onlyFavorites || favorites.includes(template.id)) && (!onlyFit || supports(template)),
+    (template) => (!onlyFavorites || favorites.includes(template.id)) && (!onlyFit || supports(template)),
   )
   const degradeHint = DEGRADE_HINT[doc.kind]
   const degraded =
-    showFit &&
-    Boolean(degradeHint) &&
-    fitTemplates.length > 0 &&
-    fitTemplates.length < THEMES.length
+    showFit && Boolean(degradeHint) && fitTemplates.length > 0 && fitTemplates.length < THEMES.length
 
   const fit = computeFit(doc)
 
@@ -244,6 +268,16 @@ export function ThemePanel() {
             </button>
           </div>
         </div>
+        {!isTier && (
+          <button type="button" className="chip" aria-pressed={classic} onClick={toggleClassic}>
+            通用风格 · {classic ? '切回新版' : '对照旧版'}
+          </button>
+        )}
+        {isCreators && doc.templateId !== 'index' && (
+          <button type="button" className="btn" onClick={() => applyTemplate('index')}>
+            恢复名录版式
+          </button>
+        )}
         {isTier && (
           <p className="style-lock-note">
             当前内容是「年度榜单」，使用分档专用版式。风格暂不生效，等榜单接入主题令牌后开放。
@@ -258,7 +292,8 @@ export function ThemePanel() {
         )}
         {isCreators && !isTier && (
           <p className="style-lock-note">
-            当前内容是「AI 创作者与信息源」，完整版式是「名录」；其他风格会把内容按图标网格重排，标「需微调」但仍可切换。
+            当前内容是「AI
+            创作者与信息源」，完整版式是「名录」；其他风格会把内容按图标网格重排，标「需微调」但仍可切换。
           </p>
         )}
         <div className={`template-grid ${isTier ? 'is-locked' : ''}`}>
@@ -302,8 +337,7 @@ export function ThemePanel() {
                       </span>
                     )}
                     {showFit &&
-                      (compatibility.level === 'native' ||
-                        compatibility.level === 'recommended') && (
+                      (compatibility.level === 'native' || compatibility.level === 'recommended') && (
                         <span className="template-fit" title={compatibility.reason}>
                           适配
                         </span>
@@ -415,9 +449,7 @@ export function ThemePanel() {
               <select
                 className="font-select"
                 value={fonts.titleLatin}
-                onChange={(event) =>
-                  setFontField('titleLatin', event.target.value as FontLatinChoice)
-                }
+                onChange={(event) => setFontField('titleLatin', event.target.value as FontLatinChoice)}
               >
                 <option value="same">跟随中文（同字族西文）</option>
                 {LATIN_FONT_OPTIONS.map((font) => (
@@ -453,9 +485,7 @@ export function ThemePanel() {
               <select
                 className="font-select"
                 value={fonts.categoryLatin}
-                onChange={(event) =>
-                  setFontField('categoryLatin', event.target.value as FontLatinChoice)
-                }
+                onChange={(event) => setFontField('categoryLatin', event.target.value as FontLatinChoice)}
               >
                 <option value="same">跟随中文（同字族西文）</option>
                 {LATIN_FONT_OPTIONS.map((font) => (
@@ -557,11 +587,14 @@ export function ThemePanel() {
 
         {fit.overflow && (
           <p className="panel-warning">
-            当前内容约 {fit.rows} 行，超出这个画幅能容纳的高度，底部会被裁切。可以增加每行图标数、缩小图标，或减少条目。
+            当前内容约 {fit.rows}{' '}
+            行，超出这个画幅能容纳的高度，底部会被裁切。可以增加每行图标数、缩小图标，或减少条目。
           </p>
         )}
         {chrome.columnsLocked && (
-          <p className="panel-note mt-2">该模板按自身版式自动排版，字号、间距与图标开关不适用；封面裁切在「内容」面板调整。</p>
+          <p className="panel-note mt-2">
+            该模板按自身版式自动排版，字号、间距与图标开关不适用；封面裁切在「内容」面板调整。
+          </p>
         )}
         {!fit.overflow && fit.shrunk && (
           <p className="panel-note">
@@ -651,8 +684,8 @@ export function ThemePanel() {
         </p>
         {inkDecision.flipped && (
           <p className="panel-note">
-            当前文字色与背景对比不足 4.5:1，预览与导出已自动改用 {inkDecision.color} 渲染；
-            调亮 / 调暗背景或换一个颜色即可恢复你选的颜色。
+            当前文字色与背景对比不足 4.5:1，预览与导出已自动改用 {inkDecision.color} 渲染； 调亮 /
+            调暗背景或换一个颜色即可恢复你选的颜色。
           </p>
         )}
         <button

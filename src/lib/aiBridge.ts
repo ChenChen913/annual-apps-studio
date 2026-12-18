@@ -1,5 +1,10 @@
 import { BACKGROUNDS, BACKGROUND_MAP } from '../data/backgrounds'
-import { CONTENT_KINDS, CONTENT_KIND_LIST, type ContentKindSpec, type ContentLayoutId } from '../data/contentKinds'
+import {
+  CONTENT_KINDS,
+  CONTENT_KIND_LIST,
+  type ContentKindSpec,
+  type ContentLayoutId,
+} from '../data/contentKinds'
 import { RATIOS, getCanvas, type RatioId } from '../data/ratios'
 import { TEMPLATES, getTemplate, resolveTemplateLayout } from '../data/templates'
 import type {
@@ -18,11 +23,7 @@ import { assertDataImageSize } from './limits'
 import { matchLibraryIcon } from './iconMatch'
 import { diagnoseLayout, inspectPosterOverflow, type AiLayoutDiagnostics } from './layoutDiagnostics'
 import { sanitizeDoc } from './project'
-import {
-  resolveTemplateRequest,
-  templateRules,
-  type TemplateResolution,
-} from './templateCompatibility'
+import { resolveTemplateRequest, templateRules, type TemplateResolution } from './templateCompatibility'
 import { usePosterStore } from '../store/posterStore'
 
 /**
@@ -65,6 +66,7 @@ export type AiGroup = {
 }
 
 export type AiBrief = {
+  strictLayout?: boolean
   /** 七类内容之一 */
   kind: ContentKind
   title?: string
@@ -210,8 +212,10 @@ function autoAvatar(name: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
-function textValue(value: unknown, max: number): string {
-  return typeof value === 'string' ? value.slice(0, max) : ''
+function textValue(value: unknown, max: number, field: string): string {
+  if (typeof value !== 'string') return ''
+  if (value.length > max) throw new Error(field + '超过 ' + max + ' 字，请缩短后再渲染')
+  return value
 }
 
 function numberValue(value: unknown, fallback: number, min: number, max: number): number {
@@ -222,12 +226,10 @@ function numberValue(value: unknown, fallback: number, min: number, max: number)
 
 function buildItem(input: AiItem, kind: ContentKind, allowAutoCover: boolean): AppItem | null {
   if (!input || typeof input !== 'object') return null
-  const name = textValue(input.name, 30).trim()
+  const name = textValue(input.name, 30, '条目名称').trim()
   const explicitLibraryId = typeof input.libraryId === 'string' ? input.libraryId : null
   const explicitIcon =
-    dataImage(input.cover, 'cover') ??
-    dataImage(input.icon, 'icon') ??
-    dataImage(input.iconSrc, 'icon')
+    dataImage(input.cover, 'cover') ?? dataImage(input.icon, 'icon') ?? dataImage(input.iconSrc, 'icon')
   const isWork = kind === 'films' || kind === 'books' || kind === 'music'
   const iconSrc =
     explicitIcon ??
@@ -246,10 +248,10 @@ function buildItem(input: AiItem, kind: ContentKind, allowAutoCover: boolean): A
   const tags = Array.isArray(input.tags)
     ? input.tags
         .filter((tag): tag is string => typeof tag === 'string')
-        .map((tag) => tag.trim().slice(0, 12))
+        .map((tag) => textValue(tag.trim(), 12, '标签'))
         .filter(Boolean)
-        .slice(0, 3)
     : []
+  if (tags.length > 3) throw new Error('每项最多 3 个标签')
 
   const rawYear = typeof input.year === 'number' ? input.year : Number(input.year)
   const year = Number.isFinite(rawYear) && rawYear > 0 ? Math.min(2999, Math.round(rawYear)) : null
@@ -259,10 +261,10 @@ function buildItem(input: AiItem, kind: ContentKind, allowAutoCover: boolean): A
     name: name || '未命名',
     libraryId: kind === 'apps' || kind === 'creators' || kind === 'tier' ? libraryId : null,
     iconSrc,
-    note: textValue(input.note, CONTENT_KINDS[kind].noteMax),
+    note: textValue(input.note, CONTENT_KINDS[kind].noteMax, '备注'),
     rating: Math.round(numberValue(input.rating, 0, 0, 5)),
     tags,
-    subtitle: textValue(input.subtitle, 30),
+    subtitle: textValue(input.subtitle, 30, '副标题'),
     year,
     focusX: Math.round(numberValue(input.focusX, 50, 0, 100)),
     focusY: Math.round(numberValue(input.focusY, 50, 0, 100)),
@@ -294,7 +296,7 @@ function buildCategories(brief: AiBrief, base: PosterDoc): Category[] {
       .filter((item): item is AppItem => item !== null)
     return {
       id: uid('cat'),
-      name: textValue(group.name, 20).trim() || `第 ${index + 1} 组`,
+      name: textValue(group.name, 20, '分类名称').trim() || `第 ${index + 1} 组`,
       apps,
     }
   })
@@ -321,8 +323,7 @@ function createAiDoc(brief: AiBrief): { doc: PosterDoc; template: TemplateResolu
   const categories = buildCategories(brief, base)
   const layout = resolveTemplateLayout(templateId, ratio, categories)
 
-  const footerInput =
-    brief.footer && typeof brief.footer === 'object' ? brief.footer : undefined
+  const footerInput = brief.footer && typeof brief.footer === 'object' ? brief.footer : undefined
   const backgroundImage = dataImage(brief.backgroundImage, 'background')
   const background =
     typeof brief.background === 'string' && BACKGROUND_MAP.has(brief.background)
@@ -343,7 +344,7 @@ function createAiDoc(brief: AiBrief): { doc: PosterDoc; template: TemplateResolu
     ...base,
     ...layout,
     kind: brief.kind,
-    title: typeof brief.title === 'string' ? brief.title.slice(0, 60) : base.title,
+    title: typeof brief.title === 'string' ? textValue(brief.title, 60, '标题') : base.title,
     year:
       typeof brief.year === 'number' && Number.isFinite(brief.year)
         ? Math.min(2999, Math.max(1970, Math.round(brief.year)))
@@ -375,10 +376,7 @@ export function buildAiDoc(brief: AiBrief): PosterDoc {
   return createAiDoc(brief).doc
 }
 
-function diagnosticWarnings(
-  template: TemplateResolution,
-  layout: AiLayoutDiagnostics,
-): string[] {
+function diagnosticWarnings(template: TemplateResolution, layout: AiLayoutDiagnostics): string[] {
   const warnings: string[] = []
   if (template.level === 'fallback' || template.level === 'coerced') {
     warnings.push(template.reason)
@@ -421,10 +419,14 @@ export async function renderAiPoster(
   })
   await document.fonts.ready
 
-  const node = document.querySelector<HTMLElement>('.poster')
+  const node = document.querySelector<HTMLElement>('.preview-frame .poster')
   if (!node) throw new Error('页面上找不到海报节点')
 
-  const layout = diagnoseLayout(doc, inspectPosterOverflow(node))
+  await Promise.all(Array.from(node.querySelectorAll('img'), (image) => image.decode().catch(() => null)))
+  const measured = inspectPosterOverflow(node)
+  if (measured.blocked || (brief.strictLayout && measured.message))
+    throw new Error(measured.message || '海报未就绪')
+  const layout = diagnoseLayout(doc, measured)
   const diagnostics: AiDiagnostics = {
     template: built.diagnostics.template,
     layout,
@@ -524,7 +526,12 @@ const BOOKS_EXAMPLE: AiBrief = {
     {
       name: '文学',
       items: [
-        { name: '百年孤独', subtitle: '加西亚·马尔克斯', rating: 5, note: '多年以后，仍然会想起那个下午。' },
+        {
+          name: '百年孤独',
+          subtitle: '加西亚·马尔克斯',
+          rating: 5,
+          note: '多年以后，仍然会想起那个下午。',
+        },
         { name: '献给阿尔吉侬的花束', subtitle: '丹尼尔·凯斯', rating: 5, note: '聪明以后，才看懂温柔。' },
         { name: '长日将尽', subtitle: '石黑一雄', rating: 4, note: '克制比告白更响。' },
       ],
@@ -533,7 +540,12 @@ const BOOKS_EXAMPLE: AiBrief = {
       name: '非虚构',
       items: [
         { name: '置身事内', subtitle: '兰小欢', rating: 5, note: '把宏大叙事拆成账本。' },
-        { name: '也许你该找个人聊聊', subtitle: '洛莉·戈特利布', rating: 4, note: '咨询室里的每个人都像自己。' },
+        {
+          name: '也许你该找个人聊聊',
+          subtitle: '洛莉·戈特利布',
+          rating: 4,
+          note: '咨询室里的每个人都像自己。',
+        },
         { name: '人类简史', subtitle: '尤瓦尔·赫拉利', rating: 4, note: '重新看一遍习以为常的秩序。' },
       ],
     },
@@ -599,10 +611,10 @@ export function getAiSchema(): AiSchema {
     name: 'annual-apps-studio',
     version: 1,
     endpoint: 'POST /api/render',
-    description:
-      '把一份简化 brief 渲染成年海报。调用方负责理解用户意图，项目负责排版、配色、字体与导出。',
+    description: '把一份简化 brief 渲染成年海报。调用方负责理解用户意图，项目负责排版、配色、字体与导出。',
     briefFields: {
       kind: '必填。七类内容之一，见 contentKinds。',
+      strictLayout: 'true 时拒绝文字截断、遮挡或越界的结果。',
       title: '海报标题，最多 60 字。',
       year: '年份，1970–2999。',
       template: '风格 id，见 templates；不传则用该内容类型的默认版式。',

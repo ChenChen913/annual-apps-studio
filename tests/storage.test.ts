@@ -83,7 +83,7 @@ describe('IndexedDB 存储保护', () => {
   it('已被另一个标签页改写时禁止旧副本覆盖', async () => {
     const s = await loadStorage()
     mocks.update.mockImplementationOnce(async (_k, fn) => fn('remote'))
-    s.idbStorage.setItem(s.DOCUMENT,'local')
+    s.idbStorage.setItem(s.DOCUMENT, 'local')
     expect(await s.commitStorage(s.DOCUMENT)).toBe(false)
     expect(s.getSaveState()).toBe('conflict')
     expect(await s.commitStorage(s.DOCUMENT)).toBe(false)
@@ -93,9 +93,23 @@ describe('IndexedDB 存储保护', () => {
     const s = await loadStorage()
     const stringify = vi.fn(() => 'doc')
     mocks.update.mockImplementationOnce(async (_k, fn) => fn(undefined))
-    for (let i=0;i<20;i++) s.idbStorage.setItem(s.DOCUMENT, stringify)
+    for (let i = 0; i < 20; i++) s.idbStorage.setItem(s.DOCUMENT, stringify)
     await s.commitStorage(s.DOCUMENT)
     expect(stringify).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['annual-apps-studio-v2', { version: 5, state: { doc: {} } }],
+    ['annual-apps-drafts-v1', { version: 0, state: { drafts: [null] } }],
+    ['annual-apps-studio-icon-library', { version: 1, state: { saved: 42 } }],
+  ] as const)('异常或未来格式 %s 保留原件', async (key, record) => {
+    mocks.get.mockResolvedValueOnce(JSON.stringify(record))
+    const store = await loadStorage()
+    expect(await store.idbStorage.getItem(key)).toBeNull()
+    store.idbStorage.setItem(key, '覆盖')
+    expect(await store.commitStorage(key)).toBe(false)
+    expect(store.getSaveState()).toBe('read-error')
+    expect(mocks.update).not.toHaveBeenCalled()
   })
 
   it('AI 渲染页使用空存储，不碰用户存档', async () => {

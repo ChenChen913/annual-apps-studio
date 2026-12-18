@@ -5,7 +5,6 @@ import { countBatchEntries, parseBatchInput } from '../../lib/batchImport'
 import { usePosterStore } from '../../store/posterStore'
 import { useUiStore } from '../../store/uiStore'
 import type { ContentKind } from '../../types'
-import { SectionTitle } from '../ui'
 
 const PLACEHOLDERS: Partial<Record<ContentKind, string>> = {
   apps: 'Obsidian\nTypora | 写作主力\n# 效率\n飞书 | 团队文档',
@@ -31,10 +30,15 @@ export function BatchImport() {
 
   const spec = CONTENT_KINDS[doc.kind]
   const defaultGroup = doc.categories[0]?.name ?? `新${spec.sectionLabel}`
-  const {groups, issues} = useMemo(() => {
+  const { groups, issues } = useMemo(() => {
     const issues: string[] = []
-    const groups = parseBatchInput(text, {defaultGroup, allowSubtitle: spec.showSubtitle, noteMax: spec.noteMax, issues})
-    return {groups, issues}
+    const groups = parseBatchInput(text, {
+      defaultGroup,
+      allowSubtitle: spec.showSubtitle,
+      noteMax: spec.noteMax,
+      issues,
+    })
+    return { groups, issues }
   }, [text, defaultGroup, spec])
   const total = countBatchEntries(groups)
 
@@ -51,12 +55,10 @@ export function BatchImport() {
   }
 
   return (
-    <div className="panel-section">
-      <SectionTitle icon={<ClipboardPaste size={13} />}>批量导入</SectionTitle>
+    <div className={open ? 'batch-open' : 'batch-trigger'}>
       {!open ? (
         <>
-          <p className="panel-note">一行一个，粘贴即导入；按名称自动匹配内置图标。</p>
-          <button className="btn mt-2 w-full" type="button" onClick={() => setOpen(true)}>
+          <button className="btn w-full" type="button" onClick={() => setOpen(true)}>
             <ClipboardPaste size={13} />
             批量粘贴{spec.entryLabel}
           </button>
@@ -76,7 +78,11 @@ export function BatchImport() {
             aria-label={`批量导入${spec.entryLabel}`}
             onChange={(event) => setText(event.target.value)}
           />
-          {!!issues.length && <p role="alert" className="panel-warning">请先修正 {issues.length} 处问题。{issues.slice(0,4).join('，')}</p>}
+          {!!issues.length && (
+            <p role="alert" className="panel-warning">
+              请先修正 {issues.length} 处问题。{issues.slice(0, 4).join('，')}
+            </p>
+          )}
           <div className="batch-actions">
             <span className="panel-note">
               {total} 个{spec.entryLabel} · {groups.length} 个{spec.sectionLabel}
@@ -84,7 +90,12 @@ export function BatchImport() {
             <button className="btn" type="button" onClick={close}>
               取消
             </button>
-            <button className="btn btn-primary" type="button" disabled={!total || issues.length > 0} onClick={submit}>
+            <button
+              className="btn btn-primary"
+              type="button"
+              disabled={!total || issues.length > 0}
+              onClick={submit}
+            >
               导入
             </button>
           </div>

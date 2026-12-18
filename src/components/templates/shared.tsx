@@ -102,7 +102,7 @@ export function PosterFooter({
   style?: CSSProperties
 }) {
   const { note, credit, promo, promoName } = doc.footer
-  const empty = !note && !credit && !promo
+  const empty = !note && !credit && !promo && !promoName
   return (
     <footer
       className={['poster-foot', empty ? 'poster-foot--empty' : '', className].filter(Boolean).join(' ')}
@@ -112,7 +112,7 @@ export function PosterFooter({
       {note && <span className="poster-foot-note">{note}</span>}
       <span className="poster-foot-meta">
         {credit && <span className="poster-foot-credit">{credit}</span>}
-        {promo && (
+        {(promo || promoName) && (
           <span className="poster-foot-promo">
             {promo}
             {promoName ? ` ${promoName}` : ''}

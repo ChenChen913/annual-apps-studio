@@ -9,6 +9,7 @@ import { Poster } from './Poster'
 type FullscreenPreviewProps = {
   doc: PosterDoc
   onClose: () => void
+  onApply?: () => void
 }
 
 /**
@@ -18,7 +19,7 @@ type FullscreenPreviewProps = {
  * 按可用空间缩放。这样无论当前是什么内容类型，都能看到完整画面，
  * 也不会和导出、打印共用一套缩放逻辑。
  */
-export function FullscreenPreview({ doc, onClose }: FullscreenPreviewProps) {
+export function FullscreenPreview({ doc, onClose, onApply }: FullscreenPreviewProps) {
   const canvas = getCanvas(doc.ratio)
   const stageRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -98,6 +99,7 @@ export function FullscreenPreview({ doc, onClose }: FullscreenPreviewProps) {
           </span>
         </div>
         <div className="fullscreen-preview__actions">
+        {onApply&&<button className="btn btn-primary" type="button" onClick={onApply}>应用 {doc.ratio}</button>}
           <button
             className={`fullscreen-preview__zoom ${actualSize ? 'is-active' : ''}`}
             type="button"

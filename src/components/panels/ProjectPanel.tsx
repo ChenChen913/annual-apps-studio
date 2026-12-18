@@ -1,5 +1,23 @@
-import { Archive, Download, FileJson, FileText, FolderOpen, Loader2, Printer, RotateCcw, Save, Trash2 } from 'lucide-react'
-import { commitStorage, DRAFTS, readRecovery, saveRecovery, type RestorePoint } from '../../lib/storage'
+import {
+  Archive,
+  Download,
+  FileJson,
+  FileText,
+  FolderOpen,
+  Loader2,
+  Printer,
+  RotateCcw,
+  Save,
+  Trash2,
+} from 'lucide-react'
+import {
+  commitStorage,
+  DOCUMENT,
+  DRAFTS,
+  readRecovery,
+  saveRecovery,
+  type RestorePoint,
+} from '../../lib/storage'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { EXPORT_PRESETS } from '../../data/presets'
 import { CONTENT_KINDS } from '../../data/contentKinds'
@@ -8,6 +26,7 @@ import { downloadProjectFile, readProjectFile, sanitizeDoc } from '../../lib/pro
 import { assertProjectFileSize } from '../../lib/limits'
 import type { Draft } from '../../lib/drafts'
 import { downloadMarkdown, downloadPlainText } from '../../lib/markdown'
+import { preflight } from '../../lib/preflight'
 import { printPoster } from '../../lib/print'
 import { useDraftsStore } from '../../store/draftsStore'
 import { usePosterStore } from '../../store/posterStore'
@@ -56,9 +75,7 @@ export function ProjectPanel() {
   const canvas = getCanvas(doc.ratio)
   const activePreset = EXPORT_PRESETS.find(
     (preset) =>
-      preset.ratio === doc.ratio &&
-      preset.scale === doc.exportScale &&
-      preset.format === doc.exportFormat,
+      preset.ratio === doc.ratio && preset.scale === doc.exportScale && preset.format === doc.exportFormat,
   )
 
   const handleExport = () => {
@@ -74,10 +91,14 @@ export function ProjectPanel() {
   const submitting = useRef(false)
   useEffect(() => {
     let active = true
-    void readRecovery().then(value => {
-      if (active && value?.doc) setPoint(value)
-    }).catch(() => showToast('恢复点读取失败'))
-    return () => { active = false }
+    void readRecovery()
+      .then((value) => {
+        if (active && value?.doc) setPoint(value)
+      })
+      .catch(() => showToast('恢复点读取失败'))
+    return () => {
+      active = false
+    }
   }, [showToast])
 
   const replace = async (next: typeof doc, source: string) => {
@@ -87,7 +108,14 @@ export function ProjectPanel() {
       const backup = await saveRecovery(doc, source)
       setPoint(backup)
       if (usePosterStore.getState().doc !== doc) return showToast('海报已经变化，已取消替换')
-      if (importDoc(valid)) showToast(source + '完成，可撤销或从项目面板恢复')
+      if (importDoc(valid)) {
+        const saved = await commitStorage(DOCUMENT)
+        showToast(
+          saved
+            ? source + '完成，可撤销或从项目面板恢复'
+            : '已载入当前画布，尚未保存。请重试写入或下载本地副本',
+        )
+      }
     } catch {
       showToast('文档异常或恢复点写入失败，已保留当前海报，请导出备份')
     }
@@ -101,11 +129,15 @@ export function ProjectPanel() {
     try {
       assertProjectFileSize(file.size)
       const next = await readProjectFile(file)
-      if (await askConfirm({
-        title: '导入项目文件？',
-        message: '将替换当前海报并更新恢复点。可按 Ctrl / Cmd + Z 撤销，刷新后仍可从项目面板恢复上一次替换前的内容。',
-        confirmLabel: '导入并覆盖',
-      })) await replace(next, '项目导入')
+      if (
+        await askConfirm({
+          title: '导入项目文件？',
+          message:
+            '将替换当前海报并更新恢复点。可按 Ctrl / Cmd + Z 撤销，刷新后仍可从项目面板恢复上一次替换前的内容。',
+          confirmLabel: '导入并覆盖',
+        })
+      )
+        await replace(next, '项目导入')
     } catch (error) {
       showToast(error instanceof Error ? error.message : '项目文件读取失败')
     } finally {
@@ -118,12 +150,19 @@ export function ProjectPanel() {
     submitting.current = true
     try {
       const name = draftName.trim() || doc.title.trim() || '未命名草稿'
-      const previous = drafts.find(d => d.name === name) ?? (drafts.length >= 20 ? drafts.at(-1) : undefined)
-      if (previous && !await askConfirm({
-        title: '替换已有草稿？', message: '保存后将替换「' + previous.name + '」。', confirmLabel: '确认保存'
-      })) return
+      const previous =
+        drafts.find((d) => d.name === name) ?? (drafts.length >= 20 ? drafts.at(-1) : undefined)
+      if (
+        previous &&
+        !(await askConfirm({
+          title: '替换已有草稿？',
+          message: '保存后将替换「' + previous.name + '」。',
+          confirmLabel: '确认保存',
+        }))
+      )
+        return
       const draft = saveDraft(name, doc)
-      if (!await commitStorage(DRAFTS)) return showToast('草稿未保存，请重试或导出备份')
+      if (!(await commitStorage(DRAFTS))) return showToast('草稿未保存，请重试或导出备份')
       showToast('已保存草稿「' + draft.name + '」')
       setSavingDraft(false)
     } finally {
@@ -157,10 +196,24 @@ export function ProjectPanel() {
             <FileJson size={14} />
             导出项目文件
           </button>
-          {point && <button className="btn" type="button" onClick={async () => {
-            if (await askConfirm({title: '恢复上次替换前的海报？', message: point.doc.title, confirmLabel: '恢复海报'}))
-              await replace(point.doc, '恢复')
-          }}>恢复{point.source}前的海报 · {formatDraftTime(point.time)}</button>}
+          {point && (
+            <button
+              className="btn"
+              type="button"
+              onClick={async () => {
+                if (
+                  await askConfirm({
+                    title: '恢复上次替换前的海报？',
+                    message: point.doc.title,
+                    confirmLabel: '恢复海报',
+                  })
+                )
+                  await replace(point.doc, '恢复')
+              }}
+            >
+              恢复{point.source}前的海报 · {formatDraftTime(point.time)}
+            </button>
+          )}
           <button
             className="btn w-full"
             type="button"
@@ -172,7 +225,8 @@ export function ProjectPanel() {
           </button>
         </div>
         <p className="panel-note mt-2">
-          项目文件是单个 <code>.yearapps</code> 文件（JSON 格式），包含全部文字、排版、背景和上传的图片，换设备也能继续编辑。
+          项目文件是单个 <code>.yearapps</code> 文件（JSON
+          格式），包含全部文字、排版、背景和上传的图片，换设备也能继续编辑。
         </p>
       </div>
 
@@ -206,13 +260,13 @@ export function ProjectPanel() {
           className="btn mt-2 w-full"
           type="button"
           onClick={async () => {
-            const node = document.querySelector<HTMLElement>('.poster')
+            const node = document.querySelector<HTMLElement>('.preview-frame .poster')
             if (!node) {
               showToast('画布还没准备好，稍等一下再试')
               return
             }
             try {
-              await printPoster(node, doc)
+              if (await preflight(node, doc)) await printPoster(node, doc)
             } catch (error) {
               console.error(error)
               showToast(error instanceof Error ? error.message : '打印窗口打开失败')
@@ -230,9 +284,7 @@ export function ProjectPanel() {
       <div className="panel-section">
         <SectionTitle icon={<Archive size={13} />}>草稿箱</SectionTitle>
         <div className="flex items-center justify-between gap-2">
-          <span className="panel-note">
-            {drafts.length} / 20 份，同名草稿会覆盖
-          </span>
+          <span className="panel-note">{drafts.length} / 20 份，同名草稿会覆盖</span>
           <button
             className="chip"
             type="button"
@@ -311,7 +363,7 @@ export function ProjectPanel() {
                       })
                       if (!confirmed) return
                       removeDraft(draft.id)
-                      showToast(await commitStorage(DRAFTS) ? '草稿已删除' : '删除未保存')
+                      showToast((await commitStorage(DRAFTS)) ? '草稿已删除' : '删除未保存')
                     }}
                     aria-label={`删除草稿 ${draft.name || '未命名草稿'}`}
                   >
@@ -339,7 +391,7 @@ export function ProjectPanel() {
               })
               if (!confirmed) return
               removeAllDrafts()
-              showToast(await commitStorage(DRAFTS) ? '草稿箱已清空' : '清空未保存')
+              showToast((await commitStorage(DRAFTS)) ? '草稿箱已清空' : '清空未保存')
             }}
           >
             <Trash2 size={12} />
@@ -367,8 +419,8 @@ export function ProjectPanel() {
           ))}
         </div>
         <p className="panel-note mt-2">
-          应用预设会同时切换画幅、倍率和格式，并按画幅重新排版。当前 {doc.ratio}，1× 导出{' '}
-          {canvas.width}×{canvas.height}。
+          应用预设会同时切换画幅、倍率和格式，并按画幅重新排版。当前 {doc.ratio}，1× 导出 {canvas.width}×
+          {canvas.height}。
         </p>
       </div>
 
